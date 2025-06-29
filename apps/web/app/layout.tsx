@@ -11,7 +11,6 @@ import { ToastProvider } from '@/apps/web/contexts/toastProvider';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { MockAwareApp } from '@/components/MockAwareApp';
 import PageLayout from '@/components/PageLayout/PageLayout';
-import CreateItem from 'components/CreateItem/CreateItem';
 import { ModalRenderer } from 'components/ModalRenderer/ModalRenderer';
 import ToastContainer from 'components/ToastContainerClient/ToastContainerClient';
 import { useModalStore } from 'stores/modalStore';
@@ -25,6 +24,7 @@ import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import '../i18n';
+import CreateItem from './items/CreateItem/CreateItem';
 
 
 export default function RootLayout({
