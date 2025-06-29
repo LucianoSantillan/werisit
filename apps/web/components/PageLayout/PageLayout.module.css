@@ -1,0 +1,21 @@
+.drawerListItemButton{
+    padding: 0px;
+    min-height: 48px;
+    display: flex;
+    justify-content: flex-start;
+}
+
+.drawerListItemIcon {
+    min-width: 0;
+    justify-content: center;
+}
+
+.drawerListItem{
+  width: 250px;
+  max-width: 100%;
+}
+
+.logoutIcon{
+    margin-top: auto;
+    margin-bottom: 20px;
+}

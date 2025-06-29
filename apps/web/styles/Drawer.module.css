@@ -1,0 +1,49 @@
+.drawerButton {
+    padding: 0;
+    background-color: #fff;
+    position: absolute;
+    top: 50px;
+    right: 0;
+    transform: translateX(50%);
+}
+
+.drawerContent {
+    display: flex;
+    flex: 1
+}
+
+.drawerList {
+    background-color: var(--primary-color);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: fit-content;
+    z-index: 100000;
+}
+
+.drawerListItem {
+    display: block;
+}
+
+.drawerListItemIcon {
+    min-width: 0;
+    color: #fff;
+    justify-content: center;
+}
+
+.drawerTree {
+    flex: 1;
+    overflow: hidden;
+    padding: 20px;
+}
+
+.drawerContent2 {
+    flex-grow: 1;
+    padding: 24px;
+    background-color: rgb(246, 248, 249);
+}
+
+.drawerListItemButton{
+    padding: 0 20px;
+    min-height: 48px;
+}
