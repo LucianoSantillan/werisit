@@ -1,3 +1,4 @@
+'use client';
 import { Box, Typography, CircularProgress } from '@mui/material';
 import { GoogleLogin } from '@react-oauth/google';
 import { useRouter } from 'next/router';

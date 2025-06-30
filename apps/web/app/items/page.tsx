@@ -4,7 +4,6 @@ import { Typography, Pagination, InputLabel } from '@mui/material';
 import Head from 'next/head';
 
 import styles from '@/apps/web/styles/Home.module.css';
-import ActionAreaCard from 'components/ActionAreaCard/ActionAreaCard';
 import BoxSelector from 'components/BoxSelector/BoxSelector';
 import EmptyState from 'components/EmptyState/EmptyState';
 import ErrorMessage from 'components/ErrorMessage/ErrorMessage';
@@ -12,7 +11,7 @@ import FloatingActionButton from 'components/FloatingActionButton';
 import LoadingList from 'components/LoadingList/LoadingList';
 import NoResultFound from 'components/NoResultFound/NoResultFound';
 import SearchInput from 'components/SearchInput/SearchInput';
-
+import {ActionAreaCard} from '@fordevreason/ui';
 import itemsPageStyles from './ItemsPage.module.css';
 import { useItemsViewModel } from './useItemsViewModel';
 
