@@ -1,7 +1,6 @@
 'use client';
 
 import Head from 'next/head';
-
 import styles from '@/apps/web/styles/Home.module.css';
 import BoxSelector from 'components/BoxSelector/BoxSelector';
 import EmptyState from 'components/EmptyState/EmptyState';

@@ -6,7 +6,7 @@ export interface MyInputLabelProps extends InputLabelProps {
 }
 
 /** InputLabel component wrapping MUI InputLabel */
-const InputLabel: React.FC<MyInputLabelProps> = (props) => {
+const InputLabel  = ({...props}) => {
   return <MuiInputLabel {...props} />;
 };
 
