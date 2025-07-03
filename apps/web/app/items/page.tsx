@@ -37,7 +37,6 @@ const Home = () => {
           boxes={vm.boxes?.data}
           onSpaceClick={vm.onSpaceClick}
         />
-
         <div className={styles.main2}>
           <div className={styles.content}>
             {vm.isLoading && <LoadingList />}
