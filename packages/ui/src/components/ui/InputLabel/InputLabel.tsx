@@ -1,13 +1,26 @@
-import { InputLabel as MuiInputLabel, InputLabelProps } from '@mui/material';
 import React from 'react';
 
-export interface MyInputLabelProps extends InputLabelProps {
-  // Add custom props if needed
+export interface MyInputLabelProps {
+  id?: string;
+  style?: React.CSSProperties;
+  className?: string;
+  children?: React.ReactNode;
+  htmlFor?: string;
 }
 
-/** InputLabel component wrapping MUI InputLabel */
-const InputLabel  = ({...props}) => {
-  return <MuiInputLabel {...props} />;
+/** InputLabel component using only custom props */
+const InputLabel: React.FC<MyInputLabelProps> = ({
+  id,
+  style,
+  className,
+  children,
+  htmlFor,
+}) => {
+  return (
+    <label id={id} style={style} className={className} htmlFor={htmlFor}>
+      {children}
+    </label>
+  );
 };
 
 export default InputLabel;
