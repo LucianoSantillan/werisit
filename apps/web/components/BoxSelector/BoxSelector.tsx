@@ -1,10 +1,11 @@
 import ClearIcon from '@mui/icons-material/Clear';
-import { InputLabel, Select, MenuItem, IconButton, InputAdornment, FormControl } from '@mui/material';
+import { Select, MenuItem, IconButton, InputAdornment, FormControl } from '@mui/material';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
 // import { useTranslation } from 'next-i18next';
 
 import { Space } from '@/domainOLD/box';
+import { InputLabel } from '@fordevreason/ui';
 
 interface BoxSelectorProps {
     boxId: number | undefined;
