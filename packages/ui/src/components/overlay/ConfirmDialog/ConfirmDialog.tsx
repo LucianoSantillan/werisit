@@ -9,7 +9,7 @@ type ConfirmDialogProps = {
   children?: React.ReactNode;
 };
 
-export const ConfirmDialog = ({ open, title, onConfirm, onCancel, children }: ConfirmDialogProps) => (
+const ConfirmDialog = ({ open, title, onConfirm, onCancel, children }: ConfirmDialogProps) => (
   <Dialog open={open} onClose={onCancel}>
     <DialogTitle>{title}</DialogTitle>
     {children}
@@ -19,3 +19,5 @@ export const ConfirmDialog = ({ open, title, onConfirm, onCancel, children }: Co
     </DialogActions>
   </Dialog>
 );
+
+export default ConfirmDialog;

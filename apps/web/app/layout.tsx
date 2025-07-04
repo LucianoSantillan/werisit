@@ -8,7 +8,6 @@ import { useEffect } from 'react';
 import { ReactQueryClientProvider } from '@/apps/web/contexts/ReactQueryClientProvider';
 import { SidebarProvider } from '@/apps/web/contexts/sidebarContext';
 import { ToastProvider } from '@/apps/web/contexts/toastProvider';
-import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { MockAwareApp } from '@/components/MockAwareApp';
 import PageLayout from '@/components/PageLayout/PageLayout';
 import { ModalRenderer } from 'components/ModalRenderer/ModalRenderer';
@@ -25,6 +24,7 @@ import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import '../i18n';
 import CreateItem from '../components/CreateItem/CreateItem';
+import ConfirmDialog from '@fordevreason/ui/components/overlay/ConfirmDialog/ConfirmDialog';
 
 
 export default function RootLayout({
