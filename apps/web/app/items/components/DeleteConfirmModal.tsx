@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import ConfirmDialog from '@fordevreason/ui/components/overlay/ConfirmDialog/ConfirmDialog';
 import { useItemsViewModel } from '../useItemsViewModel';
+import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
 
 interface DeleteConfirmModalProps {
   itemId: number;
@@ -15,12 +16,14 @@ const DeleteConfirmModal = ({ itemId, close }: DeleteConfirmModalProps) => {
     if (!mutateAsync) return;
     try {
       await mutateAsync(itemId);
+      showSuccessToast(t ? t('item_deleted_successfully') : 'Item deleted successfully');
       recall();
       close();
     } catch {
+      showErrorToast(t ? t('error_occurred') : 'Error occurred');
       close();
     }
-  }, [itemId, mutateAsync, recall, close]);
+  }, [itemId, mutateAsync, recall, close, t]);
 
   return (
     <ConfirmDialog
