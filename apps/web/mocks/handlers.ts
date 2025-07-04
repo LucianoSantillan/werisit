@@ -9,6 +9,20 @@ export const handlers = [
       totalPages: 1,
     })
   )
-})
+}),
+rest.get('http://localhost:3000/api/getItemById/:id', (req, res, ctx) => {
+  const { id } = req.params
+  return res(
+    ctx.status(200),
+    ctx.json({
+      id: parseInt(id as string, 10),
+      name: `Mock Item ${id}`,
+      images: [],
+      tags: [],
+      boxId: 1,
+      color: '#FFFFFF',
+    })
+  )
+}),
 
 ]
