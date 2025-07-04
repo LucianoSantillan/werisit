@@ -13,6 +13,7 @@ import PageLayout from '@/components/PageLayout/PageLayout';
 import { ModalRenderer } from 'components/ModalRenderer/ModalRenderer';
 import ToastContainer from 'components/ToastContainerClient/ToastContainerClient';
 import { useModalStore } from 'stores/modalStore';
+import { useItemsViewModel } from './items/useItemsViewModel';
 
 import theme from '../../../theme';
 
@@ -25,6 +26,7 @@ import '@fontsource/roboto/700.css';
 import '../i18n';
 import CreateItem from '../components/CreateItem/CreateItem';
 import ConfirmDialog from '@fordevreason/ui/components/overlay/ConfirmDialog/ConfirmDialog';
+import DeleteConfirmModal from './items/components/DeleteConfirmModal';
 
 
 export default function RootLayout({
@@ -37,7 +39,7 @@ export default function RootLayout({
 
   useEffect(() => {
     register('createItem', CreateItem);
-    register('confirmDelete', ConfirmDialog); // <-- Register confirm modal here
+    register('confirmDelete', DeleteConfirmModal); // Register custom delete confirm modal
   }, [register]);
 
   return (

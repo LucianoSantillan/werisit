@@ -1,5 +1,7 @@
 import ImageIcon from '@mui/icons-material/Image';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { Card, CardActionArea, CardContent, CardMedia, Box } from '@mui/material';
+import IconButton from '@mui/material/IconButton';
 import React from 'react';
 
 // import DeleteImageButton from '../DeleteButton/DeleteButton';
@@ -14,7 +16,25 @@ interface ActionAreaCardProps {
 const ActionAreaCard: React.FC<ActionAreaCardProps> = ({ onDelete, onClick, src, renderCardContent }) => {
   return (
     <Box sx={{ position: 'relative', width: '250px' }}>
-      {/* <DeleteImageButton aria-label={`delete item`} onClick={onDelete} /> */}
+      <IconButton
+        aria-label="delete item"
+        onClick={(e) => {
+          e.stopPropagation(); // Prevent card click
+          onDelete();
+        }}
+        sx={{
+          position: 'absolute',
+          top: 8,
+          right: 8,
+          zIndex: 2,
+          backgroundColor: 'white',
+          boxShadow: 1,
+          '&:hover': { backgroundColor: 'grey.100' },
+        }}
+        size="small"
+      >
+        <DeleteIcon color="error" />
+      </IconButton>
       <Card onClick={onClick}>
         <CardActionArea>
           {src ? (

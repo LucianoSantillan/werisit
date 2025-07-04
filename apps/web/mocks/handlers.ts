@@ -72,5 +72,22 @@ rest.get('http://localhost:3000/api/getItemById/:id', (req, res, ctx) => {
     )
   }
 }),
+rest.delete('http://localhost:3000/api/deleteItem', (req, res, ctx) => {
+  const url = new URL(req.url.toString());
+  const itemId = parseInt(url.searchParams.get('itemId') || '0', 10);
+  // In a real app, you'd remove the item from your DB or mock DB here.
+  // For now, just return success if itemId is valid.
+  if (itemId > 0) {
+    return res(
+      ctx.status(200),
+      ctx.json({ success: true, itemId })
+    );
+  } else {
+    return res(
+      ctx.status(400),
+      ctx.json({ error: 'Invalid itemId' })
+    );
+  }
+}),
 
 ]

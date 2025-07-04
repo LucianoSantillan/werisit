@@ -24,13 +24,12 @@ const Home = () => {
               <div className={styles.itemsContainer}>
                 {
                   vm.data?.data.map((item: { id: number; name: string }) => {
-                    const thumbnail = vm.thumbnails?.find(t => t.itemId === item.id);
                     return (
                       <ActionAreaCard
-                        onDelete={() => {}}
+                        onDelete={() => vm.onRequestDeleteItem(item.id)}
                         onClick={() => vm.onEditItem(item.id)}
                         key={item.id}
-                        src={thumbnail?.base64 || ""}
+                        src={""}
                         renderCardContent={() =>
                           <Typography gutterBottom variant="h5" component="div">
                             {item.name}
