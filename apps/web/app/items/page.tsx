@@ -16,10 +16,8 @@ const Home = () => {
         <title>{vm.ui.title}</title>
       </Head>
       <div className={itemsPageStyles.container}>
-
         <div className={styles.main2}>
           <div className={styles.content}>
-
             <>
               <div className={styles.itemsContainer}>
                 {
@@ -39,7 +37,7 @@ const Home = () => {
                   })
                 }
               </div>
-              {vm.state.showPagination() && <Pagination size='small' data-testid={"pagination"} count={vm.state.pagination?.totalPages} page={parseInt(vm.state.pagination.page)} className={styles.pagination} onChange={vm.actions.handleChangePaginationPage} />}
+              {vm.state.showPagination() && <Pagination size='small' data-testid={"pagination"} count={vm.state.pagination?.totalPages} page={vm.state.pagination.page} className={styles.pagination} onChange={vm.actions.handleChangePaginationPage} />}
             </>
           </div>
         </div>

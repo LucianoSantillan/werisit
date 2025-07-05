@@ -10,7 +10,7 @@ import { useItemsQuery } from './useItemsQuery';
 export function useItemsViewModel() {
     const { t } = useTranslation();
     const { boxId, page, filterText } = useParsedSearchParams();
-    const { data: pagination, refetch: refetchItems } = useItemsQuery(boxId, parseInt(page), filterText);
+    const { data: pagination } = useItemsQuery(boxId, parseInt(page), filterText);
     const openModal = useModalStore((s) => s.openModal);
     const closeModal = useModalStore((s) => s.closeModal);
 
@@ -37,9 +37,6 @@ export function useItemsViewModel() {
 
 
     return {
-        handlePageChange: handleChangePaginationPage,
-        showPagination,
-        onRequestDeleteItem: handleShowDeleteItemConfirmation,
         ui: {
             title: t('home_title'),
         },
@@ -47,7 +44,7 @@ export function useItemsViewModel() {
             showPagination,
             pagination: {
                 ...pagination,
-                page,
+                page: parseInt(page),
             }
         },
         actions: {
