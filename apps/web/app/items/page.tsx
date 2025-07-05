@@ -13,7 +13,7 @@ const Home = () => {
   return (
     <>
       <Head>
-        <title>{vm.t('home_title')}</title>
+        <title>{vm.ui.title}</title>
       </Head>
       <div className={itemsPageStyles.container}>
 
@@ -23,11 +23,11 @@ const Home = () => {
             <>
               <div className={styles.itemsContainer}>
                 {
-                  vm.data?.data.map((item: { id: number; name: string }) => {
+                  vm.state.pagination.data?.map((item: { id: number; name: string }) => {
                     return (
                       <ActionAreaCard
-                        onDelete={() => vm.onRequestDeleteItem(item.id)}
-                        onClick={() => vm.onEditItem(item.id)}
+                        onDelete={() => vm.actions.handleShowDeleteItemConfirmation(item.id)}
+                        onClick={() => vm.actions.handleNavigateToItemEditionPage(item.id)}
                         key={item.id}
                         src={""}
                         renderCardContent={() =>
@@ -39,12 +39,12 @@ const Home = () => {
                   })
                 }
               </div>
-              {vm.showPagination() && <Pagination size='small' data-testid={"pagination"} count={vm.data?.totalPages} page={parseInt(vm.page)} className={styles.pagination} onChange={vm.handlePageChange} />}
+              {vm.state.showPagination() && <Pagination size='small' data-testid={"pagination"} count={vm.state.pagination?.totalPages} page={parseInt(vm.state.pagination.page)} className={styles.pagination} onChange={vm.actions.handleChangePaginationPage} />}
             </>
           </div>
         </div>
       </div>
-      <FloatingActionButton onClick={vm.openCreateItem} />
+      <FloatingActionButton onClick={vm.actions.handleOpenCreateItemForm} />
     </>
   )
 }

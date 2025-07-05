@@ -37,14 +37,24 @@ export function useItemsViewModel() {
 
 
     return {
-        t,
-        data: pagination,
-        recall: refetchItems,
-        page,
-        onEditItem: handleNavigateToItemEditionPage,
-        openCreateItem: () => openModal('createItem'),
         handlePageChange: handleChangePaginationPage,
         showPagination,
         onRequestDeleteItem: handleShowDeleteItemConfirmation,
+        ui: {
+            title: t('home_title'),
+        },
+        state: {
+            showPagination,
+            pagination: {
+                ...pagination,
+                page,
+            }
+        },
+        actions: {
+            handleNavigateToItemEditionPage,
+            handleShowDeleteItemConfirmation,
+            handleChangePaginationPage,
+            handleOpenCreateItemForm: () => openModal('createItem'),
+        }
     };
 }
