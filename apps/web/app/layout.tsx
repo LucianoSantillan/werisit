@@ -54,17 +54,9 @@ export default function RootLayout({
                   <ThemeProvider theme={theme}>
                     <CssBaseline />
                     <ModalRenderer />
-
-
-
-
                     <PageLayout>
                       {children}
-
                     </PageLayout>
-
-
-
                     <ToastContainer />
                   </ThemeProvider>
                 </GoogleOAuthProvider>

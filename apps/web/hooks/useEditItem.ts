@@ -1,42 +1,29 @@
-import { useQuery, useMutation } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import { useTranslation } from "next-i18next";
 import { useState, useEffect, ChangeEvent } from "react";
 
 import { useSpacesQuery } from "@/apps/web/hooks/api/useBoxesQuery";
-import { getItemByIdApiRoute } from "@/apps/web/routeHandlers/getItemById";
 import { editItemApiRoute } from "@/infrastructure/items/api/editItem";
+import { useItemById } from "../app/items/edit/[id]/hooks/useItemById";
 
 
 
 export const useEditItem = () => {
-    const params = useParams();
-    const itemId = (params?.id || '') as string; // Access the dynamic route parameter
+    const itemId = (useParams()?.id.toString() || '')
     const [name, setName] = useState('');
     const [isTouched, setIsTouched] = useState(false);
     const [boxId, setBoxId] = useState<number | undefined>(undefined);
+    const { data: item, isLoading, itemId:itemIdFetch } = useItemById(itemId);
     const { t } = useTranslation();
     const [color, setColor] = useState<string | null>(null);
     const [tags, setTags] = useState<string[]>([]);
     const [isOutOfSpace, setIsOutOfSpace] = useState(false); // New state to track "Out of Space"
 
-    const { data: item, isLoading } = useQuery({
-        queryKey: ['item', itemId ?? ""],
-        queryFn: () => getItemByIdApiRoute({ id: itemId }),
-        enabled: !!itemId,
-    });
-
-
     const { mutate: editItem, isPending: isLoadingEdition } = useMutation({
             mutationFn: (params: {
                 id: string;
                 name: string;
-                newImages: File[];
-                imagesToDeleteIds: number[];
-                spaceId: number;
-                color?: string;
-                tags?: string[];
-                isOutOfSpace: boolean;
             }) => editItemApiRoute(params),
             onSuccess: () => {
     

@@ -3,7 +3,7 @@ import ConfirmDialog from '@fordevreason/ui/components/overlay/ConfirmDialog/Con
 import { useItemsViewModel } from '../useItemsViewModel';
 import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
 import { useTranslation } from 'react-i18next';
-import { useItemsQuery } from '../useItemsQuery';
+import { useItemsQuery } from '../hooks/useItemsQuery';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosResponse } from 'axios';
 import { deleteItemApiRoute } from '@/routeHandlers/deleteItem';

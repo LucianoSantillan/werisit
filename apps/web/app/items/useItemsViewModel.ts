@@ -1,11 +1,9 @@
-import { AxiosResponse } from 'axios';
 import { useTranslation } from 'next-i18next';
-import { ChangeEvent, useEffect, useState } from 'react';
-
+import { ChangeEvent } from 'react';
 import { useParsedSearchParams } from '@/apps/web/hooks/useParsedSearchParams';
 import { useNavigationService } from '@/apps/web/services/NavigationService';
 import { useModalStore } from 'stores/modalStore';
-import { useItemsQuery } from './useItemsQuery';
+import { useItemsQuery } from './hooks/useItemsQuery';
 
 export function useItemsViewModel() {
     const { t } = useTranslation();

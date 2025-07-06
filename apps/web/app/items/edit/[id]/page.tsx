@@ -1,10 +1,10 @@
 'use client';
-import { InputLabel, TextField } from "@mui/material";
 import CircularProgress from "@fordevreason/ui/components/feedback/CircularProgress";
 import styles from "@/apps/web/app/items/edit/[id]/EditItem.module.css";
 import { useEditItem } from "@/apps/web/hooks/useEditItem";
 import BoxSelector from "components/BoxSelector/BoxSelector";
 import SaveButton from "components/SaveButton/SaveButton";
+import { InputLabel, TextField } from "@fordevreason/ui";
 
 
 const EditItem: React.FC = () => {
