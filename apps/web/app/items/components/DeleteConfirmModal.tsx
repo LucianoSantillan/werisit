@@ -25,6 +25,7 @@ const DeleteConfirmModal = ({ itemId, close }: DeleteConfirmModalProps) => {
     const { mutateAsync } = deleteItemMutation || {};
 
     const handleConfirm = useCallback(async () => {
+        console.log(mutateAsync)
         if (!mutateAsync) return;
         try {
             await mutateAsync(itemId);
