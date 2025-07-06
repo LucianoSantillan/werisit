@@ -6,6 +6,7 @@ import { useState, useEffect, ChangeEvent } from "react";
 import { useSpacesQuery } from "@/apps/web/hooks/api/useBoxesQuery";
 import { editItemApiRoute } from "@/infrastructure/items/api/editItem";
 import { useItemById } from "../app/items/edit/[id]/hooks/useItemById";
+import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
 
 
 
@@ -26,10 +27,10 @@ export const useEditItem = () => {
                 name: string;
             }) => editItemApiRoute(params),
             onSuccess: () => {
-    
+                showSuccessToast(t('Item updated successfully'));
             },
             onError: () => {
-               
+                showErrorToast(t('Failed to update item'));
             },
         });
 
@@ -56,12 +57,6 @@ export const useEditItem = () => {
         editItem({
             id: itemId,
             name: name,
-            newImages: [],
-            imagesToDeleteIds: [],
-            spaceId: boxId || 0, // Space ID remains unchanged
-            color: color || "",
-            tags,
-            isOutOfSpace, // Include "Out of Space" status in the save logic if needed
         });
     };
 

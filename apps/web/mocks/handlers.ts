@@ -89,5 +89,19 @@ rest.delete('http://localhost:3000/api/deleteItem', (req, res, ctx) => {
     );
   }
 }),
-
+rest.patch('http://localhost:3000/api/editItem/:id', async (req, res, ctx) => {
+  const { id } = req.params;
+  const itemId = parseInt(id as string, 10);
+  if (itemId > 0) {
+    return res(
+      ctx.status(200),
+      ctx.json()
+    );
+  } else {
+    return res(
+      ctx.status(400),
+      ctx.json({ error: 'Invalid item id for patch' })
+    );
+  }
+}),
 ]

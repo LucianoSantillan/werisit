@@ -6,19 +6,12 @@ type EditItemParams = {
     name: string;
 };
 
-const createEditItemFormData = (params: EditItemParams): FormData => {
-    const formData = new FormData();
-    formData.append("id", params.id);
-    formData.append("name", params.name);
-    return formData;
-};
-
 export const editItemApiRoute = async (params: EditItemParams): Promise<AxiosResponse> => {
-    const formData = createEditItemFormData(params);
-    return await axios.patch(`/api/editItem/${params.id}`, formData, {
+   console.log("Editing item with params:", params);
+    return await axios.patch(`/api/editItem/${params.id}`, params, {
         headers: {
-            'Content-Type': 'multipart/form-data'
+            'Content-Type': 'application/json'
         },
-        withCredentials: true
+        // withCredentials: true
     });
 };
