@@ -10,7 +10,7 @@ import { useItemsQuery } from './useItemsQuery';
 export function useItemsViewModel() {
     const { t } = useTranslation();
     const { boxId, page, filterText } = useParsedSearchParams();
-    const { data: pagination } = useItemsQuery(boxId, parseInt(page), filterText);
+    const { data: pagination } = useItemsQuery(boxId, page, filterText);
     const openModal = useModalStore((s) => s.openModal);
     const closeModal = useModalStore((s) => s.closeModal);
 
@@ -44,7 +44,7 @@ export function useItemsViewModel() {
             showPagination,
             pagination: {
                 ...pagination,
-                page: parseInt(page),
+                page,
             }
         },
         actions: {

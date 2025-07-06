@@ -20,7 +20,7 @@ const DeleteConfirmModal = ({ itemId, close }: DeleteConfirmModalProps) => {
      const deleteItemMutation = useMutation<AxiosResponse, Error, number>({
         mutationFn: (id) => deleteItemApiRoute({ id }),
     });
-    const { refetch: recall } = useItemsQuery(boxId, parseInt(page), filterText);
+    const { refetch: recall } = useItemsQuery(boxId, page, filterText);
     const { t } = useTranslation();
     const { mutateAsync } = deleteItemMutation || {};
 
