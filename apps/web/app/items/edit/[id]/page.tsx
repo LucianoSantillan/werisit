@@ -4,7 +4,6 @@ import CircularProgress from "@fordevreason/ui/components/feedback/CircularProgr
 
 import styles from "@/apps/web/app/items/edit/[id]/EditItem.module.css";
 import { useEditItem } from "@/apps/web/hooks/useEditItem";
-import BoxSelector from "components/BoxSelector/BoxSelector";
 import SaveButton from "components/SaveButton/SaveButton";
 
 
@@ -44,7 +43,6 @@ const EditItem: React.FC = () => {
                         error={showError}
                         helperText={showError ? "Name is required" : ""}
                     />
-                    {spaces?.data && <BoxSelector onClear={onClearBox} boxId={boxId} boxes={spaces.data} onSpaceClick={onSpaceClick} />}
                     <br />
                     <SaveButton onClick={handleSave} loading={isLoadingEdition} disabled={!name} />
                 </div>
