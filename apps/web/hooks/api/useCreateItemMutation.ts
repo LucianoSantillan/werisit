@@ -3,8 +3,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createItem } from '@/infrastructure/items/api/createItem';
 import { CreateItemDTO } from 'application/dtos/CreateItemDTO';
 
-// Import react-toastify
-
 interface UseCreateItemMutationProps {
     onCreateSuccessfully: () => void;
     onCreateFailure: () => void;
@@ -14,7 +12,7 @@ const useCreateItemMutation = ({ onCreateSuccessfully, onCreateFailure }: UseCre
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (newItem: CreateItemDTO) => createItem(newItem),
+        mutationFn: (newItem: CreateItemDTO) => createItem({name: newItem.name}),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['items'] }); // Revalidate the 'items' query
             onCreateSuccessfully();
