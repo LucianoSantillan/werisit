@@ -23,7 +23,8 @@ const CreateItem: FC = () => {
     return (
         <Box data-testid={CREATE_ITEM_DATA_TEST_ID}>
             <InputLabel>Name</InputLabel>
-            <SaveButton onClick={saveItem}
+            <SaveButton
+                onClick={saveItem}
                 disabled={false}
                 loading={isPending} />
         </Box>
