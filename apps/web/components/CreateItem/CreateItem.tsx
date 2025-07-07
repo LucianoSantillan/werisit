@@ -4,8 +4,6 @@ import React, { FC } from 'react';
 
 import useCreateItem from 'components/CreateItem/useCreateItem';
 
-import { ErrorBoundary } from '../ErrorBoundary/ErrorBoundary';
-import FormTitle from '../FormTitle/FormTitle';
 import SaveButton from '../SaveButton/SaveButton';
 
 
@@ -20,17 +18,14 @@ const CreateItem: FC = () => {
         saveItem,
 
     } = useCreateItem();
-    console.log({boxes, form});
+    console.log({ boxes, form });
 
     return (
         <Box data-testid={CREATE_ITEM_DATA_TEST_ID}>
-            <ErrorBoundary>
-                <FormTitle title="Create Item" />
-                <InputLabel>Name</InputLabel>
-                <SaveButton onClick={saveItem} 
-                disabled={false} 
+            <InputLabel>Name</InputLabel>
+            <SaveButton onClick={saveItem}
+                disabled={false}
                 loading={isPending} />
-            </ErrorBoundary>
         </Box>
     );
 };
