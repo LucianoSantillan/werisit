@@ -15,7 +15,6 @@ import { logoutApiHandler } from '@/apps/web/routeHandlers/auth';
 import styles from '@/apps/web/styles/Home.module.css';
 
 import { routes } from '../../../../routes';
-import WebcamModal from '../WebcamModal/WebcamModal';
 
 interface PageLayoutProps {
   children: ReactNode;
@@ -131,9 +130,6 @@ const PageLayout: React.FC<PageLayoutProps> = ({
           </Box>
           {children}
         </>
-      )}
-      {showWebcamModal && (
-        <WebcamModal onClose={handleCloseWebcamModal} />
       )}
     </div>
   );
