@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSpacesQuery } from '@/apps/web/hooks/api/useBoxesQuery';
 import useCreateItemMutation from '@/apps/web/hooks/api/useCreateItemMutation';
 import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
-import { useModalStore } from 'stores/modalStore';
+import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
 import useCreateItemForm from './useCreateItemForm';
 

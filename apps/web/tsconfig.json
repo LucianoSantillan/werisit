@@ -35,7 +35,7 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts"
-  ],
+, "../../packages/ui/src/components/overlay/ModalRenderer/modalStore.ts"  ],
   "exclude": [
     "node_modules",
     "**/*.js"

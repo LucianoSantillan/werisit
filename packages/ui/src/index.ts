@@ -1,4 +1,4 @@
-export * from './components/ui/Button';
+export * from './components/ui/Buttons';
 export { default as theme } from './theme';
 export { default as ActionAreaCard } from './components/data-display/ActionAreaCard/ActionAreaCard';
 export { default as Typography } from './components/ui/Typography/Typography';
@@ -7,3 +7,4 @@ export { default as Pagination } from './components/navigation/Pagination';
 export { default as Select } from './components/ui/Select/Select';
 export { default as Confirm } from './components/overlay/ConfirmDialog/ConfirmDialog';
 export { default as CircularProgress } from './components/feedback/CircularProgress';
+export { default as ModalRenderer } from './components/overlay/ModalRenderer/ModalRenderer';

@@ -9,9 +9,8 @@ import { ReactQueryClientProvider } from '@/apps/web/contexts/ReactQueryClientPr
 import { SidebarProvider } from '@/apps/web/contexts/sidebarContext';
 import { MockAwareApp } from '@/components/MockAwareApp';
 import PageLayout from '@/components/PageLayout/PageLayout';
-import { ModalRenderer } from 'components/ModalRenderer/ModalRenderer';
 import { ToastContainer } from 'react-toastify';
-import { useModalStore } from 'stores/modalStore';
+import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
 
 import theme from '../../../theme';
@@ -26,6 +25,7 @@ import '../i18n';
 import CreateItem from '../components/CreateItem/CreateItem';
 
 import DeleteConfirmModal from './items/components/DeleteConfirmModal';
+import { ModalRenderer } from '@fordevreason/ui';
 
 
 export default function RootLayout({

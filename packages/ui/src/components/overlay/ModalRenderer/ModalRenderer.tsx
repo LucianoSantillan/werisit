@@ -3,9 +3,16 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { useModalStore } from 'stores/modalStore';
+import { useModalStore } from './modalStore';
 
-export const ModalRenderer = () => {
+/**
+ * 
+ * @returns A portal that renders the active modal component.
+ * It listens to the modal store for the active modal and renders it in a portal.
+ * It also handles closing the modal when clicking outside of it.
+ * This component should be used at the root of your application, typically in the layout or main component.
+ */
+const ModalRenderer = () => {
   const { activeModal, modals, closeModal } = useModalStore();
   const [mounted, setMounted] = useState(false);
 
@@ -46,3 +53,5 @@ export const ModalRenderer = () => {
     document.body
   );
 };
+
+export default ModalRenderer;
