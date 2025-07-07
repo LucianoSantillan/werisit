@@ -20,7 +20,6 @@ import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
 
 import 'react-toastify/dist/ReactToastify.css';
 import CreateItem from '@/apps/web/components/CreateItem/CreateItem';
-import Loading from '@/apps/web/components/Loading/Loading';
 import { ModalRenderer } from '@/apps/web/components/ModalRenderer/ModalRenderer';
 import ToastContainer from '@/apps/web/components/ToastContainerClient/ToastContainerClient';
 import { ReactQueryClientProvider } from '@/apps/web/contexts/ReactQueryClientProvider';
@@ -35,39 +34,17 @@ import theme from '../../../theme';
 
 function MyApp({ Component, pageProps }: AppProps) {
 
-  const register = useModalStore((s) => s.register);
-
+  
   if (process.env.NEXT_PUBLIC_USE_MOCKS === 'true') {
-  console.log('Using mocks');
-  import('../mocks').then(({ initMocks }) => initMocks())
-}
-
+    import('../mocks').then(({ initMocks }) => initMocks())
+  }
+  
+  const register = useModalStore((s) => s.register);
   useEffect(() => {
-
-
-
-
-
     register('createItem', CreateItem);
   }, []);
 
-  const [loading, setLoading] = useState(false);
   const router = useRouter();
-
-  useEffect(() => {
-    const handleStart = () => setLoading(true);
-    const handleComplete = () => setLoading(false);
-
-    router.events.on('routeChangeStart', handleStart);
-    router.events.on('routeChangeComplete', handleComplete);
-    router.events.on('routeChangeError', handleComplete);
-
-    return () => {
-      router.events.off('routeChangeStart', handleStart);
-      router.events.off('routeChangeComplete', handleComplete);
-      router.events.off('routeChangeError', handleComplete);
-    };
-  }, [router]);
 
   return (
     <ReactQueryClientProvider>
@@ -78,7 +55,7 @@ function MyApp({ Component, pageProps }: AppProps) {
             <ThemeProvider theme={theme}>
               <CssBaseline />
               <ModalRenderer />
-              {loading ? <Loading /> : <Component {...pageProps} />}
+             <Component {...pageProps} />
               <ToastContainer />
             </ThemeProvider>
           </GoogleOAuthProvider>
