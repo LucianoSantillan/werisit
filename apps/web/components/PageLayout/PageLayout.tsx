@@ -150,10 +150,6 @@ const PageLayout: React.FC<PageLayoutProps> = ({
           >
             <MenuIcon onClick={onMenuClick} sx={{ fontSize: 40, color: "#fff" }} />
 
-            <CameraAltIcon
-              onClick={handleCameraClick}
-              sx={{ fontSize: 30, color: "#fff", cursor: "pointer" }}
-            />
           </Box>
           {children}
         </>
