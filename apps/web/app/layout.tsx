@@ -10,7 +10,7 @@ import { SidebarProvider } from '@/apps/web/contexts/sidebarContext';
 import { MockAwareApp } from '@/components/MockAwareApp';
 import PageLayout from '@/components/PageLayout/PageLayout';
 import { ModalRenderer } from 'components/ModalRenderer/ModalRenderer';
-import ToastContainer from 'components/ToastContainerClient/ToastContainerClient';
+import { ToastContainer } from 'react-toastify';
 import { useModalStore } from 'stores/modalStore';
 
 
