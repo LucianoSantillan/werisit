@@ -1,13 +1,14 @@
-import { useCallback } from 'react';
 import ConfirmDialog from '@fordevreason/ui/components/overlay/ConfirmDialog/ConfirmDialog';
-import { useItemsViewModel } from '../useItemsViewModel';
-import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
-import { useTranslation } from 'react-i18next';
-import { useItemsQuery } from '../hooks/useItemsQuery';
 import { useMutation } from '@tanstack/react-query';
 import { AxiosResponse } from 'axios';
-import { deleteItemApiRoute } from '@/routeHandlers/deleteItem';
+import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
 import { useParsedSearchParams } from '@/hooks/useParsedSearchParams';
+import { deleteItemApiRoute } from '@/routeHandlers/deleteItem';
+
+import { useItemsQuery } from '../hooks/useItemsQuery';
 
 interface DeleteConfirmModalProps {
     itemId: number;

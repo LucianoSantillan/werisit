@@ -1,13 +1,8 @@
-import AddIcon from "@mui/icons-material/Add";
-import { InputLabel, TextField, Box, Chip, IconButton } from '@mui/material';
+import { InputLabel, Box } from '@mui/material';
 import React, { FC } from 'react';
-import { Controller } from 'react-hook-form'; // Import Controller
+// Import Controller
 
-import BoxSelector from 'components/BoxSelector/BoxSelector';
-import ColorSelector from 'components/ColorSelector/ColorSelector';
 import useCreateItem from 'components/CreateItem/useCreateItem';
-import ImagePreview from 'components/ImagePreview/ImagePreview';
-import ImageUploadButton from 'components/ImageUploadButton/ImageUploadButton';
 
 import { ErrorBoundary } from '../ErrorBoundary/ErrorBoundary';
 import FormTitle from '../FormTitle/FormTitle';

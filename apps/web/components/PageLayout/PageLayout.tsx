@@ -1,7 +1,5 @@
 'use client';
 import AllInboxIcon from '@mui/icons-material/AllInbox';
-import CameraAltIcon from '@mui/icons-material/CameraAlt'; 
-import InventoryIcon from '@mui/icons-material/Inventory';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import { Drawer, ListItem, ListItemButton, ListItemIcon, useMediaQuery, Box } from '@mui/material';
@@ -29,10 +27,6 @@ interface PageLayoutProps {
 
 const PageLayout: React.FC<PageLayoutProps> = ({
   children,
-  toastOpen,
-  handleToastClose,
-  toastSeverity,
-  toastMessage,
 }) => {
   const { t } = useTranslation();
   const isMobile = useMediaQuery("(max-width: 768px)");
@@ -44,20 +38,12 @@ const PageLayout: React.FC<PageLayoutProps> = ({
     toggleSidebar();
   };
 
-  const onSpacesClick = () => {
-    router.push(`${routes.SPACES}`);
-    setIsOpen(false);
-  };
-
   const onHomeClick = () => {
     router.push(`${routes.HOME}`);
     setIsOpen(false);
   };
 
   const [showWebcamModal, setShowWebcamModal] = useState(false);
-  const handleCameraClick = () => {
-    setShowWebcamModal(true); 
-  };
 
   const handleCloseWebcamModal = () => {
     setShowWebcamModal(false); 
@@ -71,14 +57,6 @@ const PageLayout: React.FC<PageLayoutProps> = ({
       </ListItemIcon>,
       onClick: onHomeClick,
       label: t('things'),
-    },
-    {
-      text: t('spaces'),
-      Icon: <ListItemIcon sx={{ color: "text.secondary" }} className={styles.drawerListItemIcon}>
-        <InventoryIcon />
-      </ListItemIcon>,
-      onClick: onSpacesClick,
-      label: t('spaces'),
     },
   ]
 

@@ -1,5 +1,4 @@
 // app/api/authenticate/route.ts
-import cookie from 'cookie';
 import { NextRequest, NextResponse } from 'next/server';
 
 import { loginGoogle } from '@/apps/web/services/users.service';

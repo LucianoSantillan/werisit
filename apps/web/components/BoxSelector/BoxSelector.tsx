@@ -1,8 +1,9 @@
-import ClearIcon from '@mui/icons-material/Clear';
+import { InputLabel, Select } from '@fordevreason/ui';
 import { useTranslation } from 'next-i18next';
 import React from 'react';
+
 import { Space } from '@/domainOLD/box';
-import { InputLabel, Select } from '@fordevreason/ui';
+
 
 interface BoxSelectorProps {
     boxId: number | undefined;

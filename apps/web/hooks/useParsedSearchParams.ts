@@ -3,7 +3,7 @@ import { useSearchParams } from 'next/navigation';
 
 export function useParsedSearchParams() {
   const params = useSearchParams();
-  let page = params?.get('page');
+  const page = params?.get('page');
 
 
   return {

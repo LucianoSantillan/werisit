@@ -13,7 +13,7 @@ import PageLayout from '@/components/PageLayout/PageLayout';
 import { ModalRenderer } from 'components/ModalRenderer/ModalRenderer';
 import ToastContainer from 'components/ToastContainerClient/ToastContainerClient';
 import { useModalStore } from 'stores/modalStore';
-import { useItemsViewModel } from './items/useItemsViewModel';
+
 
 import theme from '../../../theme';
 
@@ -25,7 +25,7 @@ import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import '../i18n';
 import CreateItem from '../components/CreateItem/CreateItem';
-import ConfirmDialog from '@fordevreason/ui/components/overlay/ConfirmDialog/ConfirmDialog';
+
 import DeleteConfirmModal from './items/components/DeleteConfirmModal';
 
 

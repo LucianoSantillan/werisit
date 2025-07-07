@@ -1,6 +1,6 @@
-import React from "react";
-import { Select as MuiSelect, MenuItem, SelectProps as MuiSelectProps, InputAdornment, IconButton } from "@mui/material";
 import ClearIcon from '@mui/icons-material/Clear';
+import { Select as MuiSelect, MenuItem, InputAdornment, IconButton } from "@mui/material";
+import React from "react";
 
 export interface SelectOption {
   value: string | number;

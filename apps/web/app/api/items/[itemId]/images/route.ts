@@ -1,7 +1,7 @@
 // app/api/items/[itemId]/images/route.ts
 import axios from 'axios';
-import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { NextRequest, NextResponse } from 'next/server';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 

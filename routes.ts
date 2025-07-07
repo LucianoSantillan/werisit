@@ -7,5 +7,4 @@ export const routes = {
     // --------------
     EDIT_ITEM: "/items/edit",
     SEARCH: "/search",
-    SPACES: "/spaces",
 }

@@ -1,11 +1,8 @@
-import { SelectChangeEvent } from '@mui/material';
 import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form'; // Import react-hook-form
 
 import useImageMetadata from '@/apps/web/hooks/useImageMetadata';
-import { uuid } from '@/apps/web/utils/uuid';
 
-import { CreateItemForm } from './models';
 
 interface Item {
     name: string;

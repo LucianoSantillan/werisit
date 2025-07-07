@@ -1,9 +1,11 @@
 'use client';
 
+import { ActionAreaCard, Pagination, Typography } from '@fordevreason/ui';
 import Head from 'next/head';
+
 import styles from '@/apps/web/styles/Home.module.css';
 import FloatingActionButton from 'components/FloatingActionButton';
-import { ActionAreaCard, Pagination, Typography } from '@fordevreason/ui';
+
 import itemsPageStyles from './ItemsPage.module.css';
 import { useItemsViewModel } from './useItemsViewModel';
 
