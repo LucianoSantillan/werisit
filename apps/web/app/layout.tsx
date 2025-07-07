@@ -7,7 +7,6 @@ import { useEffect } from 'react';
 
 import { ReactQueryClientProvider } from '@/apps/web/contexts/ReactQueryClientProvider';
 import { SidebarProvider } from '@/apps/web/contexts/sidebarContext';
-import { ToastProvider } from '@/apps/web/contexts/toastProvider';
 import { MockAwareApp } from '@/components/MockAwareApp';
 import PageLayout from '@/components/PageLayout/PageLayout';
 import { ModalRenderer } from 'components/ModalRenderer/ModalRenderer';
@@ -48,7 +47,6 @@ export default function RootLayout({
         <MockAwareApp>
           <ReactQueryClientProvider>
             <ReactQueryDevtools initialIsOpen />
-            <ToastProvider>
               <SidebarProvider>
                 <GoogleOAuthProvider clientId='162074274870-37mjcqn4a59o9pn7olg2jc68s0djc2gv.apps.googleusercontent.com'>
                   <ThemeProvider theme={theme}>
@@ -61,7 +59,6 @@ export default function RootLayout({
                   </ThemeProvider>
                 </GoogleOAuthProvider>
               </SidebarProvider>
-            </ToastProvider>
           </ReactQueryClientProvider>
         </MockAwareApp>
       </body>

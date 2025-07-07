@@ -42,12 +42,6 @@ const PageLayout: React.FC<PageLayoutProps> = ({
     setIsOpen(false);
   };
 
-  const [showWebcamModal, setShowWebcamModal] = useState(false);
-
-  const handleCloseWebcamModal = () => {
-    setShowWebcamModal(false); 
-  };
-
   const listItems = [
     {
       text: t('things'),
