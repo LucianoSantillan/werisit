@@ -5,8 +5,8 @@ import Head from 'next/head';
 
 import styles from '@/apps/web/app/styles/Home.module.css';
 
-import itemsPageStyles from './ItemsPage.module.css';
-import { useItemsViewModel } from './useItemsViewModel';
+import itemsPageStyles from './styles.module.css';
+import { useItemsViewModel } from './viewModel';
 import FloatingActionButton from '../components/FloatingActionButton';
 
 const Home = () => {

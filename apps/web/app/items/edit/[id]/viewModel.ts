@@ -6,7 +6,7 @@ import { useState, useEffect, ChangeEvent } from "react";
 import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
 import { editItemApiRoute } from "@/infrastructure/items/api/editItem";
 
-import { useItemById } from "./hooks/useItemById";
+import { useItemById } from "../../../(hooks)/api/useItemById";
 
 
 export const useEditItem = () => {
