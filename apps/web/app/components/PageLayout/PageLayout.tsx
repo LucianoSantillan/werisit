@@ -9,12 +9,11 @@ import React, { ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 
-import pageLayoutStyles from '@/apps/web/components//PageLayout/PageLayout.module.css';
-import { useSidebar } from '@/apps/web/contexts/sidebarContext';
-import { logoutApiHandler } from '@/apps/web/routeHandlers/auth';
-import styles from '@/apps/web/styles/Home.module.css';
-
-import { routes } from '../../../../routes';
+import pageLayoutStyles from '@/apps/web/app/components/PageLayout/PageLayout.module.css';
+import { useSidebar } from '@/app/contexts/sidebarContext';
+import { logoutApiHandler } from '@/infrastructure/items/api/auth';
+import styles from '@/apps/web/app/styles/Home.module.css';
+import { routes } from '../../../../../routes';
 
 interface PageLayoutProps {
   children: ReactNode;

@@ -3,11 +3,11 @@
 import { ActionAreaCard, Pagination, Typography } from '@fordevreason/ui';
 import Head from 'next/head';
 
-import styles from '@/apps/web/styles/Home.module.css';
-import FloatingActionButton from 'components/FloatingActionButton';
+import styles from '@/apps/web/app/styles/Home.module.css';
 
 import itemsPageStyles from './ItemsPage.module.css';
 import { useItemsViewModel } from './useItemsViewModel';
+import FloatingActionButton from '../components/FloatingActionButton';
 
 const Home = () => {
   const vm = useItemsViewModel();

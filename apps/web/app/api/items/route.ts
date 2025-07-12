@@ -2,7 +2,7 @@
 import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getItems } from '@/apps/web/services/items.service';
+import { getItems } from '@/app/api/items.service';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 

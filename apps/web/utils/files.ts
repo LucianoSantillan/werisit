@@ -1,6 +1,6 @@
 import imageCompression from 'browser-image-compression';
 
-import { ImageFile } from "@/apps/web/services/items.service";
+import { ImageFile } from "@/app/api/items.service";
 
 export function bufferToBase64(data: ImageFile): string {
   let buffer: Buffer;

@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-import { DEPRECATEDPagination } from '@/apps/web/services/items.service';
+import { DEPRECATEDPagination } from '@/app/api/items.service';
 import { Item } from '@/domainOLD/item';
 import { Pagination } from '@/shared/Pagination';
 

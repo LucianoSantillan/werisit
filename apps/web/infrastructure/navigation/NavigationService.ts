@@ -2,7 +2,7 @@ import { useRouter } from 'next/navigation';
 
 import { buildUrlWithParams } from '@/apps/web/utils/url';
 
-import { routes } from '../../../routes';
+import { routes } from '../../../../routes';
 
 export function useNavigationService() {
     const router = useRouter();

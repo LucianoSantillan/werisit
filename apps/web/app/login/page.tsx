@@ -5,7 +5,7 @@ import { useRouter } from 'next/router';
 import React, { useCallback, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 
-import { googleLogin, GoogleLoginParams, GoogleLoginResponse } from '@/apps/web/routeHandlers/auth';
+import { googleLogin, GoogleLoginParams, GoogleLoginResponse } from '@/infrastructure/items/api/auth';
 
 import { routes } from '../../../../routes';
 

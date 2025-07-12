@@ -1,8 +1,10 @@
 import axios, { AxiosResponse } from "axios";
 
-import { Item } from "@/domainOLD/item";
 import { EditItemParams } from "@/infrastructure/items/api/dtos/EditItemModel";
 
+interface Item {
+    name: string;
+}
 export interface DEPRECATEDPagination<Content> {
     page: number;
     totalPages: number;

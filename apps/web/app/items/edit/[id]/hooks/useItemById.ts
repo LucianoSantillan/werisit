@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { getItemByIdApiRoute } from "@/apps/web/routeHandlers/getItemById";
+import { getItemByIdApiRoute } from "@/infrastructure/items/api/getItemById";
 
 export function useItemById(itemId: string) {
     const query = useQuery({

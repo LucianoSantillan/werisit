@@ -5,10 +5,8 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 // import { Button } from '@tu-org/ui';
 import { useEffect } from 'react';
 
-import { ReactQueryClientProvider } from '@/apps/web/contexts/ReactQueryClientProvider';
-import { SidebarProvider } from '@/apps/web/contexts/sidebarContext';
-import { MockAwareApp } from '@/components/MockAwareApp';
-import PageLayout from '@/components/PageLayout/PageLayout';
+import { ReactQueryClientProvider } from '@/app/contexts/ReactQueryClientProvider';
+import { SidebarProvider } from '@/app/contexts/sidebarContext';
 import { ToastContainer } from 'react-toastify';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
@@ -16,7 +14,7 @@ import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer
 import theme from '../../../theme';
 
 
-import '@/apps/web/styles/globals.css';
+import '@/apps/web/app/styles/globals.css';
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
@@ -26,6 +24,8 @@ import CreateItem from './items/components/CreateItem/CreateItem';
 
 import DeleteConfirmModal from './items/components/DeleteConfirmModal';
 import { ModalRenderer } from '@fordevreason/ui';
+import { MockAwareApp } from './components/MockAwareApp';
+import PageLayout from './components/PageLayout/PageLayout';
 
 
 export default function RootLayout({
