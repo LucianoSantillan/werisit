@@ -11,15 +11,11 @@ const EditItem: React.FC = () => {
     const {
         t,
         name,
-        boxId,
         isLoading,
-        spaces,
         isLoadingEdition,
         handleNameChange,
         handleBlur,
         handleSave,
-        onSpaceClick,
-        onClearBox,
         showError    } = useEditItem();
 
 

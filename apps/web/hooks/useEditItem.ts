@@ -3,24 +3,18 @@ import { useParams } from "next/navigation";
 import { useTranslation } from "next-i18next";
 import { useState, useEffect, ChangeEvent } from "react";
 
-import { useSpacesQuery } from "@/apps/web/hooks/api/useBoxesQuery";
 import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
 import { editItemApiRoute } from "@/infrastructure/items/api/editItem";
 
 import { useItemById } from "../app/items/edit/[id]/hooks/useItemById";
 
 
-
 export const useEditItem = () => {
     const itemId = (useParams()?.id.toString() || '')
     const [name, setName] = useState('');
     const [isTouched, setIsTouched] = useState(false);
-    const [boxId, setBoxId] = useState<number | undefined>(undefined);
-    const { data: item, isLoading, itemId:itemIdFetch } = useItemById(itemId);
+    const { data: item, isLoading } = useItemById(itemId);
     const { t } = useTranslation();
-    const [color, setColor] = useState<string | null>(null);
-    const [tags, setTags] = useState<string[]>([]);
-    const [isOutOfSpace, setIsOutOfSpace] = useState(false); // New state to track "Out of Space"
 
     const { mutate: editItem, isPending: isLoadingEdition } = useMutation({
             mutationFn: (params: {
@@ -42,9 +36,6 @@ export const useEditItem = () => {
     }, [item]);
 
 
-    const { spaces } = useSpacesQuery({ pageNumber: undefined, filterText: undefined });
-
-
     const handleNameChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
         setName(event.target.value);
     };
@@ -61,26 +52,16 @@ export const useEditItem = () => {
         });
     };
 
-    const onSpaceClick = (spaceId: number) => {
-        setBoxId(spaceId);
-    };
 
-    const onClearBox = () => {
-        setBoxId(undefined);
-    };
 
     return {
         t,
         name,
-        boxId,
         isLoading,
-        spaces,
         isLoadingEdition,
         handleNameChange,
         handleBlur,
         handleSave,
-        onSpaceClick,
-        onClearBox,
         showError: isTouched && name === '',
     };
 };
