@@ -5,12 +5,12 @@ import { useParsedSearchParams } from '@/app/(hooks)/useParsedSearchParams';
 import { useNavigationService } from '@/infrastructure/navigation/NavigationService';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
-import { useItemsQuery } from '../(hooks)/api/useItemsQuery';
+import { useGetItems } from '../(hooks)/api/items/useGetItems';
 
 export function useItemsViewModel() {
     const { t } = useTranslation();
-    const { boxId, page, filterText } = useParsedSearchParams();
-    const { data: pagination } = useItemsQuery(boxId, page, filterText);
+    const { boxId, page } = useParsedSearchParams();
+    const { data: pagination } = useGetItems(page);
     const openModal = useModalStore((s) => s.openModal);
     const closeModal = useModalStore((s) => s.closeModal);
 

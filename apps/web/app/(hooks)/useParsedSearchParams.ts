@@ -9,7 +9,6 @@ export function useParsedSearchParams() {
   return {
     boxId: params?.get('boxId') ?? undefined,
     page: (page && parseInt(page)) || 1,
-    filterText: params?.get('filterText') ?? undefined,
     rawParams: params,
   };
 }

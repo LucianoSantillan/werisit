@@ -1,24 +1,24 @@
 import axios from 'axios';
-import { DEPRECATEDPagination } from '@/app/api/items.service';
+import { Pagination } from '@/shared/Pagination';
 
+export interface DEPRECATEDPagination<Content> {
+    page: number;
+    totalPages: number;
+    data: Content;
+}
+
+interface Item {
+    name: string;
+    // Add other item properties as needed
+}
 
 export interface GetItemsParams {
-    boxId?: string;
-    filterText?: string;
     page?: number;
 }
 
-export const getItemsApiHandler = async ({ boxId, filterText, page = 1 }: GetItemsParams) : Promise<{name: string}> =>  {
-    let url = `/api/getItems?page=${page}`;
+export const getItemsPaginated = async ({ page = 1 }: GetItemsParams) : Promise<Pagination<Item[]>> =>  {
+    let url = `/api/items?page=${page}`;
 
-    if (boxId) {
-        url += `&boxId=${boxId}`;
-    }
-
-    if (filterText) {
-        url += `&filterText=${encodeURIComponent(filterText)}`;
-    }
-    
     const res = await axios.post(url);
 
     return res.data;

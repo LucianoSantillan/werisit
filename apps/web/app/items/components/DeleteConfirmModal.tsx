@@ -8,7 +8,7 @@ import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
 import { useParsedSearchParams } from '@/app/(hooks)/useParsedSearchParams';
 import { deleteItemApiRoute } from '@/infrastructure/items/api/deleteItem';
 
-import { useItemsQuery } from '../../(hooks)/api/useItemsQuery';
+import { useGetItems } from '../../(hooks)/api/items/useGetItems';
 
 interface DeleteConfirmModalProps {
     itemId: number;
@@ -17,11 +17,11 @@ interface DeleteConfirmModalProps {
 
 const DeleteConfirmModal = ({ itemId, close }: DeleteConfirmModalProps) => {
 
-    const { boxId, page, filterText } = useParsedSearchParams();
+    const { page } = useParsedSearchParams();
      const deleteItemMutation = useMutation<AxiosResponse, Error, number>({
         mutationFn: (id) => deleteItemApiRoute({ id }),
     });
-    const { refetch: recall } = useItemsQuery(boxId, page, filterText);
+    const { refetch: recall } = useGetItems(page);
     const { t } = useTranslation();
     const { mutateAsync } = deleteItemMutation || {};
 
