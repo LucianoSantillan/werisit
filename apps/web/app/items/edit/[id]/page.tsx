@@ -4,7 +4,7 @@ import CircularProgress from "@fordevreason/ui/components/feedback/CircularProgr
 
 import styles from "@/apps/web/app/items/edit/[id]/EditItem.module.css";
 import { useEditItem } from "@/apps/web/hooks/useEditItem";
-import SaveButton from "components/SaveButton/SaveButton";
+import SaveButton from "@fordevreason/ui/components/ui/Buttons/SaveButton/SaveButton";
 
 
 const EditItem: React.FC = () => {

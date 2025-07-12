@@ -7,10 +7,10 @@ import { AlertColor } from '@mui/material/Alert';
 import { useRouter } from 'next/navigation';
 import React, { ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useMutation } from '@tanstack/react-query';
 
 import pageLayoutStyles from '@/apps/web/components//PageLayout/PageLayout.module.css';
 import { useSidebar } from '@/apps/web/contexts/sidebarContext';
-import { useQuery } from '@/apps/web/hooks/useQuery';
 import { logoutApiHandler } from '@/apps/web/routeHandlers/auth';
 import styles from '@/apps/web/styles/Home.module.css';
 
@@ -53,18 +53,19 @@ const PageLayout: React.FC<PageLayoutProps> = ({
     },
   ]
 
-  const {
-    recall: logoutCall,
-  } = useQuery<void, void>(() => logoutApiHandler(), false)
+  const logoutMutation = useMutation({
+    mutationFn: logoutApiHandler,
+    onSuccess: () => {
+      router.push(routes.LOGIN);
+    },
+    onError: (error) => {
+      // HANDLE ERROR
+      console.error('Logout failed:', error);
+    }
+  });
 
   const handleLogout = async () => {
-    try {
-      await logoutCall();
-      router.push(routes.LOGIN);
-    }
-    catch (error) {
-      // HANDLE ERROR
-    }
+    logoutMutation.mutate();
   }
 
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
