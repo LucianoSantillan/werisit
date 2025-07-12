@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import useCreateItemMutation from '@/app/(hooks)/api/useCreateItemMutation';
-import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
+import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
 import useCreateItemForm from './useCreateItemForm';

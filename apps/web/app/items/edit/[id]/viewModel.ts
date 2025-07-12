@@ -3,7 +3,7 @@ import { useParams } from "next/navigation";
 import { useTranslation } from "next-i18next";
 import { useState, useEffect, ChangeEvent } from "react";
 
-import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
+import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
 import { editItemApiRoute } from "@/infrastructure/items/api/editItem";
 
 import { useItemById } from "./hooks/useItemById";

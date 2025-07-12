@@ -18,7 +18,7 @@ export const MockAwareApp = ({ children }: Props) => {
     if (!isMockMode) return;
 
     const enableMocks = async () => {
-      const { initMocks } = await import('@/mocks');
+      const { initMocks } = await import('@/infrastructure/mocks');
       await initMocks();
       setReady(true);
     };

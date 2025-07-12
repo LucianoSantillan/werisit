@@ -4,7 +4,7 @@ import { AxiosResponse } from 'axios';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { showSuccessToast, showErrorToast } from '@/apps/web/utils/toastUtils';
+import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
 import { useParsedSearchParams } from '@/app/(hooks)/useParsedSearchParams';
 import { deleteItemApiRoute } from '@/infrastructure/items/api/deleteItem';
 

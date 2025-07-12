@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { getItemThumbnails } from '@/infrastructure/items/api/getItemThumbnails';
 import { GetThumbnailsParams, GetThumbnailsResponse } from '@/app/api/items.service';
-import { bufferToBase64 } from '@/utils/files';
+import { bufferToBase64 } from '@/shared/utils/files';
 
 interface Thumbnail {
     itemId: number;
