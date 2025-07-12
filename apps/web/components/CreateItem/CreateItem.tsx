@@ -1,10 +1,12 @@
 import { InputLabel, Box } from '@mui/material';
-import React, { FC } from 'react';
+import { FC } from 'react';
 // Import Controller
 
 import useCreateItem from 'components/CreateItem/useCreateItem';
 
 import SaveButton from '../../../../packages/ui/src/components/ui/Buttons/SaveButton/SaveButton';
+import { Controller } from 'react-hook-form';
+import { TextField } from '@fordevreason/ui';
 
 
 
@@ -12,17 +14,26 @@ export const CREATE_ITEM_DATA_TEST_ID = "CreateItem";
 
 const CreateItem: FC = () => {
     const {
-        form,
-        boxes,
         isPending,
+        control,
         saveItem,
-
     } = useCreateItem();
-    console.log({ boxes, form });
 
     return (
         <Box data-testid={CREATE_ITEM_DATA_TEST_ID}>
             <InputLabel>Name</InputLabel>
+            <Controller
+                name="name"
+                control={control}
+                render={({ field }) => (
+                    <TextField
+                        {...field}
+                        id="outlined-basic"
+                        variant="outlined"
+                        autoComplete="off"
+                    />
+                )}
+            />
             <SaveButton
                 onClick={saveItem}
                 disabled={false}

@@ -104,4 +104,9 @@ rest.patch('http://localhost:3000/api/editItem/:id', async (req, res, ctx) => {
     );
   }
 }),
+rest.post('http://localhost:3000/api/createItem', (req, res, ctx) => {
+  return res(
+    ctx.status(200),
+  );
+}),
 ]
