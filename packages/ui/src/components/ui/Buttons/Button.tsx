@@ -1,7 +1,7 @@
 import { Button as MuiButton, ButtonProps } from '@mui/material';
 
 
-export interface MyButtonProps extends ButtonProps {
+export interface MyButtonProps extends Omit<ButtonProps, 'variant'> {
   /** Variant value JSDoc */
   variant?: 'contained' | 'outlined';
 }

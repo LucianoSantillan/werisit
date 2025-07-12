@@ -18,7 +18,7 @@ const ActionAreaCard: React.FC<ActionAreaCardProps> = ({ onDelete, onClick, src,
     <Box sx={{ position: 'relative', width: '250px' }}>
       <IconButton
         aria-label="delete item"
-        onClick={(e) => {
+        onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
           e.stopPropagation(); // Prevent card click
           onDelete();
         }}

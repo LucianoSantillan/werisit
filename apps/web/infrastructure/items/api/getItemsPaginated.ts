@@ -1,8 +1,12 @@
 import axios from 'axios';
 
 import { DEPRECATEDPagination } from '@/app/api/items.service';
-import { Item } from '@/domainOLD/item';
 import { Pagination } from '@/shared/Pagination';
+
+interface Item {
+    name: string;
+    // Add other item properties as needed
+}
 
 export const getItemsPaginatedDEPRECATED = async ({ boxId, filterText, page = 1 }: GetItemsParams) : Promise<DEPRECATEDPagination<Item[]>> =>  {
     let url = `/api/getItems?page=${page}`;

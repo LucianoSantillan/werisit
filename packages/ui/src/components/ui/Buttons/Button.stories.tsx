@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 
-import Button from './Button';
+import Button, { MyButtonProps } from './Button';
 
-const meta: Meta<typeof Button> = {
+const meta: Meta<MyButtonProps> = {
   title: 'Components/Button',
   component: Button,
   tags: ['autodocs'], // clave para que genere la documentación automáticamente
