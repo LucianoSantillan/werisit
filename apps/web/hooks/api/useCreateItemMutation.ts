@@ -1,11 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { createItem } from '@/infrastructure/items/api/createItem';
-import { CreateItemDTO } from 'application/dtos/CreateItemDTO';
 
 interface UseCreateItemMutationProps {
     onCreateSuccessfully: () => void;
     onCreateFailure: () => void;
+}
+
+export interface CreateItemDTO {
+    name: string;
 }
 
 const useCreateItemMutation = ({ onCreateSuccessfully, onCreateFailure }: UseCreateItemMutationProps) => {

@@ -2,8 +2,8 @@
 import { InputLabel, TextField } from "@fordevreason/ui";
 import CircularProgress from "@fordevreason/ui/components/feedback/CircularProgress";
 
-import styles from "@/apps/web/app/items/edit/[id]/EditItem.module.css";
-import { useEditItem } from "@/apps/web/hooks/useEditItem";
+import styles from "@/apps/web/app/items/edit/[id]/styles.module.css";
+import { useEditItem } from "@/app/items/edit/[id]/viewModel";
 import SaveButton from "@fordevreason/ui/components/ui/Buttons/SaveButton/SaveButton";
 
 

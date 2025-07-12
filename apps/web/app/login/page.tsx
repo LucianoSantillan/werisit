@@ -3,8 +3,8 @@ import { Box, Typography, CircularProgress } from '@mui/material';
 import { GoogleLogin } from '@react-oauth/google';
 import { useRouter } from 'next/router';
 import React, { useCallback, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 
-import { useQuery } from '@/apps/web/hooks/useQuery';
 import { googleLogin, GoogleLoginParams, GoogleLoginResponse } from '@/apps/web/routeHandlers/auth';
 
 import { routes } from '../../../../routes';
@@ -12,18 +12,21 @@ import { routes } from '../../../../routes';
 const LoginPage = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [loginToken, setLoginToken] = useState<string>('');
 
-  const { recall: googleLoginCall } = useQuery<GoogleLoginResponse, GoogleLoginParams>(
-    (params) => googleLogin(params || { token: '' }),
-    false
-  );
+  const { mutateAsync: googleLoginCall } = useMutation<GoogleLoginResponse, Error, GoogleLoginParams>({
+    mutationFn: googleLogin,
+  });
 
+  const handleSuccess = useCallback(async (response: any) => {
+    const idToken = response.credential; // Adjust based on the actual response structure
   const handleSuccess = useCallback(async (response: any) => {
     const idToken = response.credential; // Adjust based on the actual response structure
 
     if (idToken) {
       setLoading(true);
       try {
+        setLoginToken(idToken);
         await googleLoginCall({ token: idToken });
         router.push(routes.HOME);
       } catch (error) {
@@ -32,11 +35,13 @@ const LoginPage = () => {
         setLoading(false);
       }
     }
-  }, []);
-
-  const handleError = useCallback(() => {
+  }, [googleLoginCall, router]);
     console.error('Authentication Error:');
   }, []);
+
+  function handleError(): void {
+    throw new Error('Function not implemented.');
+  }
 
   return (
     <Box
