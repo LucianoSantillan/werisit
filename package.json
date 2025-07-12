@@ -10,7 +10,8 @@
     "lint": "npx eslint . --ext .ts,.tsx,.js,.jsx",
     "lint:fix": "npx eslint . --ext .ts,.tsx,.js,.jsx --fix",
     "prepare": "husky",
-    "test": "turbo run test --parallel"
+    "test": "turbo run test --parallel",
+    "start": "turbo run start --parallel"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
