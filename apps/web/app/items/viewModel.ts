@@ -5,7 +5,7 @@ import { useParsedSearchParams } from '@/infrastructure/navigation/useParsedSear
 import { useNavigationService } from '@/infrastructure/navigation/NavigationService';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
-import { useGetItems } from '../(hooks)/api/items/useGetItems';
+import { useGetItems } from '../(hooks)/api/items/query/useGetItems';
 
 export function useItemsViewModel() {
     const { t } = useTranslation();

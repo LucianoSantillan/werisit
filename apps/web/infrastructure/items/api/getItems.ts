@@ -19,7 +19,7 @@ export interface GetItemsParams {
 export const getItemsPaginated = async ({ page = 1 }: GetItemsParams) : Promise<Pagination<Item[]>> =>  {
     let url = `/api/items?page=${page}`;
 
-    const res = await axios.post(url);
+    const res = await axios.get(url);
 
     return res.data;
 };

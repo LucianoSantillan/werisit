@@ -6,14 +6,14 @@ import { useState, useEffect, ChangeEvent } from "react";
 import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
 import { editItemApiRoute } from "@/infrastructure/items/api/editItem";
 
-import { useItemById } from "../../../(hooks)/api/useItemById";
+import { useGetItemById } from "../../../(hooks)/api/items/query/useGetItemById";
 
 
 export const useEditItem = () => {
     const itemId = (useParams()?.id.toString() || '')
     const [name, setName] = useState('');
     const [isTouched, setIsTouched] = useState(false);
-    const { data: item, isLoading } = useItemById(itemId);
+    const { data: item, isLoading } = useGetItemById(itemId);
     const { t } = useTranslation();
 
     const { mutate: editItem, isPending: isLoadingEdition } = useMutation({

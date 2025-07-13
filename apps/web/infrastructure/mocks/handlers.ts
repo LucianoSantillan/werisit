@@ -1,7 +1,7 @@
 import { rest } from 'msw'
 
 export const handlers = [
- rest.post('http://localhost:3000/api/getItems', (req, res, ctx) => {
+ rest.get('http://localhost:3000/api/items', (req, res, ctx) => {
   // Parse page and pageSize from query params (default: page=1, pageSize=5)
   const url = new URL(req.url.toString());
   const page = parseInt(url.searchParams.get('page') || '1', 10);

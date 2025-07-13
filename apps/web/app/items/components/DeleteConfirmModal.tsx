@@ -8,7 +8,7 @@ import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
 import { useParsedSearchParams } from '@/infrastructure/navigation/useParsedSearchParams';
 import { deleteItemApiRoute } from '@/infrastructure/items/api/deleteItem';
 
-import { useGetItems } from '../../(hooks)/api/items/useGetItems';
+import { useGetItems } from '../../(hooks)/api/items/query/useGetItems';
 
 interface DeleteConfirmModalProps {
     itemId: number;
