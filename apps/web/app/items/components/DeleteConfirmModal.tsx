@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
-import { useParsedSearchParams } from '@/app/(hooks)/useParsedSearchParams';
+import { useParsedSearchParams } from '@/infrastructure/navigation/useParsedSearchParams';
 import { deleteItemApiRoute } from '@/infrastructure/items/api/deleteItem';
 
 import { useGetItems } from '../../(hooks)/api/items/useGetItems';
