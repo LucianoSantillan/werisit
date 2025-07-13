@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { Pagination } from '@/shared/Pagination';
-import ItemDTO from '@/shared/types/dto/ItemDTO';
+import ItemDTO from '../../dtos/output/ItemDTO';
 
 export interface GetItemsParams {
     page?: number;

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
 import { useParsedSearchParams } from '@/infrastructure/navigation/useParsedSearchParams';
-import { deleteItemApiRoute } from '@/infrastructure/api/deleteItem';
+import { deleteItemApiRoute } from '@/infrastructure/api/items/deleteItem';
 
 import { useGetItems } from '../../(hooks)/api/items/query/useGetItemsPaginated';
 
