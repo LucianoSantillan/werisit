@@ -7,7 +7,7 @@ import { routes } from './routes';
 export function useNavigationService() {
     const router = useRouter();
 
-    const goToEditItem = (itemId: number) => {
+    const goToEditItem = (itemId: string) => {
         router.push(`${routes.EDIT_ITEM}/${itemId}`);
     };
 

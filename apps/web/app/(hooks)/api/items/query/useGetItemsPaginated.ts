@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { getItemsPaginated } from '@/infrastructure/items/api/getItems';
+import { getItemsPaginated } from '@/infrastructure/api/getItems';
 
 export function useGetItems(pageNumber = 1) {
     return useQuery({

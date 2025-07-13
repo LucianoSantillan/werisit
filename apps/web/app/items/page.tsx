@@ -23,7 +23,7 @@ const Home = () => {
             <>
               <div className={styles.itemsContainer}>
                 {
-                  vm.state.pagination.data?.map((item: { id: number; name: string }) => {
+                  vm.state.pagination.data?.map(item => {
                     return (
                       <ActionAreaCard
                         onDelete={() => vm.actions.handleShowDeleteItemConfirmation(item.id)}

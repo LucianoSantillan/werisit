@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getItemById as getItemById } from "@/infrastructure/items/api/getItemById";
+import { getItemById } from "@/infrastructure/api/getItemById";
 
 export function useGetItemById(itemId: string) {
     const query = useQuery({

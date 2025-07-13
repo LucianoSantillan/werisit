@@ -19,11 +19,11 @@ export function useItemsViewModel() {
         goToHomeWithParams
     } = useNavigationService();
 
-    const handleNavigateToItemEditionPage = (itemId: number) => {
+    const handleNavigateToItemEditionPage = (itemId: string) => {
         goToEditItem(itemId);
     };
 
-    const handleShowDeleteItemConfirmation = (itemId: number) => {
+    const handleShowDeleteItemConfirmation = (itemId: string) => {
         openModal('confirmDelete', { itemId, close: closeModal });
     };
 
