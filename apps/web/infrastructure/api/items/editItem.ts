@@ -6,9 +6,8 @@ type EditItemParams = {
     name: string;
 };
 
-export const editItemApiRoute = async (params: EditItemParams): Promise<AxiosResponse> => {
-   console.log("Editing item with params:", params);
-    return await axios.patch(`/api/editItem/${params.id}`, params, {
+export const editItem = async (params: EditItemParams): Promise<AxiosResponse> => {
+    return await axios.patch(`/api/items/${params.id}`, params, {
         headers: {
             'Content-Type': 'application/json'
         },

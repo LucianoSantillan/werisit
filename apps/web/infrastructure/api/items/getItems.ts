@@ -6,7 +6,7 @@ export interface GetItemsParams {
     page?: number;
 }
 
-export const getItemsPaginated = async ({ page = 1 }: GetItemsParams) : Promise<Pagination<ItemDTO[]>> =>  {
+export const getItemsPaginated = async ({ page = 1 }: {page: number}) : Promise<Pagination<ItemDTO[]>> =>  {
     let url = `/api/items?page=${page}`;
 
     const res = await axios.get(url);

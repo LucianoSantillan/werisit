@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { showSuccessToast, showErrorToast } from '@/shared/utils/toastUtils';
 import { useParsedSearchParams } from '@/infrastructure/navigation/useParsedSearchParams';
-import { deleteItemApiRoute } from '@/infrastructure/api/items/deleteItem';
+import { deleteItem } from '@/infrastructure/api/items/deleteItem';
 
 import { useGetItems } from '../../(hooks)/api/items/query/useGetItemsPaginated';
 
@@ -19,7 +19,7 @@ const DeleteConfirmModal = ({ itemId, close }: DeleteConfirmModalProps) => {
 
     const { page } = useParsedSearchParams();
      const deleteItemMutation = useMutation<AxiosResponse, Error, number>({
-        mutationFn: (id) => deleteItemApiRoute({ id }),
+        mutationFn: (id) => deleteItem({ id }),
     });
     const { refetch: recall } = useGetItems(page);
     const { t } = useTranslation();
