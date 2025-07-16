@@ -1,4 +1,4 @@
-import { DeleteItemDTO } from "@/shared/dtos/public/input/items";
+import { DeleteItemDTO } from "@/shared/dtos/public/input/item";
 import axios from "axios";
 
 export const deleteItem = async ({ id }: DeleteItemDTO): Promise<void> => {

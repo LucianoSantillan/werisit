@@ -1,4 +1,4 @@
-import {CreateItemDTO} from "@/shared/dtos/public/input/items";
+import {CreateItemDTO} from "@/shared/dtos/public/input/item";
 import axios from "axios";
 
 export const createItem = async (item: CreateItemDTO) => {
