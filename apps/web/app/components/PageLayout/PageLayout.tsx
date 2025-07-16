@@ -13,7 +13,7 @@ import pageLayoutStyles from '@/apps/web/app/components/PageLayout/PageLayout.mo
 import { useSidebar } from '@/app/contexts/sidebarContext';
 import { logout } from '@/infrastructure/api/auth/auth';
 import styles from '@/apps/web/app/styles/Home.module.css';
-import { routes } from '../../../infrastructure/navigation/routes';
+import { routes } from '../../navigation/routes';
 
 interface PageLayoutProps {
   children: ReactNode;
