@@ -1,7 +1,8 @@
 import axios from "axios";
-import ItemDTO from "@/infrastructure/dtos/output/ItemDTO";
+import ItemDTO from "@/shared/dtos/public/output/ItemDTO";
+import { GetItemByIdDTO } from "@/shared/dtos/public/input/items";
 
-export const getItemById = async ({ id }: { id: string }): Promise<ItemDTO> => {
+export const getItemById = async ({ id }: GetItemByIdDTO): Promise<ItemDTO> => {
     const response = await axios.get(`/api/items/${id}`);
     return response.data;
 };

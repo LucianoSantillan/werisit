@@ -14,8 +14,8 @@ export const googleLogin = async ({ token }: GoogleLoginParams): Promise<GoogleL
 
 };
 
-export const logoutApiHandler = async () => {
-    const res = await axios.post('/api/logout');
+export const logout = async () => {
+    return await axios.post('/api/logout');
 };
 
 

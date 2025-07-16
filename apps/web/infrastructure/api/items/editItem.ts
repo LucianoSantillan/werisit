@@ -1,16 +1,11 @@
-import axios, { AxiosResponse } from "axios";
+import { EditItemDTO } from "@/shared/dtos/public/input/items";
+import ItemDTO from "@/shared/dtos/public/output/ItemDTO";
+import axios from "axios";
 
-// Only id and name are needed for EditItemParams now
-type EditItemParams = {
-    id: string;
-    name: string;
-};
-
-export const editItem = async (params: EditItemParams): Promise<AxiosResponse> => {
+export const editItem = async (params: EditItemDTO): Promise<ItemDTO> => {
     return await axios.patch(`/api/items/${params.id}`, params, {
         headers: {
             'Content-Type': 'application/json'
         },
-        // withCredentials: true
     });
 };

@@ -18,8 +18,8 @@ interface DeleteConfirmModalProps {
 const DeleteConfirmModal = ({ itemId, close }: DeleteConfirmModalProps) => {
 
     const { page } = useParsedSearchParams();
-     const deleteItemMutation = useMutation<AxiosResponse, Error, number>({
-        mutationFn: (id) => deleteItem({ id }),
+     const deleteItemMutation = useMutation<void, Error, number>({
+        mutationFn: (id) => deleteItem({ id: id.toString() }),
     });
     const { refetch: recall } = useGetItems(page);
     const { t } = useTranslation();
