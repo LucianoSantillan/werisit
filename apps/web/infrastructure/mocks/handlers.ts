@@ -40,7 +40,7 @@ export const handlers = [
     })
   );
 }),
-rest.get('http://localhost:3000/api/getItemById/:id', (req, res, ctx) => {
+rest.get('http://localhost:3000/api/items/:id', (req, res, ctx) => {
   const { id } = req.params
   const mockItems = [
     { id: 1, name: 'Mock Item 1' },
@@ -72,7 +72,7 @@ rest.get('http://localhost:3000/api/getItemById/:id', (req, res, ctx) => {
     )
   }
 }),
-rest.delete('http://localhost:3000/api/deleteItem', (req, res, ctx) => {
+rest.delete('http://localhost:3000/api/items', (req, res, ctx) => {
   const url = new URL(req.url.toString());
   const itemId = parseInt(url.searchParams.get('itemId') || '0', 10);
   // In a real app, you'd remove the item from your DB or mock DB here.
@@ -89,7 +89,7 @@ rest.delete('http://localhost:3000/api/deleteItem', (req, res, ctx) => {
     );
   }
 }),
-rest.patch('http://localhost:3000/api/editItem/:id', async (req, res, ctx) => {
+rest.patch('http://localhost:3000/api/items/:id', async (req, res, ctx) => {
   const { id } = req.params;
   const itemId = parseInt(id as string, 10);
   if (itemId > 0) {
@@ -104,7 +104,7 @@ rest.patch('http://localhost:3000/api/editItem/:id', async (req, res, ctx) => {
     );
   }
 }),
-rest.post('http://localhost:3000/api/createItem', (req, res, ctx) => {
+rest.post('http://localhost:3000/api/items', (req, res, ctx) => {
   return res(
     ctx.status(200),
   );

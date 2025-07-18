@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { extractTokenFromReq } from '@/shared/utils/auth';
+import { extractTokenFromReq } from '@/infrastructure/http/nextJS';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
