@@ -1,9 +1,9 @@
 import {CreateItemDTO} from "@/shared/dtos/public/input/item";
-import axios from "axios";
+import apiClient from "../client";
 
 export const createItem = async (item: CreateItemDTO) => {
 
-  return axios.post(`/api/items`, item, {
+  return apiClient.post(`/api/items`, item, {
     headers: {
       "Content-Type": "application/json",
     },

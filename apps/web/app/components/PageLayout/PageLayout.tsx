@@ -11,7 +11,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import pageLayoutStyles from '@/apps/web/app/components/PageLayout/PageLayout.module.css';
 import { useSidebar } from '@/app/contexts/sidebarContext';
-import { logout } from '@/infrastructure/api/auth/auth';
+import { logout } from '@/infrastructure/http/browser/auth/auth';
 import styles from '@/apps/web/app/styles/Home.module.css';
 import { routes } from '../../navigation/routes';
 

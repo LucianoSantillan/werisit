@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { extractTokenFromReq } from '@/infrastructure/http/nextJS';
+import { extractToken } from '@/infrastructure/http/server/request';
 
 // Use the new Next.js 13+ App Router format
 export const runtime = 'nodejs';
@@ -17,7 +17,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
             formData.append(key, value);
         }
 
-        const authToken = extractTokenFromReq(req);
+        const authToken = extractToken(req);
 
         const response = await axios({
             method: 'patch',

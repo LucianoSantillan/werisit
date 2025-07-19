@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { createItem } from '@/infrastructure/api/items/createItem';
+import { createItem } from '@/infrastructure/http/browser/items/createItem';
 
 interface UseCreateItemMutationProps {
     onCreateSuccessfully: () => void;

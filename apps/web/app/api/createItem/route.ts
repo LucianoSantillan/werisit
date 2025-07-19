@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { extractTokenFromReq } from '@/infrastructure/http/nextJS';
+import { extractToken } from '@/infrastructure/http/server/request';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -13,7 +13,7 @@ export const POST = async (req: NextRequest) => {
       formData.append(key, value);
     }
 
-    const authToken = extractTokenFromReq(req);
+    const authToken = extractToken(req);
 
     const response = await axios.post(`${API_URL}/items`, formData, {
       withCredentials: true,

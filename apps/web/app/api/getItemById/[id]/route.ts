@@ -1,13 +1,13 @@
 import axios from 'axios';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { extractTokenFromReq } from '@/infrastructure/http/nextJS';
+import { extractToken } from '@/infrastructure/http/server/request';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function GET(req: NextRequest) {
     try {
-        const authToken = extractTokenFromReq(req);
+        const authToken = extractToken(req);
         if (!authToken) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }

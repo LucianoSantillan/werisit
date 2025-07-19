@@ -4,7 +4,7 @@ import { useTranslation } from "next-i18next";
 import { useState, useEffect, ChangeEvent } from "react";
 
 import { showSuccessToast, showErrorToast } from '@fordevreason/ui/components/feedback/toastUtils';
-import { editItem } from "@/infrastructure/api/items/editItem";
+import { editItem } from "@/infrastructure/http/browser/items/editItem";
 
 import { useGetItemById } from "../../../(hooks)/api/items/query/useGetItemById";
 

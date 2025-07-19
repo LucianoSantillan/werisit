@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 
-export const extractTokenFromReq = (req: NextRequest) => {
+export const extractToken = (req: NextRequest) => {
     const authToken = req.cookies.get('authToken')?.value;
     return authToken;
 };
