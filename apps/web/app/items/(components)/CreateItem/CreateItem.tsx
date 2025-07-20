@@ -2,7 +2,7 @@ import { InputLabel, Box } from '@mui/material';
 import { FC } from 'react';
 // Import Controller
 
-import useCreateItem from '@/app/items/components/CreateItem/useCreateItem';
+import useCreateItem from '@/app/items/(components)/CreateItem/useCreateItem';
 
 import SaveButton from '../../../../../../packages/ui/src/components/ui/Buttons/SaveButton/SaveButton';
 import { Controller } from 'react-hook-form';

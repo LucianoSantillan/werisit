@@ -20,9 +20,9 @@ import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import '../i18n';
-import CreateItem from './items/components/CreateItem/CreateItem';
+import CreateItem from './items/(components)/CreateItem/CreateItem';
 
-import DeleteConfirmModal from './items/components/DeleteConfirmModal';
+import DeleteConfirmModal from './items/(components)/DeleteConfirmModal';
 import { ModalRenderer } from '@fordevreason/ui';
 import { MockAwareApp } from '../presentation/components/MockAwareApp';
 import PageLayout from '../presentation/components/PageLayout/PageLayout';
