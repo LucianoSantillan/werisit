@@ -16,7 +16,7 @@ const Home = () => {
       </Head>
       <div className={styles.container}>
         <div >
-          <div >
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1rem" }}>
             <>
               <div >
                 {
