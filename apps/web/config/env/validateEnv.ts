@@ -1,8 +1,6 @@
-// filepath: utils/validateEnv.ts
 const requiredEnvVars = [
   'JWT_SECRET',
   'NEXT_PUBLIC_API_URL',
-  'OPENAI_API_KEY',
 ];
 
 export function validateEnv() {

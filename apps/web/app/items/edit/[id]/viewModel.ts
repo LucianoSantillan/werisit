@@ -6,7 +6,7 @@ import { useState, useEffect, ChangeEvent } from "react";
 import { showSuccessToast, showErrorToast } from '@fordevreason/ui/components/feedback/toastUtils';
 import { editItem } from "@/infrastructure/http/browser/items/editItem";
 
-import { useGetItemById } from "../../../(hooks)/api/items/query/useGetItemById";
+import { useGetItemById } from "../../../../presentation/items/query/useGetItemById";
 
 
 export const useEditItem = () => {

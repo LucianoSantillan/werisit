@@ -24,8 +24,8 @@ import CreateItem from './items/components/CreateItem/CreateItem';
 
 import DeleteConfirmModal from './items/components/DeleteConfirmModal';
 import { ModalRenderer } from '@fordevreason/ui';
-import { MockAwareApp } from './components/MockAwareApp';
-import PageLayout from './components/PageLayout/PageLayout';
+import { MockAwareApp } from '../presentation/components/MockAwareApp';
+import PageLayout from '../presentation/components/PageLayout/PageLayout';
 
 
 export default function RootLayout({

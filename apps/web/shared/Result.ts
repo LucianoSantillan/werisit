@@ -1,5 +1,3 @@
-// shared/Result.ts
-
 export class Result<T> {
   public readonly success: boolean;
   public readonly error?: string;

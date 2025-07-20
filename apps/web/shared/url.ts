@@ -1,5 +1,3 @@
-// eslint-disable @typescript-eslint/no-unused-vars
-
 export const buildUrlWithParams = (baseUrl: string, params: Record<string, any>): string => {
     const url = new URL(baseUrl, window.location.origin);
     Object.keys(params).forEach(key => {
