@@ -1,13 +1,12 @@
 'use client';
 
-import { ActionAreaCard, Pagination, Typography } from '@fordevreason/ui';
+import { ActionAreaCard, FloatingActionButton, Pagination, Typography } from '@fordevreason/ui';
 import Head from 'next/head';
 
 import styles from '@/apps/web/app/styles/Home.module.css';
 
 import itemsPageStyles from './styles.module.css';
 import { useItemsViewModel } from './viewModel';
-import FloatingActionButton from '../../presentation/components/FloatingActionButton';
 
 const Home = () => {
   const vm = useItemsViewModel();

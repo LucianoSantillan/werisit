@@ -8,3 +8,5 @@ export { default as Select } from './components/ui/Select/Select';
 export { default as Confirm } from './components/overlay/ConfirmDialog/ConfirmDialog';
 export { default as CircularProgress } from './components/feedback/CircularProgress';
 export { default as ModalRenderer } from './components/overlay/ModalRenderer/ModalRenderer';
+export { default as FloatingActionButton } from './components/overlay/FloatingActionButton';
+export type { FloatingActionButtonPosition, FloatingActionButtonIcon } from './components/overlay/FloatingActionButton';
