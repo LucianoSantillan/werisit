@@ -7,7 +7,7 @@ import { useMutation } from '@tanstack/react-query';
 
 import { googleLogin, GoogleLoginParams, GoogleLoginResponse } from '@/infrastructure/http/browser/auth/auth';
 
-import { routes } from '../navigation/routes';
+import { routes } from '../../presentation/navigation/routes';
 
 const LoginPage = () => {
   const router = useRouter();

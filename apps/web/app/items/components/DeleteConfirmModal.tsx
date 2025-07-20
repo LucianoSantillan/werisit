@@ -5,10 +5,10 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { showSuccessToast, showErrorToast } from '@fordevreason/ui/components/feedback/toastUtils';
-import { useParsedSearchParams } from '@/app/navigation/useParsedSearchParams';
+import { useParsedSearchParams } from '@/presentation/navigation/useParsedSearchParams';
 import { deleteItem } from '@/infrastructure/http/browser/items/deleteItem';
 
-import { useGetItems } from '../../../presentation/items/query/useGetItemsPaginated';
+import { useGetItems } from '../../../presentation/hooks/items/query/useGetItemsPaginated';
 
 interface DeleteConfirmModalProps {
     itemId: number;

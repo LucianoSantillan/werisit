@@ -1,11 +1,11 @@
 import { useTranslation } from 'next-i18next';
 import { ChangeEvent } from 'react';
 
-import { useParsedSearchParams } from '@/app/navigation/useParsedSearchParams';
-import { useNavigationService } from '@/app/navigation/NavigationService';
+import { useParsedSearchParams } from '@/presentation/navigation/useParsedSearchParams';
+import { useNavigationService } from '@/presentation/navigation/NavigationService';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
-import { useGetItems } from '../../presentation/items/query/useGetItemsPaginated';
+import { useGetItems } from '../../presentation/hooks/items/query/useGetItemsPaginated';
 
 export function useItemsViewModel() {
     const { t } = useTranslation();

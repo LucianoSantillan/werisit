@@ -5,8 +5,8 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 // import { Button } from '@tu-org/ui';
 import { useEffect } from 'react';
 
-import { ReactQueryClientProvider } from '@/app/contexts/ReactQueryClientProvider';
-import { SidebarProvider } from '@/app/contexts/sidebarContext';
+import { ReactQueryClientProvider } from '@/presentation/contexts/ReactQueryClientProvider';
+import { SidebarProvider } from '@/presentation/contexts/sidebarContext';
 import { ToastContainer } from 'react-toastify';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 

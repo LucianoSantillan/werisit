@@ -9,8 +9,8 @@ import React, { ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 
-import pageLayoutStyles from '@/apps/web/app/components/PageLayout/PageLayout.module.css';
-import { useSidebar } from '@/app/contexts/sidebarContext';
+import pageLayoutStyles from '@/apps/web/presentation/components/PageLayout/PageLayout.module.css';
+import { useSidebar } from '@/presentation/contexts/sidebarContext';
 import { logout } from '@/infrastructure/http/browser/auth/auth';
 import styles from '@/apps/web/app/styles/Home.module.css';
 import { routes } from '../../navigation/routes';
