@@ -4,7 +4,7 @@ import { useTranslation } from "next-i18next";
 import { useState, useEffect, ChangeEvent } from "react";
 
 import { showSuccessToast, showErrorToast } from '@fordevreason/ui/components/feedback/toastUtils';
-import { editItem } from "@/infrastructure/http/browser/items/editItem";
+import { editItem as editItemInfra } from "@/infrastructure/http/browser/items/editItem";
 
 import { useGetItemById } from "../../../../presentation/http/items/query/useGetItemById";
 
@@ -20,7 +20,7 @@ export const useEditItem = () => {
             mutationFn: (params: {
                 id: string;
                 name: string;
-            }) => editItem(params),
+            }) => editItemInfra(params),
             onSuccess: () => {
                 showSuccessToast(t('Item updated successfully'));
             },

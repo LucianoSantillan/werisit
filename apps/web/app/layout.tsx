@@ -14,7 +14,6 @@ import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer
 import theme from '../../../theme';
 
 
-import '@/apps/web/app/styles/globals.css';
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';

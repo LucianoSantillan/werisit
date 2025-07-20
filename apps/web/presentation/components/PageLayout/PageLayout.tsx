@@ -12,7 +12,6 @@ import { useMutation } from '@tanstack/react-query';
 import pageLayoutStyles from '@/apps/web/presentation/components/PageLayout/PageLayout.module.css';
 import { useSidebar } from '@/presentation/contexts/sidebarContext';
 import { logout } from '@/infrastructure/http/browser/auth/auth';
-import styles from '@/apps/web/app/styles/Home.module.css';
 import { routes } from '../../navigation/routes';
 
 interface PageLayoutProps {
@@ -44,7 +43,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   const listItems = [
     {
       text: t('things'),
-      Icon: <ListItemIcon sx={{ color: "text.secondary" }} className={styles.drawerListItemIcon}>
+      Icon: <ListItemIcon sx={{ color: "text.secondary" }} className={pageLayoutStyles.drawerListItemIcon}>
         <AllInboxIcon />
       </ListItemIcon>,
       onClick: onHomeClick,
@@ -83,7 +82,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   }, []);
 
   return (
-    <div data-testid="PageLayout" className={styles.main}>
+    <div data-testid="PageLayout" className={pageLayoutStyles.main}>
       {isMobile && (
         <>
         <Drawer sx={{ ".MuiPaper-root": { minWidth: "250px", padding: "15px" } }} open={isOpen} onClose={() => setIsOpen(false)}>
@@ -104,7 +103,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
             <ListItem onClick={handleLogout} disablePadding className={pageLayoutStyles.logoutIcon}>
               <ListItemButton style={{ padding: "0" }} className={pageLayoutStyles.drawerListItemButton}>
                 <ListItemIcon sx={{ color: "text.secondary" }} className={pageLayoutStyles.drawerListItemIcon}>
-                  <LogoutIcon className={styles.drawerListItemIcon} />
+                  <LogoutIcon className={pageLayoutStyles.drawerListItemIcon} />
                 </ListItemIcon>
                 {t('logout')}
               </ListItemButton>

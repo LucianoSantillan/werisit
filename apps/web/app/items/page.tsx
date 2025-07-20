@@ -3,8 +3,6 @@
 import { ActionAreaCard, FloatingActionButton, Pagination, Typography } from '@fordevreason/ui';
 import Head from 'next/head';
 
-import styles from '@/apps/web/app/styles/Home.module.css';
-
 import itemsPageStyles from './styles.module.css';
 import { useItemsViewModel } from './viewModel';
 
@@ -17,10 +15,10 @@ const Home = () => {
         <title>{vm.ui.title}</title>
       </Head>
       <div className={itemsPageStyles.container}>
-        <div className={styles.main2}>
-          <div className={styles.content}>
+        <div >
+          <div >
             <>
-              <div className={styles.itemsContainer}>
+              <div >
                 {
                   vm.state.pagination.data?.map(item => {
                     return (
@@ -38,7 +36,7 @@ const Home = () => {
                   })
                 }
               </div>
-              {vm.state.showPagination() && <Pagination size='small' data-testid={"pagination"} count={vm.state.pagination?.totalPages} page={vm.state.pagination.page} className={styles.pagination} onChange={vm.actions.handleChangePaginationPage} />}
+              {vm.state.showPagination() && <Pagination size='small' data-testid={"pagination"} count={vm.state.pagination?.totalPages} page={vm.state.pagination.page} onChange={vm.actions.handleChangePaginationPage} />}
             </>
           </div>
         </div>
