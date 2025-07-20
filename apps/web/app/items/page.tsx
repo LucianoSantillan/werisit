@@ -3,7 +3,7 @@
 import { ActionAreaCard, FloatingActionButton, Pagination, Typography } from '@fordevreason/ui';
 import Head from 'next/head';
 
-import itemsPageStyles from './styles.module.css';
+import styles from './styles.module.css';
 import { useItemsViewModel } from './viewModel';
 
 const Home = () => {
@@ -14,7 +14,7 @@ const Home = () => {
       <Head>
         <title>{vm.ui.title}</title>
       </Head>
-      <div className={itemsPageStyles.container}>
+      <div className={styles.container}>
         <div >
           <div >
             <>
