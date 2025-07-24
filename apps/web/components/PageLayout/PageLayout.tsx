@@ -9,10 +9,9 @@ import React, { ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 
-import pageLayoutStyles from '@/apps/web/presentation/components/PageLayout/PageLayout.module.css';
-import { useSidebar } from '@/app/(contexts)/sidebarContext';
-import { logout } from '@/infrastructure/http/browser/auth/auth';
-import { routes } from '../../navigation/routes';
+import pageLayoutStyles from '@/apps/web/components/PageLayout/PageLayout.module.css';
+import { useSidebar } from '@/(contexts)/sidebarContext';
+import { routes } from '../../hooks/navigation/routes';
 
 interface PageLayoutProps {
   children: ReactNode;
@@ -51,36 +50,6 @@ const PageLayout: React.FC<PageLayoutProps> = ({
     },
   ]
 
-  const logoutMutation = useMutation({
-    mutationFn: logout,
-    onSuccess: () => {
-      router.push(routes.LOGIN);
-    },
-    onError: (error) => {
-      // HANDLE ERROR
-      console.error('Logout failed:', error);
-    }
-  });
-
-  const handleLogout = async () => {
-    logoutMutation.mutate();
-  }
-
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-
-  useEffect(() => {
-    const handler = (e: any) => {
-      e.preventDefault();
-      setDeferredPrompt(e);
-    };
-
-    window.addEventListener('beforeinstallprompt', handler);
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handler);
-    };
-  }, []);
-
   return (
     <div data-testid="PageLayout" className={pageLayoutStyles.main}>
       {isMobile && (
@@ -100,14 +69,6 @@ const PageLayout: React.FC<PageLayoutProps> = ({
                 </ListItemButton>
               </ListItem>
             ))}
-            <ListItem onClick={handleLogout} disablePadding className={pageLayoutStyles.logoutIcon}>
-              <ListItemButton style={{ padding: "0" }} className={pageLayoutStyles.drawerListItemButton}>
-                <ListItemIcon sx={{ color: "text.secondary" }} className={pageLayoutStyles.drawerListItemIcon}>
-                  <LogoutIcon className={pageLayoutStyles.drawerListItemIcon} />
-                </ListItemIcon>
-                {t('logout')}
-              </ListItemButton>
-            </ListItem>
           </Drawer>
           <Box
             sx={{ backgroundColor: "primary.dark", color: "#fff" }}

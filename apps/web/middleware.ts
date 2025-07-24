@@ -2,7 +2,7 @@ import {parse} from 'cookie';
 import { jwtVerify } from 'jose'
 import { NextRequest, NextResponse } from 'next/server'
 
-import { routes } from './presentation/navigation/routes'
+import { routes } from './hooks/navigation/routes'
 
 const url = (path: string, request: NextRequest) => new URL(path, request.url)
 

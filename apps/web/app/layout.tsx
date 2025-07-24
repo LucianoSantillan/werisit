@@ -5,8 +5,8 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 // import { Button } from '@tu-org/ui';
 import { useEffect } from 'react';
 
-import { ReactQueryClientProvider } from '@/app/(contexts)/ReactQueryClientProvider';
-import { SidebarProvider } from '@/app/(contexts)/sidebarContext';
+import { ReactQueryClientProvider } from '@/(contexts)/ReactQueryClientProvider';
+import { SidebarProvider } from '@/(contexts)/sidebarContext';
 import { ToastContainer } from 'react-toastify';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
@@ -23,8 +23,8 @@ import CreateItem from './items/list/(components)/CreateItem/CreateItem';
 
 import DeleteConfirmModal from './items/list/(components)/DeleteConfirmModal';
 import { ModalRenderer } from '@fordevreason/ui';
-import { MockAwareApp } from '../presentation/components/MockAwareApp';
-import PageLayout from '../presentation/components/PageLayout/PageLayout';
+import { MockAwareApp } from '../components/MockAwareApp';
+import PageLayout from '../components/PageLayout/PageLayout';
 
 
 export default function RootLayout({

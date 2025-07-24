@@ -1,8 +1,8 @@
 import { useTranslation } from 'next-i18next';
 import { ChangeEvent } from 'react';
 
-import { useParsedSearchParams } from '@/presentation/navigation/useParsedSearchParams';
-import { useNavigationService } from '@/presentation/navigation/NavigationService';
+import { useParsedSearchParams } from '@/hooks/navigation/useParsedSearchParams';
+import { useNavigationService } from '@/hooks/navigation/NavigationService';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
 import { useGetItems } from '@/app/items/list/(hooks)/useGetItemsPaginated';

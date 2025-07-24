@@ -1,6 +1,6 @@
 import { useRouter } from 'next/navigation';
 
-import { buildUrlWithParams } from '@/shared/url';
+import { buildUrlWithParams } from '@/shared/utils/url';
 
 import { routes } from './routes';
 
