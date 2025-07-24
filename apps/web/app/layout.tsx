@@ -5,8 +5,8 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 // import { Button } from '@tu-org/ui';
 import { useEffect } from 'react';
 
-import { ReactQueryClientProvider } from '@/presentation/contexts/ReactQueryClientProvider';
-import { SidebarProvider } from '@/presentation/contexts/sidebarContext';
+import { ReactQueryClientProvider } from '@/app/(contexts)/ReactQueryClientProvider';
+import { SidebarProvider } from '@/app/(contexts)/sidebarContext';
 import { ToastContainer } from 'react-toastify';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
@@ -19,9 +19,9 @@ import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import '../i18n';
-import CreateItem from './items/(components)/CreateItem/CreateItem';
+import CreateItem from './items/list/(components)/CreateItem/CreateItem';
 
-import DeleteConfirmModal from './items/(components)/DeleteConfirmModal';
+import DeleteConfirmModal from './items/list/(components)/DeleteConfirmModal';
 import { ModalRenderer } from '@fordevreason/ui';
 import { MockAwareApp } from '../presentation/components/MockAwareApp';
 import PageLayout from '../presentation/components/PageLayout/PageLayout';

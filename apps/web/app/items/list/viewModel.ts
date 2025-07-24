@@ -5,7 +5,7 @@ import { useParsedSearchParams } from '@/presentation/navigation/useParsedSearch
 import { useNavigationService } from '@/presentation/navigation/NavigationService';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 
-import { useGetItems } from '../../presentation/http/items/query/useGetItemsPaginated';
+import { useGetItems } from '@/app/items/list/(hooks)/useGetItemsPaginated';
 
 export function useItemsViewModel() {
     const { t } = useTranslation();

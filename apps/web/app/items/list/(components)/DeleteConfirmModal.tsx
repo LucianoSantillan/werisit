@@ -8,7 +8,7 @@ import { showSuccessToast, showErrorToast } from '@fordevreason/ui/components/fe
 import { useParsedSearchParams } from '@/presentation/navigation/useParsedSearchParams';
 import { deleteItem } from '@/infrastructure/http/browser/items/deleteItem';
 
-import { useGetItems } from '../../../presentation/http/items/query/useGetItemsPaginated';
+import { useGetItems } from '../(hooks)/useGetItemsPaginated';
 
 interface DeleteConfirmModalProps {
     itemId: number;
