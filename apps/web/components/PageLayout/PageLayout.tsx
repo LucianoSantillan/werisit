@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 
 import pageLayoutStyles from '@/apps/web/components/PageLayout/PageLayout.module.css';
-import { useSidebar } from '@/(contexts)/sidebarContext';
+import { useSidebar } from '@/contexts/sidebarContext';
 import { routes } from '../../hooks/navigation/routes';
 
 interface PageLayoutProps {
