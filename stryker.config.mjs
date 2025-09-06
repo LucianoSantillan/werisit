@@ -13,10 +13,10 @@ const config = {
   // mutator: "typescript",
   // transpilers: ['typescript'],
   mutate: [
-    '/**/*.ts', '!**/*.test.ts', 
-    '/**/*.tsx', '!**/*.test.tsx', 
-    
-],
+    '/**/*.ts', '!**/*.test.ts',
+    '/**/*.tsx', '!**/*.test.tsx',
+
+  ],
 
   "checkers": ["typescript"],
   "tsconfigFile": "tsconfig.json",
@@ -24,4 +24,5 @@ const config = {
     "prioritizePerformanceOverAccuracy": true
   }
 };
+
 export default config;
