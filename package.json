@@ -35,6 +35,8 @@
     "undefined": "^0.1.0"
   },
   "dependencies": {
-    "encoding": "^0.1.13"
+    "encoding": "^0.1.13",
+    "replicache": "^15.3.0",
+    "zod": "^4.1.1"
   }
 }
