@@ -1,23 +1,16 @@
 import { useTranslation } from 'next-i18next';
-import { ChangeEvent } from 'react';
 
-import { useParsedSearchParams } from '@/hooks/navigation/useParsedSearchParams';
 import { useNavigationService } from '@/hooks/navigation/NavigationService';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
-
-import { useGetItems } from '@/app/items/list/(hooks)/useGetItemsPaginated';
+import { useReplicache } from '@/contexts/ReplicacheProvider';
 
 export function useItemsViewModel() {
     const { t } = useTranslation();
-    const { boxId, page } = useParsedSearchParams();
-    const { data: pagination } = useGetItems(page);
+    const { items, isReady } = useReplicache();
     const openModal = useModalStore((s) => s.openModal);
     const closeModal = useModalStore((s) => s.closeModal);
 
-    const {
-        goToEditItem,
-        goToHomeWithParams
-    } = useNavigationService();
+    const { goToEditItem } = useNavigationService();
 
     const handleNavigateToItemEditionPage = (itemId: string) => {
         goToEditItem(itemId);
@@ -27,30 +20,17 @@ export function useItemsViewModel() {
         openModal('confirmDelete', { itemId, close: closeModal });
     };
 
-    const handleChangePaginationPage = (event: ChangeEvent<unknown>, value: number) => {
-        goToHomeWithParams({ boxId, page: value });
-    };
-
-    const showPagination = () => {
-        return !!(pagination?.data.length && pagination?.data.length > 0);
-    };
-
-
     return {
         ui: {
             title: t('home_title'),
         },
         state: {
-            showPagination,
-            pagination: {
-                ...pagination,
-                page,
-            }
+            items,
+            isReady,
         },
         actions: {
             handleNavigateToItemEditionPage,
             handleShowDeleteItemConfirmation,
-            handleChangePaginationPage,
             handleOpenCreateItemForm: () => openModal('createItem'),
         }
     };

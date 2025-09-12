@@ -17,7 +17,7 @@ i18next
       escapeValue: false, // React already does escaping
     },
     backend: {
-      loadPath: '/locales/{{lng}}/common.json', // Path to your translation files
+      loadPath: 'public/locales/{{lng}}/common.json', // Path to your translation files
     },
     load: 'languageOnly', // Load base language only
   });

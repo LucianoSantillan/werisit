@@ -1,0 +1,203 @@
+'use client';
+import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import { Replicache, WriteTransaction, ReadTransaction } from 'replicache';
+
+type Mutators = {
+    upsertItem: (tx: WriteTransaction, args: { id: string; name: string; updatedAt?: number }) => Promise<void>;
+    deleteItem: (tx: WriteTransaction, args: { id: string }) => Promise<void>;
+};
+
+type Item = { id: string; name: string; updatedAt: number };
+
+interface ReplicacheContextValue {
+    replicache: Replicache<Mutators> | null;
+    items: Item[];
+    isReady: boolean;
+}
+
+const ReplicacheContext = createContext<ReplicacheContextValue | null>(null);
+
+export const useReplicache = () => {
+    const context = useContext(ReplicacheContext);
+    if (!context) {
+        throw new Error('useReplicache must be used within a ReplicacheProvider');
+    }
+    return context;
+};
+
+async function scanItems(tx: ReadTransaction): Promise<Item[]> {
+    const out: Item[] = [];
+    for await (const e of tx.scan({ prefix: 'item/' })) {
+        if (e && typeof e === 'object' && 'value' in e) {
+            const v = e.value as Item | undefined;
+            if (v) out.push(v);
+        }
+    }
+    out.sort((a, b) => b.updatedAt - a.updatedAt);
+    return out;
+}
+
+interface ReplicacheProviderProps {
+    children: ReactNode;
+}
+
+export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
+    const repRef = useRef<Replicache<Mutators> | null>(null);
+    const unsubRef = useRef<(() => void) | null>(null);
+    const isClosingRef = useRef(false);
+    const mountIdRef = useRef(Math.random().toString(36));
+    const [items, setItems] = useState<Item[]>([]);
+    const [isReady, setIsReady] = useState(false);
+
+    const mountId = mountIdRef.current;
+    console.info(`[${mountId}] Rendering ReplicacheProvider`);
+    console.log(`[${mountId}] Replicache is ready:`, isReady);
+    console.log(`[${mountId}] Replicache Current items:`, items);
+    console.log(`[${mountId}] Current repRef:`, repRef.current ? 'exists' : 'null');
+    console.log(`[${mountId}] isClosing:`, isClosingRef.current);
+
+    // Global error handler to catch InvalidStateError
+    useEffect(() => {
+        const handleError = (event: ErrorEvent) => {
+            if (event.error && event.error.name === 'InvalidStateError') {
+                console.error(`[${mountId}] 🚨 InvalidStateError caught:`, event.error);
+                console.error(`[${mountId}] 🚨 Context - repRef:`, repRef.current ? 'exists' : 'null');
+                console.error(`[${mountId}] 🚨 Context - isClosing:`, isClosingRef.current);
+            }
+        };
+        
+        window.addEventListener('error', handleError);
+        return () => window.removeEventListener('error', handleError);
+    }, [mountId]);
+
+    // Also catch unhandled promise rejections
+    useEffect(() => {
+        const handleRejection = (event: PromiseRejectionEvent) => {
+            if (event.reason && event.reason.name === 'InvalidStateError') {
+                console.error(`[${mountId}] 🚨 InvalidStateError in promise:`, event.reason);
+                console.error(`[${mountId}] 🚨 Context - repRef:`, repRef.current ? 'exists' : 'null');
+                console.error(`[${mountId}] 🚨 Context - isClosing:`, isClosingRef.current);
+            }
+        };
+        
+        window.addEventListener('unhandledrejection', handleRejection);
+        return () => window.removeEventListener('unhandledrejection', handleRejection);
+    }, [mountId]);
+
+    useEffect(() => {
+        console.log(`[${mountId}] 🚀 useEffect MOUNT - Starting initialization`);
+        
+        // Prevent multiple instances during React StrictMode
+        if (repRef.current) {
+            console.log(`[${mountId}] ⚠️  Replicache already initialized, skipping...`);
+            console.log(`[${mountId}] Existing instance status - isClosing:`, isClosingRef.current);
+            // Reset isClosing if we're reusing the instance
+            isClosingRef.current = false;
+            setIsReady(true);
+            return;
+        }
+
+        console.log(`[${mountId}] 🔧 Initializing NEW Replicache instance...`);
+        isClosingRef.current = false;
+
+        const rep = new Replicache({
+            name: 'items-demo',
+            licenseKey: 'YOUR-DEV-KEY',
+            pushURL: '/api/replicache/push',
+            pullURL: '/api/replicache/pull',
+            pullInterval: 10_000,
+            mutators: {
+                async upsertItem(tx: WriteTransaction, args: { id: string; name: string; updatedAt?: number }) {
+                    const doc = { id: args.id, name: args.name, updatedAt: Date.now() };
+                    await tx.set(`item/${args.id}`, doc);
+                },
+                async deleteItem(tx: WriteTransaction, args: { id: string }) {
+                    await tx.del(`item/${args.id}`);
+                },
+            },
+        });
+
+        console.log(`[${mountId}] ✅ Replicache instance created:`, rep);
+
+        const unsub = rep.subscribe(scanItems, {
+            onData: (newItems) => {
+                console.log(`[${mountId}] 📊 onData called - items count:`, newItems.length);
+                console.log(`[${mountId}] 📊 onData - isClosing:`, isClosingRef.current);
+                // Only update state if not closing
+                if (!isClosingRef.current) {
+                    setItems(newItems);
+                    setIsReady(true);
+                    console.log(`[${mountId}] ✅ State updated - isReady: true, items:`, newItems.length);
+                } else {
+                    console.log(`[${mountId}] ⚠️  Skipping state update - component is closing`);
+                }
+            }
+        });
+
+        // Set isReady to true immediately after subscription (empty state is valid)
+        setIsReady(true);
+        console.log(`[${mountId}] ✅ Set ready immediately after subscription`);
+
+        repRef.current = rep;
+        unsubRef.current = unsub;
+        console.log(`[${mountId}] 📌 Stored refs - repRef and unsubRef set`);
+
+        return () => {
+            console.log(`[${mountId}] 🧹 CLEANUP STARTED - Component unmounting`);
+            console.log(`[${mountId}] 🧹 Before cleanup - repRef:`, repRef.current ? 'exists' : 'null');
+            console.log(`[${mountId}] 🧹 Before cleanup - unsubRef:`, unsubRef.current ? 'exists' : 'null');
+            
+            isClosingRef.current = true;
+            console.log(`[${mountId}] 🧹 Set isClosing = true`);
+
+            // Unsubscribe first
+            if (unsubRef.current) {
+                console.log(`[${mountId}] 🧹 Unsubscribing...`);
+                try {
+                    unsubRef.current();
+                    console.log(`[${mountId}] ✅ Unsubscribed successfully`);
+                } catch (e) {
+                    console.warn(`[${mountId}] ❌ Error during unsubscribe:`, e);
+                }
+                unsubRef.current = null;
+            }
+
+            // Don't close immediately - wait longer to see if this is StrictMode
+            const cleanupTimeout = setTimeout(() => {
+                console.log(`[${mountId}] 🧹 Timeout executing - checking if cleanup needed`);
+                
+                // If isClosing is still true after timeout, this is real cleanup
+                if (isClosingRef.current && repRef.current) {
+                    console.log(`[${mountId}] 🧹 Real cleanup - closing Replicache instance...`);
+                    try {
+                        repRef.current.close();
+                        console.log(`[${mountId}] ✅ Replicache closed successfully`);
+                    } catch (e) {
+                        console.warn(`[${mountId}] ❌ Error during Replicache close:`, e);
+                    }
+                    repRef.current = null;
+                } else {
+                    console.log(`[${mountId}] ⚠️  Cleanup cancelled or no repRef to close`);
+                }
+            }, 200); // Longer timeout to detect StrictMode remount
+            
+            
+            console.log(`[${mountId}] 🧹 CLEANUP FUNCTION COMPLETED (timeout scheduled)`);
+            
+            // Don't actually clean up during StrictMode - just set closing flag temporarily
+            // Real cleanup only happens on actual component unmount
+        };
+    }, []);
+
+    const contextValue: ReplicacheContextValue = {
+        replicache: repRef.current,
+        items,
+        isReady,
+    };
+
+    return (
+        <ReplicacheContext.Provider value={contextValue}>
+            {children}
+        </ReplicacheContext.Provider>
+    );
+};

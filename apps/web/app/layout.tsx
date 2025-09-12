@@ -25,6 +25,8 @@ import DeleteConfirmModal from './items/list/(components)/DeleteConfirmModal';
 import { ModalRenderer } from '@fordevreason/ui';
 import { MockAwareApp } from '../components/MockAwareApp';
 import PageLayout from '../components/PageLayout/PageLayout';
+import { validateEnv } from '@/config/env/validateEnv';
+import { ReplicacheProvider } from '@/contexts/ReplicacheProvider';
 
 
 export default function RootLayout({
@@ -32,6 +34,7 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+
 
   const register = useModalStore((s) => s.register);
 
@@ -46,6 +49,7 @@ export default function RootLayout({
         <MockAwareApp>
           <ReactQueryClientProvider>
             <ReactQueryDevtools initialIsOpen />
+            <ReplicacheProvider>
               <SidebarProvider>
                 <GoogleOAuthProvider clientId='162074274870-37mjcqn4a59o9pn7olg2jc68s0djc2gv.apps.googleusercontent.com'>
                   <ThemeProvider theme={theme}>
@@ -58,6 +62,7 @@ export default function RootLayout({
                   </ThemeProvider>
                 </GoogleOAuthProvider>
               </SidebarProvider>
+            </ReplicacheProvider>
           </ReactQueryClientProvider>
         </MockAwareApp>
       </body>

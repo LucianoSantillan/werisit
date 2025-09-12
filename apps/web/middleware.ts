@@ -1,4 +1,4 @@
-import {parse} from 'cookie';
+import { parse } from 'cookie';
 import { jwtVerify } from 'jose'
 import { NextRequest, NextResponse } from 'next/server'
 
@@ -10,6 +10,8 @@ const JWT_TOKEN = process.env.JWT_SECRET;
 
 
 export async function middleware(req: NextRequest) {
+
+    console.log('JWT_TOKEN:', JWT_TOKEN);
 
     const { authToken } = parse(req.headers.get('cookie') || '');
     if (req.nextUrl.pathname === routes.LOGIN) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { ActionAreaCard, FloatingActionButton, Pagination, Typography } from '@fordevreason/ui';
+import { ActionAreaCard, FloatingActionButton, Typography } from '@fordevreason/ui';
 import Head from 'next/head';
 
 import styles from './styles.module.css';
@@ -19,8 +19,8 @@ const Home = () => {
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1rem" }}>
             <>
               <div >
-                {
-                  vm.state.pagination.data?.map(item => {
+                {vm.state.isReady ? (
+                  vm.state.items?.map(item => {
                     return (
                       <ActionAreaCard
                         onDelete={() => vm.actions.handleShowDeleteItemConfirmation(item.id)}
@@ -34,9 +34,10 @@ const Home = () => {
                         }
                       />)
                   })
-                }
+                ) : (
+                  <Typography>Loading items...</Typography>
+                )}
               </div>
-              {vm.state.showPagination() && <Pagination size='small' data-testid={"pagination"} count={vm.state.pagination?.totalPages} page={vm.state.pagination.page} onChange={vm.actions.handleChangePaginationPage} />}
             </>
           </div>
         </div>

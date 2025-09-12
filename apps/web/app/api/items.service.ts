@@ -18,7 +18,9 @@ export interface GetItemsParams {
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-export const getItems = async ({ boxId, filterText, page = 1 }: GetItemsParams, authToken: string): Promise<DEPRECATEDPagination<Item[]>> => {
+export const getItems = async ({ boxId, filterText, page = 1 }: GetItemsParams
+    // , authToken: string
+): Promise<DEPRECATEDPagination<Item[]>> => {
     let url = `${API_URL}/items?page=${page}`;
 
     if (boxId) {
@@ -29,7 +31,10 @@ export const getItems = async ({ boxId, filterText, page = 1 }: GetItemsParams, 
         url += `&filterText=${encodeURIComponent(filterText)}`;
     }
 
-    const res = await axios.get(url, { headers: { myToken: authToken }, withCredentials: true });
+    const res = await axios.get(url,
+        //  { headers: { myToken: authToken }, 
+        //  withCredentials: true }
+    );
     return res.data as DEPRECATEDPagination<Item[]>;
 };
 
