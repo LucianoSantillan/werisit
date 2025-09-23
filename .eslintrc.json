@@ -40,6 +40,7 @@
     "@typescript-eslint/no-explicit-any": "warn",
     "unused-imports/no-unused-imports": "error",
     "@typescript-eslint/ban-types": "off",
+    "@typescript-eslint/no-empty-function": "off",
     "import/order": [
       "warn",
       {
@@ -51,11 +52,50 @@
           "sibling",
           "index"
         ],
+        "pathGroups": [
+          {
+            "pattern": "@/app/**",
+            "group": "internal",
+            "position": "after"
+          },
+          {
+            "pattern": "@/widgets/**",
+            "group": "internal",
+            "position": "after"
+          },
+          {
+            "pattern": "@/features/**",
+            "group": "internal",
+            "position": "after"
+          },
+          {
+            "pattern": "@/entities/**",
+            "group": "internal",
+            "position": "after"
+          },
+          {
+            "pattern": "@/shared/**",
+            "group": "internal",
+            "position": "after"
+          }
+        ],
+        "pathGroupsExcludedImportTypes": ["builtin"],
         "alphabetize": {
           "order": "asc",
           "caseInsensitive": true
         },
         "newlines-between": "always"
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["@/app/*"],
+            "message": "Cannot import from 'app' layer. FSD violation: app is the top layer."
+          }
+        ]
       }
     ]
   },
@@ -82,6 +122,70 @@
       ],
       "env": {
         "jest": true
+      }
+    },
+    {
+      "files": ["apps/web/shared/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/entities/*", "@/features/*", "@/widgets/*", "@/app/*"],
+                "message": "Shared layer cannot import from entities, features, widgets, or app. FSD violation."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/entities/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/features/*", "@/widgets/*", "@/app/*"],
+                "message": "Entities layer can only import from shared. FSD violation."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/features/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/widgets/*", "@/app/*"],
+                "message": "Features layer can only import from entities and shared. FSD violation."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/widgets/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/app/*"],
+                "message": "Widgets layer can only import from features, entities, and shared. FSD violation."
+              }
+            ]
+          }
+        ]
       }
     }
   ]
