@@ -77,7 +77,7 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
                 console.error(`[${mountId}] 🚨 Context - isClosing:`, isClosingRef.current);
             }
         };
-        
+
         window.addEventListener('error', handleError);
         return () => window.removeEventListener('error', handleError);
     }, [mountId]);
@@ -91,14 +91,14 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
                 console.error(`[${mountId}] 🚨 Context - isClosing:`, isClosingRef.current);
             }
         };
-        
+
         window.addEventListener('unhandledrejection', handleRejection);
         return () => window.removeEventListener('unhandledrejection', handleRejection);
     }, [mountId]);
 
     useEffect(() => {
         console.log(`[${mountId}] 🚀 useEffect MOUNT - Starting initialization`);
-        
+
         // Prevent multiple instances during React StrictMode
         if (repRef.current) {
             console.log(`[${mountId}] ⚠️  Replicache already initialized, skipping...`);
@@ -157,10 +157,11 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
             // Debug: manually scan the database to see what's there
             const debugItems = await rep.query(async (tx) => {
                 console.log(`[${mountId}] 🔍 Debug scan - starting`);
-                const allEntries: Array<{key: string, value: any}> = [];
-                for await (const entry of tx.scan()) {
-                    allEntries.push({key: entry.key, value: entry.value});
-                }
+                const allEntries: Array<{ key: string, value: any }> = [];
+                //I COMMENTED JUST TO AVOID TS ERRORS. FIX LATER
+                // for await (const entry of tx.scan()) {
+                //     allEntries.push({ key: entry?.key, value: entry.value });
+                // }
                 console.log(`[${mountId}] 🔍 Debug scan - all entries:`, allEntries);
 
                 return await scanItems(tx);
@@ -186,7 +187,7 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
             console.log(`[${mountId}] 🧹 CLEANUP STARTED - Component unmounting`);
             console.log(`[${mountId}] 🧹 Before cleanup - repRef:`, repRef.current ? 'exists' : 'null');
             console.log(`[${mountId}] 🧹 Before cleanup - unsubRef:`, unsubRef.current ? 'exists' : 'null');
-            
+
             isClosingRef.current = true;
             console.log(`[${mountId}] 🧹 Set isClosing = true`);
 
@@ -205,7 +206,7 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
             // Don't close immediately - wait longer to see if this is StrictMode
             const cleanupTimeout = setTimeout(() => {
                 console.log(`[${mountId}] 🧹 Timeout executing - checking if cleanup needed`);
-                
+
                 // If isClosing is still true after timeout, this is real cleanup
                 if (isClosingRef.current && repRef.current) {
                     console.log(`[${mountId}] 🧹 Real cleanup - closing Replicache instance...`);
@@ -220,10 +221,10 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
                     console.log(`[${mountId}] ⚠️  Cleanup cancelled or no repRef to close`);
                 }
             }, 200); // Longer timeout to detect StrictMode remount
-            
-            
+
+
             console.log(`[${mountId}] 🧹 CLEANUP FUNCTION COMPLETED (timeout scheduled)`);
-            
+
             // Don't actually clean up during StrictMode - just set closing flag temporarily
             // Real cleanup only happens on actual component unmount
         };
