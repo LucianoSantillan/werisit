@@ -4,6 +4,7 @@ import { showSuccessToast, showErrorToast } from '@fordevreason/ui/components/fe
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import useCreateItemForm from './hooks/useCreateItemForm';
 import { useReplicache } from '@/contexts/ReplicacheProvider';
+import { v4 as uuidv4 } from 'uuid';
 
 const useCreateItem = () => {
     const { replicache, items, isReady } = useReplicache();
@@ -26,8 +27,8 @@ const useCreateItem = () => {
             console.error("Replicache not available");
             return;
         }
-        
-        const id = crypto.randomUUID();
+
+        const id = uuidv4();
         const values = form.getValues();
         console.log("Saving item with global Replicache...");
 

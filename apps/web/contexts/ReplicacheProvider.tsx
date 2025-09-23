@@ -26,13 +26,25 @@ export const useReplicache = () => {
 };
 
 async function scanItems(tx: ReadTransaction): Promise<Item[]> {
+    console.log('🔍 scanItems called');
     const out: Item[] = [];
-    for await (const e of tx.scan({ prefix: 'item/' })) {
-        if (e && typeof e === 'object' && 'value' in e) {
-            const v = e.value as Item | undefined;
-            if (v) out.push(v);
+    let scanCount = 0;
+
+    for await (const entry of tx.scan({ prefix: 'item/' })) {
+        scanCount++;
+        console.log(`🔍 scanItems - entry ${scanCount}:`, entry);
+
+        // The entry IS the value directly when using scan with prefix
+        if (entry && typeof entry === 'object' && 'id' in entry && 'name' in entry) {
+            const item = entry as Item;
+            console.log(`🔍 scanItems - parsed item:`, item);
+            out.push(item);
         }
     }
+
+    console.log(`🔍 scanItems - total entries scanned: ${scanCount}, items found: ${out.length}`);
+    console.log(`🔍 scanItems - final items:`, out);
+
     out.sort((a, b) => b.updatedAt - a.updatedAt);
     return out;
 }
@@ -102,10 +114,9 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
 
         const rep = new Replicache({
             name: 'items-demo',
-            licenseKey: 'YOUR-DEV-KEY',
             pushURL: '/api/replicache/push',
             pullURL: '/api/replicache/pull',
-            pullInterval: 10_000,
+            pullInterval: 5_000,
             mutators: {
                 async upsertItem(tx: WriteTransaction, args: { id: string; name: string; updatedAt?: number }) {
                     const doc = { id: args.id, name: args.name, updatedAt: Date.now() };
@@ -122,12 +133,13 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
         const unsub = rep.subscribe(scanItems, {
             onData: (newItems) => {
                 console.log(`[${mountId}] 📊 onData called - items count:`, newItems.length);
+                console.log(`[${mountId}] 📊 onData - items:`, newItems);
                 console.log(`[${mountId}] 📊 onData - isClosing:`, isClosingRef.current);
                 // Only update state if not closing
                 if (!isClosingRef.current) {
                     setItems(newItems);
                     setIsReady(true);
-                    console.log(`[${mountId}] ✅ State updated - isReady: true, items:`, newItems.length);
+                    console.log(`[${mountId}] ✅ State updated - isReady: true, items:`, newItems);
                 } else {
                     console.log(`[${mountId}] ⚠️  Skipping state update - component is closing`);
                 }
@@ -138,9 +150,37 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
         setIsReady(true);
         console.log(`[${mountId}] ✅ Set ready immediately after subscription`);
 
+        // Manual pull for debugging
+        rep.pull().then(async () => {
+            console.log(`[${mountId}] 🔄 Manual pull completed`);
+
+            // Debug: manually scan the database to see what's there
+            const debugItems = await rep.query(async (tx) => {
+                console.log(`[${mountId}] 🔍 Debug scan - starting`);
+                const allEntries: Array<{key: string, value: any}> = [];
+                for await (const entry of tx.scan()) {
+                    allEntries.push({key: entry.key, value: entry.value});
+                }
+                console.log(`[${mountId}] 🔍 Debug scan - all entries:`, allEntries);
+
+                return await scanItems(tx);
+            });
+            console.log(`[${mountId}] 🔍 Debug scan - items found:`, debugItems);
+        }).catch((err) => {
+            console.error(`[${mountId}] ❌ Manual pull failed:`, err);
+        });
+
         repRef.current = rep;
         unsubRef.current = unsub;
         console.log(`[${mountId}] 📌 Stored refs - repRef and unsubRef set`);
+
+        // Expose replicache instance for debugging
+        (window as any).debugRep = rep;
+        (window as any).debugScanItems = async () => {
+            const items = await rep.query(scanItems);
+            console.log('🔍 Manual debug scan - items:', items);
+            return items;
+        };
 
         return () => {
             console.log(`[${mountId}] 🧹 CLEANUP STARTED - Component unmounting`);

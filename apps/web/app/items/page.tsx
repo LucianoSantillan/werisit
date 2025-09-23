@@ -9,6 +9,8 @@ import { useItemsViewModel } from './viewModel';
 const Home = () => {
   const vm = useItemsViewModel();
 
+  console.log('Items in view model:', vm.state.items);
+  console.log('View model state:', vm.state);
   return (
     <>
       <Head>

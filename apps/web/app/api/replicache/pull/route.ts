@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   const json = await req.json();
   console.log('Pull request body:', json);
   const body = PullBodySchema.parse(json) as PullBody;
-  
+
   const clientID = body.clientID ?? body.clientGroupID;
   if (!clientID) return new Response('Missing clientID/clientGroupID', { status: 400 });
 
@@ -30,14 +30,22 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json',
       },
     });
-    
-    return NextResponse.json(response.data, { status: response.status });
+
+    console.log('Pull response data:', response.data);
+
+    const response2 = {
+      lastMutationIDChanges: {},
+      cookie: response.data.cookie,
+      patch: response.data.patch,
+    }
+    console.log('Pull response to client RESPONSE 2:', response2);
+    return NextResponse.json(response2, { status: response.status });
   } catch (error) {
     console.error('Pull request failed:', error);
-    
+
     // Fallback response if backend is not available
     return Response.json({
-      lastMutationID: 0,
+      lastMutationIDChanges: {},
       cookie: 1,
       patch: [],
     });
