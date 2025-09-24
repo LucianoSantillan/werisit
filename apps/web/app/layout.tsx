@@ -20,7 +20,6 @@ import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import '../i18n';
-import { MockAwareApp } from '../components/MockAwareApp';
 import { PageLayout } from '@/widgets/page-layout';
 
 import CreateItem from './items/list/(components)/CreateItem/CreateItem';
