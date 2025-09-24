@@ -47,25 +47,23 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <MockAwareApp>
-          <ReactQueryClientProvider>
-            <ReactQueryDevtools initialIsOpen />
-            <ReplicacheProvider>
-              <SidebarProvider>
-                <GoogleOAuthProvider clientId='162074274870-37mjcqn4a59o9pn7olg2jc68s0djc2gv.apps.googleusercontent.com'>
-                  <ThemeProvider theme={theme}>
-                    <CssBaseline />
-                    <ModalRenderer />
-                    <PageLayout>
-                      {children}
-                    </PageLayout>
-                    <ToastContainer />
-                  </ThemeProvider>
-                </GoogleOAuthProvider>
-              </SidebarProvider>
-            </ReplicacheProvider>
-          </ReactQueryClientProvider>
-        </MockAwareApp>
+        <ReactQueryClientProvider>
+          <ReactQueryDevtools initialIsOpen />
+          <ReplicacheProvider>
+            <SidebarProvider>
+              <GoogleOAuthProvider clientId='162074274870-37mjcqn4a59o9pn7olg2jc68s0djc2gv.apps.googleusercontent.com'>
+                <ThemeProvider theme={theme}>
+                  <CssBaseline />
+                  <ModalRenderer />
+                  <PageLayout>
+                    {children}
+                  </PageLayout>
+                  <ToastContainer />
+                </ThemeProvider>
+              </GoogleOAuthProvider>
+            </SidebarProvider>
+          </ReplicacheProvider>
+        </ReactQueryClientProvider>
       </body>
     </html>
   )
