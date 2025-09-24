@@ -7,10 +7,9 @@ import { useRouter } from 'next/navigation';
 import React, { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import pageLayoutStyles from '@/apps/web/components/PageLayout/PageLayout.module.css';
+import pageLayoutStyles from './PageLayout.module.css';
 import { useSidebar } from '@/contexts/sidebarContext';
-
-import { routes } from '../../hooks/navigation/routes';
+import { routes } from '@/hooks/navigation/routes';
 
 interface PageLayoutProps {
   children: ReactNode;
