@@ -1,8 +1,8 @@
+import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import { useTranslation } from 'next-i18next';
 
-import { useNavigationService } from '@/hooks/navigation/NavigationService';
-import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import { useReplicache } from '@/contexts/ReplicacheProvider';
+import { useNavigationService } from '@/hooks/navigation/NavigationService';
 
 export function useItemsViewModel() {
     const { t } = useTranslation();

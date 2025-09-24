@@ -1,7 +1,7 @@
 // app/api/authenticate/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 
-import { loginGoogle } from '@/app/api/users.service';
+import { loginGoogle } from '@/features/auth';
 
 export async function POST(request: NextRequest) {
     try {

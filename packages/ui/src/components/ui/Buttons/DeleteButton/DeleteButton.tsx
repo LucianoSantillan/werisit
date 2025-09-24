@@ -1,6 +1,7 @@
 import CancelIcon from '@mui/icons-material/Cancel';
 import { IconButton } from '@mui/material';
 import React from 'react';
+
 import styles from './DeleteButton.module.css';
 
 interface DeleteImageButtonProps {

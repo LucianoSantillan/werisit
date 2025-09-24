@@ -1,16 +1,15 @@
 'use client';
 import AllInboxIcon from '@mui/icons-material/AllInbox';
-import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import { Drawer, ListItem, ListItemButton, ListItemIcon, useMediaQuery, Box } from '@mui/material';
 import { AlertColor } from '@mui/material/Alert';
 import { useRouter } from 'next/navigation';
-import React, { ReactNode, useEffect, useState } from 'react';
+import React, { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMutation } from '@tanstack/react-query';
 
 import pageLayoutStyles from '@/apps/web/components/PageLayout/PageLayout.module.css';
 import { useSidebar } from '@/contexts/sidebarContext';
+
 import { routes } from '../../hooks/navigation/routes';
 
 interface PageLayoutProps {

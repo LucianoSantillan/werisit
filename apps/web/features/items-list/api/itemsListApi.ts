@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+
 import { getItems, GetItemsParams } from '@/entities/item';
 
 export function useGetItems(pageNumber = 1) {

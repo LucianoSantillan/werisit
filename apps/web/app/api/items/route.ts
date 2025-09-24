@@ -1,8 +1,7 @@
 // app/api/items/route.ts
-import { cookies } from 'next/headers';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getItems } from '@/app/api/items.service';
+import { getItems } from '@/entities/item';
 
 
 export async function GET(request: NextRequest) {
