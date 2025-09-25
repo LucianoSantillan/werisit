@@ -1,29 +1,7 @@
 'use client';
-import { createContext, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import { useEffect, useRef, useState, ReactNode } from 'react';
 import { Replicache, WriteTransaction, ReadTransaction } from 'replicache';
-
-type Mutators = {
-    upsertItem: (tx: WriteTransaction, args: { id: string; name: string; updatedAt?: number }) => Promise<void>;
-    deleteItem: (tx: WriteTransaction, args: { id: string }) => Promise<void>;
-};
-
-type Item = { id: string; name: string; updatedAt: number };
-
-interface ReplicacheContextValue {
-    replicache: Replicache<Mutators> | null;
-    items: Item[];
-    isReady: boolean;
-}
-
-const ReplicacheContext = createContext<ReplicacheContextValue | null>(null);
-
-export const useReplicache = () => {
-    const context = useContext(ReplicacheContext);
-    if (!context) {
-        throw new Error('useReplicache must be used within a ReplicacheProvider');
-    }
-    return context;
-};
+import { ReplicacheContext, type Mutators, type Item, type ReplicacheContextValue } from '../lib/replicache';
 
 async function scanItems(tx: ReadTransaction): Promise<Item[]> {
     console.log('🔍 scanItems called');

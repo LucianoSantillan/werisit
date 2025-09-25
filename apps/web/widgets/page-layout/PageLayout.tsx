@@ -8,7 +8,7 @@ import React, { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import pageLayoutStyles from './PageLayout.module.css';
-import { useSidebar } from '@/contexts/sidebarContext';
+import { useSidebar } from '@/shared/contexts/sidebarContext';
 import { routes } from '@/hooks/navigation/routes';
 
 interface PageLayoutProps {

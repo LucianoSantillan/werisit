@@ -1,31 +1,28 @@
 'use client';
+import { ModalRenderer } from '@fordevreason/ui';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-// import { Button } from '@tu-org/ui';
 import { useEffect } from 'react';
 import { ToastContainer } from 'react-toastify';
 
-import { ReactQueryClientProvider } from '@/contexts/ReactQueryClientProvider';
-import { ReplicacheProvider } from '@/contexts/ReplicacheProvider';
-import { SidebarProvider } from '@/contexts/sidebarContext';
+import { PageLayout } from '@/widgets/page-layout';
 
+import { ReactQueryClientProvider } from '@/shared/contexts/ReactQueryClientProvider';
+import { ReplicacheProvider } from '@/shared/contexts/ReplicacheProvider';
+import { SidebarProvider } from '@/shared/contexts/sidebarContext';
 
 import theme from '../../../theme';
 
+import CreateItem from './items/list/(components)/CreateItem/CreateItem';
+import DeleteConfirmModal from './items/list/(components)/DeleteConfirmModal';
 
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import '../i18n';
-import { PageLayout } from '@/widgets/page-layout';
-
-import CreateItem from './items/list/(components)/CreateItem/CreateItem';
-import DeleteConfirmModal from './items/list/(components)/DeleteConfirmModal';
-
-import { ModalRenderer } from '@fordevreason/ui';
 
 
 

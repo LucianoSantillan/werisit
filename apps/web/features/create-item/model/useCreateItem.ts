@@ -3,7 +3,7 @@ import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 
-import { useReplicache } from '@/contexts/ReplicacheProvider';
+import { useReplicache } from '@/shared/lib/replicache';
 
 import { useCreateItemMutation } from '../api/createItemApi';
 
