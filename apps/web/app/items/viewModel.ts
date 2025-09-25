@@ -1,7 +1,7 @@
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import { useTranslation } from 'next-i18next';
 
-import { useNavigationService } from '@/hooks/navigation/NavigationService';
+import { useNavigationService } from '@/shared/lib/navigation/NavigationService';
 
 import { useReplicache } from '@/shared/lib/replicache';
 

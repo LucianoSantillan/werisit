@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, ReactNode } from 'react';
 import { Replicache, WriteTransaction, ReadTransaction } from 'replicache';
-import { ReplicacheContext, type Mutators, type Item, type ReplicacheContextValue } from '../lib/replicache';
+import { ReplicacheContext, type Mutators, type Item, type ReplicacheContextValue } from '@/shared/lib/replicache';
 
 async function scanItems(tx: ReadTransaction): Promise<Item[]> {
     console.log('🔍 scanItems called');

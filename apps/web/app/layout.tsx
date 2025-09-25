@@ -9,9 +9,9 @@ import { ToastContainer } from 'react-toastify';
 
 import { PageLayout } from '@/widgets/page-layout';
 
-import { ReactQueryClientProvider } from '@/shared/contexts/ReactQueryClientProvider';
-import { ReplicacheProvider } from '@/shared/contexts/ReplicacheProvider';
-import { SidebarProvider } from '@/shared/contexts/sidebarContext';
+import { ReactQueryClientProvider } from '@/app/contexts/ReactQueryClientProvider';
+import { ReplicacheProvider } from '@/app/contexts/ReplicacheProvider';
+import { SidebarProvider } from '@/app/contexts/sidebarContext';
 
 import theme from '../../../theme';
 

@@ -187,6 +187,12 @@
           }
         ]
       }
+    },
+    {
+      "files": ["apps/web/app/**/*"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
     }
   ]
 }
