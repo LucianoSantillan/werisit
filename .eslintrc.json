@@ -59,6 +59,11 @@
             "position": "after"
           },
           {
+            "pattern": "@/views/**",
+            "group": "internal",
+            "position": "after"
+          },
+          {
             "pattern": "@/widgets/**",
             "group": "internal",
             "position": "after"
@@ -182,6 +187,22 @@
               {
                 "group": ["@/app/*"],
                 "message": "Widgets layer can only import from features, entities, and shared. FSD violation."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/web/src/views/**/*"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@/views/*", "@/app/*"],
+                "message": "Views layer cannot import from other views or app layer. FSD violation: views are same-layer slices."
               }
             ]
           }
