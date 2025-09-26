@@ -15,7 +15,7 @@ interface ActionAreaCardProps {
 
 const ActionAreaCard: React.FC<ActionAreaCardProps> = ({ onDelete, onClick, src, renderCardContent }) => {
   return (
-    <Box sx={{ position: 'relative', width: '250px' }}>
+    <Box sx={{ position: 'relative'}}>
       <IconButton
         aria-label="delete item"
         onClick={(e: { stopPropagation: () => void; }) => {
