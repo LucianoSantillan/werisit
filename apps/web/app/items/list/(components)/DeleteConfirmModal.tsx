@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useParsedSearchParams } from '@/app/items/hooks/useParsedSearchParams';
+import { useParsedSearchParams } from '../../hooks/useParsedSearchParams';
 import { deleteItem } from '@/entities/item/api/deleteItem';
 
 import { useGetItems } from '../(hooks)/useGetItemsPaginated';

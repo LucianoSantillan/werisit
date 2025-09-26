@@ -4,10 +4,10 @@
     "baseUrl": ".",
     "paths": {
       "@/*": [
-        "./*"
+        "./src/*"
       ],
       "@/apps/web/*": [
-        "./*"
+        "./src/*"
       ],
       "@fordevreason/ui": [
         "../../packages/ui/src"
