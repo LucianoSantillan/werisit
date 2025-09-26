@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useTranslation } from "next-i18next";
 import { useState, useEffect, ChangeEvent } from "react";
 
-import { editItem as editItemInfra } from "@/infrastructure/http/browser/items/editItem";
+import { editItem as editItemInfra } from "@/entities/item/api/editItem";
 
 import { useGetItemById } from "./(hooks)/useGetItemById";
 

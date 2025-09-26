@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import { editItem as editItemInfra } from "@/infrastructure/http/browser/items/editItem";
-import { getItemById } from "@/infrastructure/http/browser/items/getItemById";
+import { editItem as editItemInfra } from "@/entities/item/api/editItem";
+import { getItemById } from "@/entities/item/api/getItemById";
 
 interface EditItemParams {
     id: string;

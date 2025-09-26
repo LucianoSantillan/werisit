@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { extractToken } from '@/infrastructure/http/server/request';
+import { extractToken } from '@/shared/lib/server/request';
 
 // Use the new Next.js 13+ App Router format
 export const runtime = 'nodejs';

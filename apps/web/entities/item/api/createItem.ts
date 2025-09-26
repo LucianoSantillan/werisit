@@ -1,6 +1,6 @@
 import {CreateItemDTO} from "@/shared/dtos/public/input/item";
 
-import apiClient from "../client";
+import apiClient from "@/shared/api/client";
 
 export const createItem = async (item: CreateItemDTO) => {
 
