@@ -140,8 +140,8 @@ const ItemsListPage = () => {
       <Head>
         <title>{vm.ui.title}</title>
       </Head>
-      <div className={styles.container}>
-        <div style={{ width: '100%', padding: '20px' }}>
+      <div id="items-list-page" className={styles.container}>
+        <div id="items-list-content" style={{ width: '100%', padding: '20px' }}>
           {vm.state.isReady ? (
             <>
               <Breadcrumb
@@ -155,11 +155,14 @@ const ItemsListPage = () => {
               />
             </>
           ) : (
-            <Typography>Loading items...</Typography>
+            <Typography id="loading-message">Loading items...</Typography>
           )}
         </div>
       </div>
-      <FloatingActionButton onClick={vm.actions.handleOpenCreateItemForm} />
+      <FloatingActionButton
+        id="create-item-fab"
+        onClick={vm.actions.handleOpenCreateItemForm}
+      />
     </>
   )
 }
