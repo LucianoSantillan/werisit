@@ -4,12 +4,14 @@ import { FloatingActionButton, Typography } from '@fordevreason/ui';
 import Head from 'next/head';
 import { useState } from 'react';
 
+import { Space } from '@/entities/space';
+import { Item } from '@/entities/item';
+
 import { ColumnView, Breadcrumb } from './components';
 import styles from './styles.module.css';
 import { RowContent } from './types';
-import { Space } from '@/entities/space';
-import { Item } from '@/entities/item';
 import { useItemsViewModel } from './viewModel';
+import { useSpaces, useItems } from './(hooks)';
 
 interface Column {
   id: string;
@@ -21,62 +23,55 @@ interface Column {
 const ItemsListPage = () => {
   const vm = useItemsViewModel();
 
-  // Mock data for demonstration - replace with actual data from viewModel
-  const getMockDataForSpace = (spaceId?: number): RowContent[] => {
-    if (!spaceId) {
-      // Root level - top-level spaces and free items
-      return [
-        { id: 1, name: 'Kitchen Space', parentSpaceId: undefined } as Space,
-        { id: 2, name: 'Office Space', parentSpaceId: undefined } as Space,
-        { id: 201, name: 'Free Book', spaceId: undefined } as Item,
-        { id: 202, name: 'Free Laptop', spaceId: undefined } as Item,
-        { id: 3, name: 'Garage Space', parentSpaceId: undefined } as Space,
-        { id: 203, name: 'Free Phone', spaceId: undefined } as Item,
-      ];
-    } else if (spaceId === 1) {
-      // Kitchen Space contents
-      return [
-        { id: 11, name: 'Appliances Space', parentSpaceId: 1 } as Space,
-        { id: 12, name: 'Utensils Space', parentSpaceId: 1 } as Space,
-        { id: 301, name: 'Coffee Maker', spaceId: 1 } as Item,
-        { id: 302, name: 'Microwave', spaceId: 1 } as Item,
-      ];
-    } else if (spaceId === 2) {
-      // Office Space contents
-      return [
-        { id: 21, name: 'Electronics Space', parentSpaceId: 2 } as Space,
-        { id: 401, name: 'Desk Lamp', spaceId: 2 } as Item,
-        { id: 402, name: 'Office Chair', spaceId: 2 } as Item,
-        { id: 403, name: 'Printer', spaceId: 2 } as Item,
-      ];
-    } else if (spaceId === 3) {
-      // Garage Space contents
-      return [
-        { id: 501, name: 'Hammer', spaceId: 3 } as Item,
-        { id: 502, name: 'Screwdriver Set', spaceId: 3 } as Item,
-      ];
-    } else if (spaceId === 11) {
-      // Appliances Space contents (nested in Kitchen)
-      return [
-        { id: 601, name: 'Blender', spaceId: 11 } as Item,
-        { id: 602, name: 'Toaster', spaceId: 11 } as Item,
-        { id: 603, name: 'Food Processor', spaceId: 11 } as Item,
-      ];
-    } else if (spaceId === 12) {
-      // Utensils Space contents (nested in Kitchen)
-      return [
-        { id: 701, name: 'Knife Set', spaceId: 12 } as Item,
-        { id: 702, name: 'Cutting Board', spaceId: 12 } as Item,
-      ];
-    } else if (spaceId === 21) {
-      // Electronics Space contents (nested in Office)
-      return [
-        { id: 801, name: 'Monitor', spaceId: 21 } as Item,
-        { id: 802, name: 'Keyboard', spaceId: 21 } as Item,
-        { id: 803, name: 'Mouse', spaceId: 21 } as Item,
-      ];
-    }
-    return [];
+  // Mock data arrays - replace with actual data from viewModel/API
+  const mockSpaces: Space[] = [
+    { id: 1, name: 'Kitchen Space', parentSpaceId: undefined },
+    { id: 2, name: 'Office Space', parentSpaceId: undefined },
+    { id: 3, name: 'Garage Space', parentSpaceId: undefined },
+    { id: 11, name: 'Appliances Space', parentSpaceId: 1 },
+    { id: 12, name: 'Utensils Space', parentSpaceId: 1 },
+    { id: 21, name: 'Electronics Space', parentSpaceId: 2 },
+  ];
+
+  const mockItems: Item[] = [
+    { id: 201, name: 'Free Book', spaceId: undefined },
+    { id: 202, name: 'Free Laptop', spaceId: undefined },
+    { id: 203, name: 'Free Phone', spaceId: undefined },
+    { id: 301, name: 'Coffee Maker', spaceId: 1 },
+    { id: 302, name: 'Microwave', spaceId: 1 },
+    { id: 401, name: 'Desk Lamp', spaceId: 2 },
+    { id: 402, name: 'Office Chair', spaceId: 2 },
+    { id: 403, name: 'Printer', spaceId: 2 },
+    { id: 501, name: 'Hammer', spaceId: 3 },
+    { id: 502, name: 'Screwdriver Set', spaceId: 3 },
+    { id: 601, name: 'Blender', spaceId: 11 },
+    { id: 602, name: 'Toaster', spaceId: 11 },
+    { id: 603, name: 'Food Processor', spaceId: 11 },
+    { id: 701, name: 'Knife Set', spaceId: 12 },
+    { id: 702, name: 'Cutting Board', spaceId: 12 },
+    { id: 801, name: 'Monitor', spaceId: 21 },
+    { id: 802, name: 'Keyboard', spaceId: 21 },
+    { id: 803, name: 'Mouse', spaceId: 21 },
+  ];
+
+  // Use hooks to get root content
+  const rootSpaces = useSpaces({
+    spaces: mockSpaces,
+    where: { parentSpaceId: null }
+  });
+  const freeItems = useItems({
+    items: mockItems,
+    where: { spaceId: null }
+  });
+
+  const getRootContent = (): RowContent[] => {
+    return [...rootSpaces.filteredSpaces, ...freeItems.filteredItems];
+  };
+
+  const getContentForSpace = (spaceId: number): RowContent[] => {
+    const childSpaces = mockSpaces.filter(space => space.parentSpaceId === spaceId);
+    const spaceItems = mockItems.filter(item => item.spaceId === spaceId);
+    return [...childSpaces, ...spaceItems];
   };
 
   // Column state management
@@ -84,7 +79,7 @@ const ItemsListPage = () => {
     {
       id: 'root',
       title: 'Items & Spaces',
-      content: getMockDataForSpace(),
+      content: getRootContent(),
       parentSpaceId: undefined
     }
   ]);
@@ -108,7 +103,7 @@ const ItemsListPage = () => {
       const newColumn: Column = {
         id: `space-${id}`,
         title: spaceName,
-        content: getMockDataForSpace(id),
+        content: getContentForSpace(id),
         parentSpaceId: id
       };
 
@@ -159,10 +154,11 @@ const ItemsListPage = () => {
           )}
         </div>
       </div>
-      <FloatingActionButton
-        id="create-item-fab"
-        onClick={vm.actions.handleOpenCreateItemForm}
-      />
+      <div id="create-item-fab">
+        <FloatingActionButton
+          onClick={vm.actions.handleOpenCreateItemForm}
+        />
+      </div>
     </>
   )
 }

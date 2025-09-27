@@ -43,9 +43,8 @@ const SimpleRow: FC<SimpleRowProps> = ({
             return `📦 ${content.name} (Space)`;
         } else if (isItem(content)) {
             return `📄 ${content.name} (Item)`;
-        } else {
-            return `❓ ${(content as any).name} (Unknown)`;
         }
+        return `❓ Unknown`;
     };
 
     return (
