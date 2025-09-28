@@ -1,12 +1,18 @@
 import { Typography } from '@fordevreason/ui';
 import { FC } from 'react';
 
-interface BreadcrumbProps {
-    columns: Array<{ id: string; title: string }>;
-    onColumnClick: (columnIndex: number) => void;
+interface Column {
+    id: string;
+    title: string;
+    spaceId?: number;
 }
 
-const Breadcrumb: FC<BreadcrumbProps> = ({ columns, onColumnClick }) => {
+interface BreadcrumbProps {
+    columns: Column[];
+    navigateTo: (spaceId?: number) => void;
+}
+
+const Breadcrumb: FC<BreadcrumbProps> = ({ columns, navigateTo }) => {
     return (
         <div
             id="breadcrumb-container"
@@ -34,7 +40,7 @@ const Breadcrumb: FC<BreadcrumbProps> = ({ columns, onColumnClick }) => {
                                 color: index < columns.length - 1 ? '#1976d2' : '#333',
                                 textDecoration: index < columns.length - 1 ? 'underline' : 'none'
                             }}
-                            onClick={() => index < columns.length - 1 && onColumnClick(index)}
+                            onClick={() => index < columns.length - 1 && navigateTo(columns[index].spaceId)}
                         >
                             {column.title}
                         </Typography>

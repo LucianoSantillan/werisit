@@ -7,21 +7,31 @@ interface WhereClause {
 }
 
 interface UseSpacesProps {
-    spaces: Space[];
     where?: WhereClause;
 }
 
 interface UseSpacesReturn {
     filteredSpaces: Space[];
+    allSpaces: Space[];
 }
 
-export const useSpaces = ({ spaces, where }: UseSpacesProps): UseSpacesReturn => {
+export const useSpaces = ({ where }: UseSpacesProps): UseSpacesReturn => {
+    // Mock data - replace with actual API call or data source
+    const allSpaces: Space[] = useMemo(() => [
+        { id: 1, name: 'Kitchen Space', parentSpaceId: undefined },
+        { id: 2, name: 'Office Space', parentSpaceId: undefined },
+        { id: 3, name: 'Garage Space', parentSpaceId: undefined },
+        { id: 11, name: 'Appliances Space', parentSpaceId: 1 },
+        { id: 12, name: 'Utensils Space', parentSpaceId: 1 },
+        { id: 21, name: 'Electronics Space', parentSpaceId: 2 },
+    ], []);
+
     const filteredSpaces = useMemo(() => {
         if (!where) {
-            return spaces;
+            return allSpaces;
         }
 
-        return spaces.filter(space => {
+        return allSpaces.filter(space => {
             // If where.parentSpaceId is null/undefined, find spaces without parent
             if (where.parentSpaceId === null || where.parentSpaceId === undefined) {
                 return !space.parentSpaceId;
@@ -30,9 +40,10 @@ export const useSpaces = ({ spaces, where }: UseSpacesProps): UseSpacesReturn =>
             // If where.parentSpaceId is a number, find spaces with that parent
             return space.parentSpaceId === where.parentSpaceId;
         });
-    }, [spaces, where]);
+    }, [allSpaces, where]);
 
     return {
-        filteredSpaces
+        filteredSpaces,
+        allSpaces
     };
 };
