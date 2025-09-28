@@ -1,7 +1,7 @@
 import { Typography } from '@fordevreason/ui';
 import { FC } from 'react';
 
-import { SimpleRow } from '../SimpleRow';
+import { SimpleRow } from '@/views/items-list/components';
 
 import { useColumnContent } from './useColumnContent';
 

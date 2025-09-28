@@ -1,6 +1,5 @@
 import { Typography } from '@fordevreason/ui';
 import { FC } from 'react';
-
 interface Column {
     id: string;
     title: string;

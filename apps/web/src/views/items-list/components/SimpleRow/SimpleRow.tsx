@@ -2,9 +2,9 @@ import { ActionAreaCard, Typography } from '@fordevreason/ui';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import { FC } from 'react';
 
-import { useNavigationService } from '@/shared/lib/navigation/NavigationService';
+import { RowContent, isSpace, isItem } from '@/views/items-list/types';
 
-import { RowContent, isSpace, isItem } from '../../types';
+import { useNavigationService } from '@/shared/lib/navigation/NavigationService';
 
 interface SimpleRowProps {
     content: RowContent;

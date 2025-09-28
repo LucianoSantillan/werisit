@@ -10,6 +10,7 @@
     "moduleResolution": "node",
     "strict": true,
     "jsxImportSource": "react",
+    "noUnusedLocals": true,
   },
   "include": ["src"]
 }
