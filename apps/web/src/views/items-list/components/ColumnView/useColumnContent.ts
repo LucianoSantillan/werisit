@@ -1,4 +1,4 @@
-import { useItems, useSpaces } from '../../(hooks)';
+import { useItems, useSpaces } from '@/views/items-list/(hooks)';
 
 export function useColumnContent(spaceId?: string) {
     // Use hooks to get root content
