@@ -1,7 +1,7 @@
 export interface Item {
-    id: number;
+    id: string;
     name: string;
-    spaceId?: number; // Reference to the space this item belongs to (null if free item)
+    spaceId?: string; // Reference to the space this item belongs to (null if free item)
 }
 
 export interface Pagination<Content> {

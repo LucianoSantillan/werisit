@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 
-import { useReplicache } from '@/shared/lib/replicache';
 import { Space } from '@/entities/space';
+
+import { useReplicache } from '@/shared/lib/replicache';
 
 interface WhereClause {
     parentSpaceId?: string | null;

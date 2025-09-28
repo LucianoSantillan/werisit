@@ -8,12 +8,12 @@ import { useColumnContent } from './useColumnContent';
 interface Column {
     id: string;
     title: string;
-    spaceId?: number;
+    spaceId?: string;
 }
 
 interface ColumnViewProps {
     currentColumn: Column | null;
-    navigateTo: (spaceId?: number) => void;
+    navigateTo: (spaceId?: string) => void;
 }
 
 const ColumnView: FC<ColumnViewProps> = ({ currentColumn, navigateTo }) => {
