@@ -5,7 +5,7 @@
 import { ReactNode } from 'react';
 import { create } from 'zustand';
 
-export type ModalId = 'createItem' | 'editItem' | 'confirmDelete';
+export type ModalId = 'createItem' | 'createSpace' | 'editItem' | 'confirmDelete';
 
 interface ModalEntry {
   id: ModalId;

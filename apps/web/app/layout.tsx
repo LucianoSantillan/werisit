@@ -16,6 +16,7 @@ import { SidebarProvider } from '@/app/contexts/sidebarContext';
 import theme from '../../../theme';
 
 import CreateItem from '@/views/items-list/components/CreateItem/CreateItem';
+import { CreateSpace } from '@/views/items-list/components';
 
 import '@fontsource/roboto/300.css';
 import '@fontsource/roboto/400.css';
@@ -36,6 +37,7 @@ export default function RootLayout({
 
   useEffect(() => {
     register('createItem', CreateItem);
+    register('createSpace', CreateSpace);
   }, [register]);
 
   return (

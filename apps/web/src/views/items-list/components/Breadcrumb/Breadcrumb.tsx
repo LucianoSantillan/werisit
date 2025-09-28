@@ -3,12 +3,12 @@ import { FC } from 'react';
 interface Column {
     id: string;
     title: string;
-    spaceId?: number;
+    spaceId?: string;
 }
 
 interface BreadcrumbProps {
     columns: Column[];
-    navigateTo: (spaceId?: number) => void;
+    navigateTo: (spaceId?: string) => void;
 }
 
 const Breadcrumb: FC<BreadcrumbProps> = ({ columns, navigateTo }) => {

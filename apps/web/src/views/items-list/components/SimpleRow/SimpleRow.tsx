@@ -8,7 +8,7 @@ import { useNavigationService } from '@/shared/lib/navigation/NavigationService'
 
 interface SimpleRowProps {
     content: RowContent;
-    navigateTo: (spaceId?: number) => void;
+    navigateTo: (spaceId?: string) => void;
 }
 
 const SimpleRow: FC<SimpleRowProps> = ({

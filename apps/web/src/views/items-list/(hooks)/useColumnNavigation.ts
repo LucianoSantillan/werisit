@@ -5,7 +5,7 @@ import { useSpaces } from './useSpaces';
 interface Column {
     id: string;
     title: string;
-    spaceId?: number;
+    spaceId?: string;
 }
 
 // Column Factory - encapsulates column creation logic
@@ -18,8 +18,8 @@ class ColumnFactory {
         };
     }
 
-    static createSpaceColumn(spaceId: number, allSpaces: any[]): Column {
-        const findSpaceNameFromData = (spaceId: number): string => {
+    static createSpaceColumn(spaceId: string, allSpaces: any[]): Column {
+        const findSpaceNameFromData = (spaceId: string): string => {
             const space = allSpaces.find(space => space.id === spaceId);
             return space?.name || `Space ${spaceId}`;
         };
@@ -41,7 +41,7 @@ export function useColumnNavigation() {
 
     const rootSpaces = useSpaces({ where: { parentSpaceId: null } });
 
-    const navigateTo = (spaceId?: number) => {
+    const navigateTo = (spaceId?: string) => {
         if (spaceId === undefined) {
             // Navigate to root
             setColumns([ColumnFactory.createRootColumn()]);

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState, ReactNode } from 'react';
 import { Replicache, WriteTransaction, ReadTransaction } from 'replicache';
-import { ReplicacheContext, type Mutators, type Item, type ReplicacheContextValue } from '@/shared/lib/replicache';
+import { ReplicacheContext, type Mutators, type Item, type Space, type ReplicacheContextValue } from '@/shared/lib/replicache';
 
 async function scanItems(tx: ReadTransaction): Promise<Item[]> {
     console.log('🔍 scanItems called');
@@ -27,6 +27,30 @@ async function scanItems(tx: ReadTransaction): Promise<Item[]> {
     return out;
 }
 
+async function scanSpaces(tx: ReadTransaction): Promise<Space[]> {
+    console.log('🔍 scanSpaces called');
+    const out: Space[] = [];
+    let scanCount = 0;
+
+    for await (const entry of tx.scan({ prefix: 'space/' })) {
+        scanCount++;
+        console.log(`🔍 scanSpaces - entry ${scanCount}:`, entry);
+
+        // The entry IS the value directly when using scan with prefix
+        if (entry && typeof entry === 'object' && 'id' in entry && 'name' in entry) {
+            const space = entry as Space;
+            console.log(`🔍 scanSpaces - parsed space:`, space);
+            out.push(space);
+        }
+    }
+
+    console.log(`🔍 scanSpaces - total entries scanned: ${scanCount}, spaces found: ${out.length}`);
+    console.log(`🔍 scanSpaces - final spaces:`, out);
+
+    out.sort((a, b) => b.updatedAt - a.updatedAt);
+    return out;
+}
+
 interface ReplicacheProviderProps {
     children: ReactNode;
 }
@@ -37,6 +61,7 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
     const isClosingRef = useRef(false);
     const mountIdRef = useRef(Math.random().toString(36));
     const [items, setItems] = useState<Item[]>([]);
+    const [spaces, setSpaces] = useState<Space[]>([]);
     const [isReady, setIsReady] = useState(false);
 
     const mountId = mountIdRef.current;
@@ -103,26 +128,56 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
                 async deleteItem(tx: WriteTransaction, args: { id: string }) {
                     await tx.del(`item/${args.id}`);
                 },
+                async upsertSpace(tx: WriteTransaction, args: { id: string; name: string; parentSpaceId?: string | null; updatedAt?: number }) {
+                    const doc = { id: args.id, name: args.name, parentSpaceId: args.parentSpaceId, updatedAt: Date.now() };
+                    await tx.set(`space/${args.id}`, doc);
+                },
+                async deleteSpace(tx: WriteTransaction, args: { id: string }) {
+                    await tx.del(`space/${args.id}`);
+                },
             },
         });
 
         console.log(`[${mountId}] ✅ Replicache instance created:`, rep);
 
-        const unsub = rep.subscribe(scanItems, {
+        // Subscribe to items
+        const unsubItems = rep.subscribe(scanItems, {
             onData: (newItems) => {
-                console.log(`[${mountId}] 📊 onData called - items count:`, newItems.length);
-                console.log(`[${mountId}] 📊 onData - items:`, newItems);
-                console.log(`[${mountId}] 📊 onData - isClosing:`, isClosingRef.current);
+                console.log(`[${mountId}] 📊 onData Items called - items count:`, newItems.length);
+                console.log(`[${mountId}] 📊 onData Items - items:`, newItems);
+                console.log(`[${mountId}] 📊 onData Items - isClosing:`, isClosingRef.current);
                 // Only update state if not closing
                 if (!isClosingRef.current) {
                     setItems(newItems);
                     setIsReady(true);
-                    console.log(`[${mountId}] ✅ State updated - isReady: true, items:`, newItems);
+                    console.log(`[${mountId}] ✅ Items state updated - isReady: true, items:`, newItems);
                 } else {
-                    console.log(`[${mountId}] ⚠️  Skipping state update - component is closing`);
+                    console.log(`[${mountId}] ⚠️  Skipping items state update - component is closing`);
                 }
             }
         });
+
+        // Subscribe to spaces
+        const unsubSpaces = rep.subscribe(scanSpaces, {
+            onData: (newSpaces) => {
+                console.log(`[${mountId}] 📊 onData Spaces called - spaces count:`, newSpaces.length);
+                console.log(`[${mountId}] 📊 onData Spaces - spaces:`, newSpaces);
+                console.log(`[${mountId}] 📊 onData Spaces - isClosing:`, isClosingRef.current);
+                // Only update state if not closing
+                if (!isClosingRef.current) {
+                    setSpaces(newSpaces);
+                    console.log(`[${mountId}] ✅ Spaces state updated - spaces:`, newSpaces);
+                } else {
+                    console.log(`[${mountId}] ⚠️  Skipping spaces state update - component is closing`);
+                }
+            }
+        });
+
+        // Combine unsubscribe functions
+        const unsub = () => {
+            unsubItems();
+            unsubSpaces();
+        };
 
         // Set isReady to true immediately after subscription (empty state is valid)
         setIsReady(true);
@@ -211,6 +266,7 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
     const contextValue: ReplicacheContextValue = {
         replicache: repRef.current,
         items,
+        spaces,
         isReady,
     };
 

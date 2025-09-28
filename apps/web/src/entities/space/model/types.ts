@@ -1,7 +1,7 @@
 export interface Space {
-    id: number;
+    id: string;
     name: string;
-    parentSpaceId?: number; // Reference to parent space (null if top-level space)
+    parentSpaceId?: string; // Reference to parent space (null if top-level space)
 }
 
 export interface CreateSpaceParams {
@@ -9,7 +9,7 @@ export interface CreateSpaceParams {
 }
 
 export interface UpdateSpaceParams {
-    id: number;
+    id: string;
     name: string;
 }
 

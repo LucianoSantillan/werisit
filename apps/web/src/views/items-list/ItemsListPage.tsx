@@ -4,7 +4,7 @@ import Head from 'next/head';
 import { useTranslation } from 'react-i18next';
 
 import { useColumnNavigation } from './(hooks)';
-import { ColumnView, Breadcrumb, CreateItemFab } from './components';
+import { ColumnView, Breadcrumb, CreateItemFab, CreateSpaceFab } from './components';
 import styles from './styles.module.css';
 
 const ItemsListPage = () => {
@@ -29,9 +29,8 @@ const ItemsListPage = () => {
             </>
         </div>
       </div>
-      <div id="create-item-fab">
-        <CreateItemFab />
-      </div>
+      <CreateSpaceFab />
+      <CreateItemFab />
     </>
   )
 }

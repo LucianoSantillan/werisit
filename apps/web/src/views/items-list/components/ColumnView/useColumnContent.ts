@@ -1,6 +1,6 @@
 import { useItems, useSpaces } from '../../(hooks)';
 
-export function useColumnContent(spaceId?: number) {
+export function useColumnContent(spaceId?: string) {
     // Use hooks to get root content
     const rootSpaces = useSpaces({ where: { parentSpaceId: null } });
     const freeItems = useItems({ where: { spaceId: null } });

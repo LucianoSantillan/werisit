@@ -11,7 +11,11 @@ const CreateItemFab: FC = () => {
     };
 
     return (
-        <FloatingActionButton onClick={handleOpenCreateItemForm} />
+        <FloatingActionButton
+            onClick={handleOpenCreateItemForm}
+            icon="add"
+            position={{ bottom: 16, right: 16 }}
+        />
     );
 };
 
