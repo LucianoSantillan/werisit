@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-
 import { Space } from '@/entities/space';
 
 import { useReplicache } from '@/shared/lib/replicache';
@@ -21,15 +19,15 @@ export const useSpaces = ({ where }: UseSpacesProps): UseSpacesReturn => {
     const { spaces: replicacheSpaces } = useReplicache();
 
     // Convert Replicache spaces to entity spaces (both use string IDs now)
-    const allSpaces: Space[] = useMemo(() => {
-        return replicacheSpaces.map(space => ({
+    const allSpaces: Space[] = 
+        replicacheSpaces.map(space => ({
             id: space.id,
             name: space.name,
             parentSpaceId: space.parentSpaceId || undefined
         }));
-    }, [replicacheSpaces]);
+   
 
-    const filteredSpaces = useMemo(() => {
+    const filteredSpaces = () => {
         if (!where) {
             return allSpaces;
         }
@@ -43,10 +41,10 @@ export const useSpaces = ({ where }: UseSpacesProps): UseSpacesReturn => {
             // If where.parentSpaceId is a string, find spaces with that parent
             return space.parentSpaceId === where.parentSpaceId;
         });
-    }, [allSpaces, where]);
+    }
 
     return {
-        filteredSpaces,
+        filteredSpaces: filteredSpaces(),
         allSpaces
     };
 };

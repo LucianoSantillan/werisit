@@ -2,7 +2,6 @@ import { showSuccessToast, showErrorToast } from '@fordevreason/ui/components/fe
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { v4 as uuidv4 } from 'uuid';
 
 import { useReplicache } from '@/shared/lib/replicache';
 
@@ -11,7 +10,7 @@ interface CreateSpaceForm {
 }
 
 export const useCreateSpace = () => {
-    const { replicache, spaces, isReady } = useReplicache();
+    const { createSpace, spaces, isReady } = useReplicache();
     const { t } = useTranslation();
     const { closeModal } = useModalStore();
 
@@ -22,32 +21,25 @@ export const useCreateSpace = () => {
     });
 
     const saveSpace = async () => {
-        if (!replicache) {
-            console.error("Replicache not available");
+        if (!isReady) {
+            showErrorToast("System not ready, please wait");
             return;
         }
 
-        const id = uuidv4();
-        const values = getValues();
-
-        if (!values.name.trim()) {
+        if (!getValues().name.trim()) {
             showErrorToast("Space name is required");
             return;
         }
 
-        console.log("Saving space with Replicache...");
-
         try {
-            await replicache.mutate.upsertSpace({
-                id,
-                name: values.name.trim(),
+            await createSpace({
+                name: getValues().name,
                 parentSpaceId: null
             });
             showSuccessToast(t('success'));
             reset();
             closeModal();
         } catch (e) {
-            console.log("Error in upsertSpace:", e);
             showErrorToast("Error creating space");
         }
     };
