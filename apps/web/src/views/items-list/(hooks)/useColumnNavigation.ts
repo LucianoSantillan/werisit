@@ -61,8 +61,12 @@ export function useColumnNavigation() {
     };
 
 
+    // Calculate current column (last column in the array)
+    const currentColumn = columns[columns.length - 1] || null;
+
     return {
         columns,
+        currentColumn,
         navigateTo,
     };
 }

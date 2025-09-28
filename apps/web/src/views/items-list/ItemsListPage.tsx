@@ -8,7 +8,7 @@ import { ColumnView, Breadcrumb, CreateItemFab } from './components';
 import styles from './styles.module.css';
 
 const ItemsListPage = () => {
-  const { columns, navigateTo } = useColumnNavigation();
+  const { columns, currentColumn, navigateTo } = useColumnNavigation();
 
   return (
     <>
@@ -23,7 +23,7 @@ const ItemsListPage = () => {
                 navigateTo={navigateTo}
               />
               <ColumnView
-                columns={columns}
+                currentColumn={currentColumn}
                 navigateTo={navigateTo}
               />
             </>

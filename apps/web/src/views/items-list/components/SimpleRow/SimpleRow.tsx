@@ -1,30 +1,34 @@
 import { ActionAreaCard, Typography } from '@fordevreason/ui';
+import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import { FC } from 'react';
+
+import { useNavigationService } from '@/shared/lib/navigation/NavigationService';
 
 import { RowContent, isSpace, isItem } from '../../types';
 
 interface SimpleRowProps {
     content: RowContent;
-    onClick: (id: number, type: 'space' | 'item') => void;
-    onDelete: (id: number, type: 'space' | 'item') => void;
+    navigateTo: (spaceId?: number) => void;
 }
 
 const SimpleRow: FC<SimpleRowProps> = ({
     content,
-    onClick,
-    onDelete
+    navigateTo
 }) => {
+    const openModal = useModalStore((s) => s.openModal);
+    const closeModal = useModalStore((s) => s.closeModal);
+    const { goToEditItem } = useNavigationService();
     const handleClick = () => {
         console.log('SimpleRow click - content:', content);
         console.log('SimpleRow click - isSpace:', isSpace(content));
         console.log('SimpleRow click - isItem:', isItem(content));
 
         if (isSpace(content)) {
-            console.log('Detected as SPACE, calling onClick with space');
-            onClick(content.id, 'space');
+            console.log('Detected as SPACE, navigating to space');
+            navigateTo(content.id);
         } else if (isItem(content)) {
-            console.log('Detected as ITEM, calling onClick with item');
-            onClick(content.id, 'item');
+            console.log('Detected as ITEM, navigating to item edit');
+            goToEditItem(content.id.toString());
         } else {
             console.log('Could not detect type - neither space nor item!');
         }
@@ -32,9 +36,10 @@ const SimpleRow: FC<SimpleRowProps> = ({
 
     const handleDelete = () => {
         if (isSpace(content)) {
-            onDelete(content.id, 'space');
+            console.log('Space delete:', content.id);
+            // Future: Handle space deletion
         } else if (isItem(content)) {
-            onDelete(content.id, 'item');
+            openModal('confirmDelete', { itemId: content.id.toString(), close: closeModal });
         }
     };
 
