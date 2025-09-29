@@ -13,7 +13,7 @@ import useCreateItemForm from './hooks/useCreateItemForm';
 
 
 const useCreateItem = () => {
-    const { replicache, items, isReady } = useReplicache();
+    const { replicache, isReady } = useReplicache();
     const form = useCreateItemForm();
 
     const { t } = useTranslation();
@@ -49,7 +49,6 @@ const useCreateItem = () => {
         ...form,
         isPending,
         saveItem,
-        items,
         isReady,
     };
 }

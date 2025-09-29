@@ -10,7 +10,7 @@ interface CreateSpaceForm {
 }
 
 export const useCreateSpace = () => {
-    const { createSpace, spaces, isReady } = useReplicache();
+    const { createSpace, isReady } = useReplicache();
     const { t } = useTranslation();
     const { closeModal } = useModalStore();
 
@@ -47,7 +47,6 @@ export const useCreateSpace = () => {
     return {
         control,
         saveSpace,
-        spaces,
         isReady,
         isPending: false,
     };

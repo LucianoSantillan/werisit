@@ -18,6 +18,9 @@ test.describe('Items and Spaces from Replicache', () => {
     // Click the FAB to open create item modal
     await page.click('[data-testid="create-item-fab"]');
 
+    // Wait a bit for modal animation/render
+    await page.waitForTimeout(500);
+
     // Wait for the modal to appear
     await expect(page.locator('[data-testid="modal-overlay"]')).toBeVisible({ timeout: 10000 });
 

@@ -4,19 +4,19 @@ import { Replicache, WriteTransaction } from 'replicache';
 import { v4 as uuidv4 } from 'uuid';
 
 export type Mutators = {
-    upsertItem: (tx: WriteTransaction, args: { id: string; name: string; updatedAt?: number }) => Promise<void>;
+    upsertItem: (tx: WriteTransaction, args: { id: string; name: string; image?: { url: string }; updatedAt?: number }) => Promise<void>;
     deleteItem: (tx: WriteTransaction, args: { id: string }) => Promise<void>;
     upsertSpace: (tx: WriteTransaction, args: { id: string; name: string; parentSpaceId?: string | null; updatedAt?: number }) => Promise<void>;
     deleteSpace: (tx: WriteTransaction, args: { id: string }) => Promise<void>;
 };
 
-export type Item = { id: string; name: string; updatedAt: number };
+export type Item = { id: string; name: string; image?: { url: string }; updatedAt: number };
 export type Space = { id: string; name: string; parentSpaceId?: string | null; updatedAt: number };
 
 export interface ReplicacheContextValue {
     replicache: Replicache<Mutators> | null;
-    items: Item[];
-    spaces: Space[];
+    // items: Item[];
+    // spaces: Space[];
     isReady: boolean;
 }
 
@@ -27,8 +27,8 @@ export interface CreateSpaceParams {
 
 export interface ReplicacheGuaranteedValue {
     replicache: Replicache<Mutators>;
-    items: Item[];
-    spaces: Space[];
+    // items: Item[];
+    // spaces: Space[];
     isReady: boolean;
     createSpace: (params: CreateSpaceParams) => Promise<void>;
     deleteSpace: (id: string) => Promise<void>;
@@ -46,8 +46,8 @@ export const useReplicache = (): ReplicacheGuaranteedValue => {
     if (!context.replicache) {
         return {
             replicache: null as any, // Will be handled by loading state
-            items: [],
-            spaces: [],
+            // items: [],
+            // spaces: [],
             isReady: false,
             createSpace: async () => {
                 throw new Error('Replicache not ready yet');
@@ -75,8 +75,8 @@ export const useReplicache = (): ReplicacheGuaranteedValue => {
 
     return {
         replicache,
-        items: context.items,
-        spaces: context.spaces,
+        // items: context.items,
+        // spaces: context.spaces,
         isReady: context.isReady,
         createSpace,
         deleteSpace,

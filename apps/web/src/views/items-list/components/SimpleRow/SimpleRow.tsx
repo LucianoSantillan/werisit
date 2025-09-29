@@ -1,4 +1,5 @@
 import { ActionAreaCard, Typography } from '@fordevreason/ui';
+import { Box } from '@mui/material';
 import { FC } from 'react';
 
 import { RowContent, isSpace, isItem } from '@/views/items-list/types';
@@ -51,18 +52,34 @@ const SimpleRow: FC<SimpleRowProps> = ({
                     onClick={handleClick}
                     src={""}
                     renderCardContent={() => (
-                        <Typography
-                            id={`row-text-${content.id}`}
-                            gutterBottom
-                            variant="h6"
-                            component="div"
-                        >
-                            {isSpace(content)
-                                ? `📦 ${content.name} (Space)`
-                                : isItem(content)
-                                    ? `📄 ${content.name} (Item)`
-                                    : `❓ Unknown`}
-                        </Typography>
+                        <Box display="flex" alignItems="center" gap={2}>
+                            {isItem(content) && content.image?.url && (
+                                <Box
+                                    component="img"
+                                    src={content.image.url}
+                                    alt={content.name}
+                                    sx={{
+                                        width: 64,
+                                        height: 64,
+                                        borderRadius: '8px',
+                                        objectFit: 'cover',
+                                        flexShrink: 0
+                                    }}
+                                />
+                            )}
+                            <Typography
+                                id={`row-text-${content.id}`}
+                                gutterBottom
+                                variant="h6"
+                                component="div"
+                            >
+                                {isSpace(content)
+                                    ? `📦 ${content.name} (Space)`
+                                    : isItem(content)
+                                        ? `📄 ${content.name} (Item)`
+                                        : `❓ Unknown`}
+                            </Typography>
+                        </Box>
                     )}
                 />
             </div>

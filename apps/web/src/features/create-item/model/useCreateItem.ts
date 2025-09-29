@@ -10,7 +10,7 @@ import { useCreateItemMutation } from '../api/createItemApi';
 import { useCreateItemForm } from './useCreateItemForm';
 
 export const useCreateItem = () => {
-    const { replicache, items, isReady } = useReplicache();
+    const { replicache, isReady } = useReplicache();
     const form = useCreateItemForm();
 
     const { t } = useTranslation();
@@ -37,7 +37,19 @@ export const useCreateItem = () => {
         console.log("Saving item with global Replicache...");
 
         try {
-            await replicache.mutate.upsertItem({ id, name: values.name });
+            // Prepare item data with image if available
+            const itemData: { id: string; name: string; image?: { url: string } } = {
+                id,
+                name: values.name
+            };
+
+            if (values.imageUrl) {
+                itemData.image = {
+                    url: values.imageUrl
+                };
+            }
+
+            await replicache.mutate.upsertItem(itemData);
             showSuccessToast(t('success'));
             closeModal();
         } catch (e) {
@@ -50,7 +62,6 @@ export const useCreateItem = () => {
         ...form,
         isPending,
         saveItem,
-        items,
         isReady,
     };
 };

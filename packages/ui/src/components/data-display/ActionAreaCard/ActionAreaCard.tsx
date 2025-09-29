@@ -1,5 +1,4 @@
 import DeleteIcon from '@mui/icons-material/Delete';
-import ImageIcon from '@mui/icons-material/Image';
 import { Card, CardActionArea, CardContent, CardMedia, Box } from '@mui/material';
 import IconButton from '@mui/material/IconButton';
 import React from 'react';
@@ -37,24 +36,12 @@ const ActionAreaCard: React.FC<ActionAreaCardProps> = ({ onDelete, onClick, src,
       </IconButton>
       <Card onClick={onClick}>
         <CardActionArea>
-          {src ? (
+          {src && (
             <CardMedia
               component="img"
               height="140"
               image={src}
             />
-          ) : (
-            <Box
-              sx={{
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                height: '140px',
-                backgroundColor: 'grey.200', // Light grey background
-              }}
-            >
-              <ImageIcon sx={{ fontSize: 48, color: "text.primary" }} /> {/* Grey color for the icon */}
-            </Box>
           )}
           <CardContent>
             {renderCardContent()}

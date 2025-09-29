@@ -39,7 +39,8 @@ export const useItems = ({ where }: UseItemsProps): UseItemsReturn => {
         replicacheItems.map((item: ReplicacheItem) => ({
             id: item.id,
             name: item.name,
-            spaceId: undefined // Items don't have spaceId in current schema
+            spaceId: undefined, // Items don't have spaceId in current schema
+            image: item.image // Pass through image if it exists
         }));
 
     const filteredItems = () => {

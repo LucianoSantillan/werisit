@@ -41,7 +41,6 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
     const repRef = useRef<Replicache<Mutators> | null>(null);
     const unsubRef = useRef<(() => void) | null>(null);
     const isClosingRef = useRef(false);
-    const mountIdRef = useRef(Math.random().toString(36));
     const [items, setItems] = useState<Item[]>([]);
     const [spaces, setSpaces] = useState<Space[]>([]);
     const [isReady, setIsReady] = useState(false);
@@ -65,8 +64,11 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
             pullURL: '/api/replicache/pull',
             pullInterval: 5_000,
             mutators: {
-                async upsertItem(tx: WriteTransaction, args: { id: string; name: string; updatedAt?: number }) {
-                    const doc = { id: args.id, name: args.name, updatedAt: Date.now() };
+                async upsertItem(tx: WriteTransaction, args: { id: string; name: string; image?: { url: string }; updatedAt?: number }) {
+                    const doc: Item = { id: args.id, name: args.name, updatedAt: Date.now() };
+                    if (args.image) {
+                        doc.image = args.image;
+                    }
                     await tx.set(`item/${args.id}`, doc);
                 },
                 async deleteItem(tx: WriteTransaction, args: { id: string }) {
@@ -83,58 +85,58 @@ export const ReplicacheProvider = ({ children }: ReplicacheProviderProps) => {
         });
 
 
-        // Subscribe to items
-        const unsubItems = rep.subscribe(scanItems, {
-            onData: (newItems) => {
-                // Only update state if not closing
-                if (!isClosingRef.current) {
-                    setItems(newItems);
-                    setIsReady(true);
-                }
-            }
-        });
+        // // Subscribe to items
+        // const unsubItems = rep.subscribe(scanItems, {
+        //     onData: (newItems) => {
+        //         // Only update state if not closing
+        //         if (!isClosingRef.current) {
+        //             setItems(newItems);
+        //             setIsReady(true);
+        //         }
+        //     }
+        // });
 
-        // Subscribe to spaces
-        const unsubSpaces = rep.subscribe(scanSpaces, {
-            onData: (newSpaces) => {
-                // Only update state if not closing
-                if (!isClosingRef.current) {
-                    setSpaces(newSpaces);
-                }
-            }
-        });
+        // // Subscribe to spaces
+        // const unsubSpaces = rep.subscribe(scanSpaces, {
+        //     onData: (newSpaces) => {
+        //         // Only update state if not closing
+        //         if (!isClosingRef.current) {
+        //             setSpaces(newSpaces);
+        //         }
+        //     }
+        // });
 
-        // Combine unsubscribe functions
-        const unsub = () => {
-            unsubItems();
-            unsubSpaces();
-        };
+        // // Combine unsubscribe functions
+        // const unsub = () => {
+        //     unsubItems();
+        //     unsubSpaces();
+        // };
 
         // Set isReady to true immediately after subscription (empty state is valid)
         setIsReady(true);
 
 
         repRef.current = rep;
-        unsubRef.current = unsub;
+        // unsubRef.current = unsub;
 
-        return () => {
+        // return () => {
 
-            isClosingRef.current = true;
+        //     isClosingRef.current = true;
 
-            // Unsubscribe first
-            if (unsubRef.current) {
-                unsubRef.current();
-                unsubRef.current = null;
-            }
+        //     // Unsubscribe first
+        //     if (unsubRef.current) {
+        //         unsubRef.current();
+        //         unsubRef.current = null;
+        //     }
 
            
-        };
+        // };
     }, []);
 
     const contextValue: ReplicacheContextValue = {
         replicache: repRef.current,
-        items,
-        spaces,
+        // items,
+        // spaces,
         isReady,
     };
 

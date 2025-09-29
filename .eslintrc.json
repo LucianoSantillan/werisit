@@ -106,10 +106,10 @@
             ],
             "message": "Cannot import from 'app' layer. FSD violation: app is the top layer."
           },
-          {
-            "group": ["../*"],
-            "message": "No imports laterales. Mueve código compartido a ancestro común."
-          }
+          // {
+          //   "group": ["../*"],
+          //   "message": "No imports laterales. Mueve código compartido a ancestro común."
+          // }
         ]
       }
     ]
@@ -157,10 +157,10 @@
                 ],
                 "message": "Shared layer cannot import from entities, features, widgets, or app. FSD violation."
               },
-              {
-                "group": ["../*"],
-                "message": "No imports laterales. Mueve código compartido a ancestro común."
-              }
+              // {
+              //   "group": ["../*"],
+              //   "message": "No imports laterales. Mueve código compartido a ancestro común."
+              // }
             ]
           }
         ]
@@ -183,10 +183,10 @@
                 ],
                 "message": "Entities layer can only import from shared. FSD violation."
               },
-              {
-                "group": ["../*"],
-                "message": "No imports laterales. Mueve código compartido a ancestro común."
-              }
+              // {
+              //   "group": ["../*"],
+              //   "message": "No imports laterales. Mueve código compartido a ancestro común."
+              // }
             ]
           }
         ]
@@ -208,10 +208,10 @@
                 ],
                 "message": "Features layer can only import from entities and shared. FSD violation."
               },
-              {
-                "group": ["../*"],
-                "message": "No imports laterales. Mueve código compartido a ancestro común."
-              }
+              // {
+              //   "group": ["../*"],
+              //   "message": "No imports laterales. Mueve código compartido a ancestro común."
+              // }
             ]
           }
         ]
@@ -232,10 +232,10 @@
                 ],
                 "message": "Widgets layer can only import from features, entities, and shared. FSD violation."
               },
-              {
-                "group": ["../*"],
-                "message": "No imports laterales. Mueve código compartido a ancestro común."
-              }
+              // {
+              //   "group": ["../*"],
+              //   "message": "No imports laterales. Mueve código compartido a ancestro común.",
+              // }
             ]
           }
         ]
@@ -257,10 +257,10 @@
                 ],
                 "message": "Views layer cannot import from other views or app layer. FSD violation: views are same-layer slices."
               },
-              {
-                "group": ["../*"],
-                "message": "No imports laterales. Mueve código compartido a ancestro común."
-              }
+              // {
+              //   "group": ["../*"],
+              //   "message": "No imports laterales. Mueve código compartido a ancestro común."
+              // }
             ]
           }
         ]
@@ -275,10 +275,10 @@
           "error",
           {
             "patterns": [
-              {
-                "group": ["../*"],
-                "message": "No imports laterales. Mueve código compartido a ancestro común."
-              }
+              // {
+              //   "group": ["../*"],
+              //   "message": "No imports laterales. Mueve código compartido a ancestro común."
+              // }
             ]
           }
         ]

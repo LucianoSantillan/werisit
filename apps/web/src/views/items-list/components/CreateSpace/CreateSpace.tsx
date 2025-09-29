@@ -14,7 +14,6 @@ const CreateSpace: FC = () => {
         isPending,
         control,
         saveSpace,
-        spaces
     } = useCreateSpace();
 
     return (
@@ -32,15 +31,7 @@ const CreateSpace: FC = () => {
                     />
                 )}
             />
-            {spaces && spaces.length > 0 && (
-                <Box mt={2}>
-                    {spaces.map(space => (
-                        <Box key={space.id}>
-                            {space.name}
-                        </Box>
-                    ))}
-                </Box>
-            )}
+          
             <SaveButton
                 onClick={saveSpace}
                 disabled={false}

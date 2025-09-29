@@ -13,7 +13,6 @@ const CreateItem: FC = () => {
         isPending,
         control,
         saveItem,
-        items
     } = useCreateItem();
 
     return (
@@ -31,15 +30,6 @@ const CreateItem: FC = () => {
                     />
                 )}
             />
-            {items && items.length > 0 && (
-                <Box mt={2}>
-                    {items.map(item => (
-                        <Box key={item.id}>
-                            {item.name}
-                        </Box>
-                    ))}
-                </Box>
-            )}
             <SaveButton
                 onClick={saveItem}
                 disabled={false}
