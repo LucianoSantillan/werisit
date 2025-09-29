@@ -1,6 +1,9 @@
+import { useSubscribe } from 'replicache-react';
+
 import { Space } from '@/entities/space';
 
 import { useReplicache } from '@/shared/lib/replicache';
+import type { Space as ReplicacheSpace } from '@/shared/lib/replicache';
 
 interface WhereClause {
     parentSpaceId?: string | null;
@@ -16,16 +19,30 @@ interface UseSpacesReturn {
 }
 
 export const useSpaces = ({ where }: UseSpacesProps): UseSpacesReturn => {
-    const { spaces: replicacheSpaces } = useReplicache();
+    const { replicache } = useReplicache();
+
+    // Use useSubscribe to reactively get spaces from Replicache
+    const replicacheSpaces = useSubscribe(
+        replicache,
+        async (tx) => {
+            const spaces: ReplicacheSpace[] = [];
+            const entries = await tx.scan({ prefix: 'space/' }).values().toArray();
+            return entries as ReplicacheSpace[];
+        },
+        {
+            default: [],
+            dependencies: []
+        }
+    );
 
     // Convert Replicache spaces to entity spaces (both use string IDs now)
-    const allSpaces: Space[] = 
-        replicacheSpaces.map(space => ({
+    const allSpaces: Space[] =
+        replicacheSpaces.map((space: ReplicacheSpace) => ({
             id: space.id,
             name: space.name,
             parentSpaceId: space.parentSpaceId || undefined
         }));
-   
+
 
     const filteredSpaces = () => {
         if (!where) {

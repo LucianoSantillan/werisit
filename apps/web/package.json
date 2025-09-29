@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "test": "jest --coverage",
-    "mutator-tests": "npx stryker run"
+    "mutator-tests": "npx stryker run",
+    "playwright:test": "playwright test",
+    "playwright:debug": "playwright test --debug"
   },
   "dependencies": {
     "@emotion/react": "^11.10.6",
