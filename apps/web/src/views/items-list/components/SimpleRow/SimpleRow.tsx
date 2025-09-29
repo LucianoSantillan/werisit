@@ -43,15 +43,6 @@ const SimpleRow: FC<SimpleRowProps> = ({
         }
     };
 
-    const getDisplayName = () => {
-        if (isSpace(content)) {
-            return `📦 ${content.name} (Space)`;
-        } else if (isItem(content)) {
-            return `📄 ${content.name} (Item)`;
-        }
-        return `❓ Unknown`;
-    };
-
     return (
         <div
             id={`row-container-${content.id}`}
@@ -72,7 +63,11 @@ const SimpleRow: FC<SimpleRowProps> = ({
                             variant="h6"
                             component="div"
                         >
-                            {getDisplayName()}
+                            {isSpace(content)
+                                ? `📦 ${content.name} (Space)`
+                                : isItem(content)
+                                    ? `📄 ${content.name} (Item)`
+                                    : `❓ Unknown`}
                         </Typography>
                     )}
                 />

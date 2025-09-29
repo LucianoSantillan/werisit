@@ -8,35 +8,9 @@ interface Column {
     spaceId?: string;
 }
 
-// Column Factory - encapsulates column creation logic
-class ColumnFactory {
-    static createRootColumn(): Column {
-        return {
-            id: 'root',
-            title: 'Items & Spaces',
-            spaceId: undefined
-        };
-    }
-
-    static createSpaceColumn(spaceId: string, allSpaces: any[]): Column {
-        const findSpaceNameFromData = (spaceId: string): string => {
-            const space = allSpaces.find(space => space.id === spaceId);
-            return space?.name || `Space ${spaceId}`;
-        };
-
-        const spaceName = findSpaceNameFromData(spaceId);
-
-        return {
-            id: `space-${spaceId}`,
-            title: spaceName,
-            spaceId: spaceId
-        };
-    }
-}
-
 export function useColumnNavigation() {
     const [columns, setColumns] = useState<Column[]>([
-        ColumnFactory.createRootColumn()
+        { id: 'root', title: 'Items & Spaces', spaceId: undefined }
     ]);
 
     const rootSpaces = useSpaces({ where: { parentSpaceId: null } });
@@ -44,7 +18,7 @@ export function useColumnNavigation() {
     const navigateTo = (spaceId?: string) => {
         if (spaceId === undefined) {
             // Navigate to root
-            setColumns([ColumnFactory.createRootColumn()]);
+            setColumns([{ id: 'root', title: 'Items & Spaces', spaceId: undefined }]);
         } else {
             // Check if this spaceId corresponds to an existing column
             const existingColumnIndex = columns.findIndex(col => col.spaceId === spaceId);
@@ -54,8 +28,13 @@ export function useColumnNavigation() {
                 setColumns(columns.slice(0, existingColumnIndex + 1));
             } else {
                 // This is a new space click - add it to the end
-                const newColumn = ColumnFactory.createSpaceColumn(spaceId, rootSpaces.allSpaces);
-                setColumns([...columns, newColumn]);
+                const space = rootSpaces.allSpaces.find(s => s.id === spaceId);
+                const spaceName = space?.name || `Space ${spaceId}`;
+                setColumns([...columns, {
+                    id: `space-${spaceId}`,
+                    title: spaceName,
+                    spaceId: spaceId
+                }]);
             }
         }
     };
