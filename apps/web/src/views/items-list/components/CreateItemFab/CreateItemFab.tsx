@@ -15,6 +15,7 @@ const CreateItemFab: FC = () => {
             onClick={handleOpenCreateItemForm}
             icon="add"
             position={{ bottom: 16, right: 16 }}
+            data-testid="create-item-fab"
         />
     );
 };

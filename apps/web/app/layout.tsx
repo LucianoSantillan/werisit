@@ -3,7 +3,7 @@ import { ModalRenderer } from '@fordevreason/ui';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+// import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { useEffect } from 'react';
 import { ToastContainer } from 'react-toastify';
 
@@ -44,7 +44,7 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <ReactQueryClientProvider>
-          <ReactQueryDevtools initialIsOpen />
+          {/* {process.env.NODE_ENV === 'development' && <ReactQueryDevtools />} */}
           <ReplicacheProvider>
             <SidebarProvider>
               <GoogleOAuthProvider clientId='162074274870-37mjcqn4a59o9pn7olg2jc68s0djc2gv.apps.googleusercontent.com'>

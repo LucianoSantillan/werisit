@@ -50,3 +50,7 @@ next-env.d.ts
 
 # stryker temp files
 .stryker-tmp
+
+# playwright
+/apps/web/test-results/
+/apps/web/playwright-report/

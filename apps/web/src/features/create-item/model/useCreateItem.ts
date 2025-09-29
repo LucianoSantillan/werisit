@@ -38,8 +38,11 @@ export const useCreateItem = () => {
 
         try {
             await replicache.mutate.upsertItem({ id, name: values.name });
+            showSuccessToast(t('success'));
+            closeModal();
         } catch (e) {
             console.log("Error in upsertItem:", e);
+            showErrorToast("Error al momento de crear el item");
         }
     };
 

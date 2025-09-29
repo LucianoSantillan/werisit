@@ -24,6 +24,7 @@ const ModalRenderer = () => {
 
   return createPortal(
     <div
+      data-testid="modal-overlay"
       onClick={closeModal} // closes when clicking ANY outside space
       style={{
         position: 'fixed',
@@ -37,6 +38,7 @@ const ModalRenderer = () => {
       }}
     >
       <div
+        data-testid="modal-content"
         onClick={(e) => e.stopPropagation()} // prevents close when clicking inside
         style={{
           background: 'white',
