@@ -1,9 +1,9 @@
 import { ActionAreaCard, Typography } from '@fordevreason/ui';
-import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
 import { FC } from 'react';
 
 import { RowContent, isSpace, isItem } from '@/views/items-list/types';
 
+import { useModal } from '@/shared/lib/hooks/useModal';
 import { useNavigationService } from '@/shared/lib/navigation/NavigationService';
 
 interface SimpleRowProps {
@@ -15,22 +15,16 @@ const SimpleRow: FC<SimpleRowProps> = ({
     content,
     navigateTo
 }) => {
-    const openModal = useModalStore((s) => s.openModal);
-    const closeModal = useModalStore((s) => s.closeModal);
+    const { openModal, closeModal } = useModal();
     const { goToEditItem } = useNavigationService();
     const handleClick = () => {
-        console.log('SimpleRow click - content:', content);
-        console.log('SimpleRow click - isSpace:', isSpace(content));
-        console.log('SimpleRow click - isItem:', isItem(content));
 
         if (isSpace(content)) {
-            console.log('Detected as SPACE, navigating to space');
             navigateTo(content.id);
         } else if (isItem(content)) {
-            console.log('Detected as ITEM, navigating to item edit');
             goToEditItem(content.id.toString());
         } else {
-            console.log('Could not detect type - neither space nor item!');
+            console.error('Could not detect type - neither space nor item!');
         }
     };
 
