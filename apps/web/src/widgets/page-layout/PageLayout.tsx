@@ -39,18 +39,17 @@ const PageLayout: React.FC<PageLayoutProps> = ({
 
   const listItems = [
     {
-      text: t('things'),
+      text: "asd",
       Icon: <ListItemIcon sx={{ color: "text.secondary" }} className={pageLayoutStyles.drawerListItemIcon}>
         <AllInboxIcon />
       </ListItemIcon>,
       onClick: onHomeClick,
-      label: t('things'),
+      label: "asd",
     },
   ]
 
   return (
     <div data-testid="PageLayout" className={pageLayoutStyles.main}>
-      {isMobile && (
         <>
         <Drawer sx={{ ".MuiPaper-root": { minWidth: "250px", padding: "15px" } }} open={isOpen} onClose={() => setIsOpen(false)}>
             {listItems.map((item) => (
@@ -82,7 +81,6 @@ const PageLayout: React.FC<PageLayoutProps> = ({
           </Box>
           {children}
         </>
-      )}
     </div>
   );
 };
