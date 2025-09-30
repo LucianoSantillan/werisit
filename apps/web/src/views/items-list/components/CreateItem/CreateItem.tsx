@@ -6,12 +6,11 @@ import { InputLabel, Box, Button, IconButton } from '@mui/material';
 import PhotoCamera from '@mui/icons-material/PhotoCamera';
 import CameraAlt from '@mui/icons-material/CameraAlt';
 import Close from '@mui/icons-material/Close';
-import { FC, useState, useRef } from 'react';
+import { FC } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 
-import { useCreateItemMutation } from '@/features/create-item/api/createItemApi';
 import { CreateItemForm } from '@/features/create-item/model/types';
 import { useReplicache } from '@/shared/lib/replicache';
 import { useCamera } from '@/features/create-item/hooks/useCamera';
@@ -24,27 +23,14 @@ const empty: CreateItemForm = {
 };
 
 const CreateItem: FC = () => {
-    const { replicache, isReady } = useReplicache();
+    const { replicache } = useReplicache();
     const { t } = useTranslation();
     const { closeModal } = useModalStore();
 
-    // Form state
-    const fileInputRef = useRef<HTMLInputElement>(null);
     const { control, setValue, getValues } = useForm({
         defaultValues: empty,
     });
 
-    const { mutate: createItem, isPending } = useCreateItemMutation({
-        onCreateSuccessfully: () => {
-            showSuccessToast(t('success'));
-            closeModal();
-        },
-        onCreateFailure: () => {
-            showErrorToast("Error al momento de crear el item");
-        },
-    });
-
-    // Camera functionality
     const camera = useCamera();
 
     const handleCapturePhoto = () => {
@@ -57,9 +43,6 @@ const CreateItem: FC = () => {
     const handleClearImage = () => {
         camera.clearImage();
         setValue('imageUrl', '');
-        if (fileInputRef.current) {
-            fileInputRef.current.value = '';
-        }
     };
 
     // Save function
@@ -198,7 +181,7 @@ const CreateItem: FC = () => {
                 <SaveButton
                     onClick={saveItem}
                     disabled={false}
-                    loading={isPending} />
+                    loading={false} />
             </Box>
         </Box>
     );
