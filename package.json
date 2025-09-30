@@ -19,7 +19,7 @@
     ]
   },
   "devDependencies": {
-    "@anthropic-ai/claude-code": "^2.0.0",
+    "@anthropic-ai/claude-code": "^2.0.1",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
     "@typescript-eslint/parser": "^5.62.0",
     "eslint": "^8.35.0",
