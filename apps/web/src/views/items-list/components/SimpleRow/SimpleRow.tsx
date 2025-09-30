@@ -52,7 +52,7 @@ const SimpleRow: FC<SimpleRowProps> = ({
                     onClick={handleClick}
                     src={""}
                     renderCardContent={() => (
-                        <Box display="flex" alignItems="center" gap={2}>
+                        <Box display="flex" alignItems="flex-start" gap={2}>
                             {isItem(content) && content.image?.url && (
                                 <Box
                                     component="img"
@@ -67,18 +67,34 @@ const SimpleRow: FC<SimpleRowProps> = ({
                                     }}
                                 />
                             )}
-                            <Typography
-                                id={`row-text-${content.id}`}
-                                gutterBottom
-                                variant="h6"
-                                component="div"
-                            >
-                                {isSpace(content)
-                                    ? `📦 ${content.name} (Space)`
-                                    : isItem(content)
-                                        ? `📄 ${content.name} (Item)`
-                                        : `❓ Unknown`}
-                            </Typography>
+                            <Box display="flex" flexDirection="column" gap={0.5} flex={1}>
+                                <Typography
+                                    id={`row-text-${content.id}`}
+                                    variant="h6"
+                                    component="div"
+                                >
+                                    {isSpace(content)
+                                        ? `📦 ${content.name} (Space)`
+                                        : isItem(content)
+                                            ? `📄 ${content.name} (Item)`
+                                            : `❓ Unknown`}
+                                </Typography>
+                                {isItem(content) && content.description && (
+                                    <Typography
+                                        variant="body2"
+                                        color="text.secondary"
+                                        sx={{
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            display: '-webkit-box',
+                                            WebkitLineClamp: 2,
+                                            WebkitBoxOrient: 'vertical'
+                                        }}
+                                    >
+                                        {content.description}
+                                    </Typography>
+                                )}
+                            </Box>
                         </Box>
                     )}
                 />

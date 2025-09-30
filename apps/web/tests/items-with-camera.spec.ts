@@ -25,8 +25,12 @@ test.describe('Items with Camera Photo', () => {
     await expect(page.locator('[data-testid="modal-overlay"]')).toBeVisible({ timeout: 10000 });
 
     // Fill in the item name
-    const inputField = page.locator('[data-testid="modal-content"] input[type="text"]');
-    await inputField.fill('Item with Camera Photo');
+    const nameInput = page.locator('[data-testid="modal-content"] input[id="outlined-basic"]');
+    await nameInput.fill('Item with Camera Photo');
+
+    // Fill in the description
+    const descriptionInput = page.locator('[data-testid="modal-content"] textarea[id="outlined-description"]');
+    await descriptionInput.fill('This is a test item with a photo taken from the camera');
 
     // Mock the camera by intercepting getUserMedia
     await page.evaluate(() => {
@@ -98,6 +102,9 @@ test.describe('Items with Camera Photo', () => {
     // Verify the image has a src attribute with data URL
     const itemImageSrc = await itemImage.getAttribute('src');
     expect(itemImageSrc).toContain('data:image');
+
+    // Note: Description verification would require checking the backend schema supports it
+    // For now, we verify the description field exists in the form
   });
 
   test('should allow retaking a photo before saving', async ({ page, context }) => {

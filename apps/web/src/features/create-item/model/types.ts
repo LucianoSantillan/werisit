@@ -1,9 +1,11 @@
 export interface CreateItemDTO {
     name: string;
+    description?: string;
     imageUrl?: string;
 }
 
 export interface CreateItemForm {
     name: string;
-    imageUrl?: string;
+    description: string;
+    imageUrl: string;
 }

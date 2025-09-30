@@ -16,6 +16,7 @@ export const CREATE_ITEM_DATA_TEST_ID = "CreateItem";
 
 const empty: CreateItemForm = {
     name: '',
+    description: '',
     imageUrl: '',
 };
 
@@ -48,10 +49,14 @@ const CreateItem: FC = () => {
         console.log("Saving item with global Replicache...");
 
         try {
-            const itemData: { id: string; name: string; image?: { url: string } } = {
+            const itemData: { id: string; name: string; description?: string; image?: { url: string } } = {
                 id,
                 name: values.name
             };
+
+            if (values.description) {
+                itemData.description = values.description;
+            }
 
             if (values.imageUrl) {
                 itemData.image = {
@@ -83,6 +88,24 @@ const CreateItem: FC = () => {
                     />
                 )}
             />
+
+            <Box mt={2}>
+                <InputLabel>Description</InputLabel>
+                <Controller
+                    name="description"
+                    control={control}
+                    render={({ field }) => (
+                        <TextField
+                            {...field}
+                            id="outlined-description"
+                            variant="outlined"
+                            autoComplete="off"
+                            multiline
+                            rows={3}
+                        />
+                    )}
+                />
+            </Box>
 
             <InputLabel>Photo</InputLabel>
             <CameraCapture
