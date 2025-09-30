@@ -2,10 +2,7 @@ import { TextField } from '@fordevreason/ui';
 import SaveButton from '@fordevreason/ui/components/ui/Buttons/SaveButton/SaveButton';
 import { showSuccessToast, showErrorToast } from '@fordevreason/ui/components/feedback/toastUtils';
 import { useModalStore } from '@fordevreason/ui/components/overlay/ModalRenderer/modalStore';
-import { InputLabel, Box, Button, IconButton } from '@mui/material';
-import PhotoCamera from '@mui/icons-material/PhotoCamera';
-import CameraAlt from '@mui/icons-material/CameraAlt';
-import Close from '@mui/icons-material/Close';
+import { InputLabel, Box } from '@mui/material';
 import { FC } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -13,7 +10,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { CreateItemForm } from '@/features/create-item/model/types';
 import { useReplicache } from '@/shared/lib/replicache';
-import { useCamera } from '@/features/create-item/hooks/useCamera';
+import { CameraCapture } from '@/features/create-item/components/CameraCapture';
 
 export const CREATE_ITEM_DATA_TEST_ID = "CreateItem";
 
@@ -31,17 +28,11 @@ const CreateItem: FC = () => {
         defaultValues: empty,
     });
 
-    const camera = useCamera();
-
-    const handleCapturePhoto = () => {
-        const imageData = camera.capturePhoto();
-        if (imageData) {
-            setValue('imageUrl', imageData);
-        }
+    const handleImageCaptured = (imageUrl: string) => {
+        setValue('imageUrl', imageUrl);
     };
 
-    const handleClearImage = () => {
-        camera.clearImage();
+    const handleImageCleared = () => {
         setValue('imageUrl', '');
     };
 
@@ -93,89 +84,11 @@ const CreateItem: FC = () => {
                 )}
             />
 
-            <Box mt={2}>
-                <InputLabel>Photo</InputLabel>
-
-                {!camera.isCameraOpen && !camera.imagePreview && (
-                    <Button
-                        variant="outlined"
-                        onClick={camera.openCamera}
-                        startIcon={<PhotoCamera />}
-                    >
-                        Take Photo
-                    </Button>
-                )}
-
-                {camera.isCameraOpen && (
-                    <Box>
-                        <video
-                            ref={camera.videoRef}
-                            autoPlay
-                            playsInline
-                            style={{
-                                width: '100%',
-                                maxWidth: '400px',
-                                borderRadius: '8px',
-                                border: '1px solid #ddd'
-                            }}
-                        />
-                        <Box mt={2} display="flex" gap={2}>
-                            <Button
-                                variant="contained"
-                                onClick={handleCapturePhoto}
-                                startIcon={<CameraAlt />}
-                            >
-                                Capture
-                            </Button>
-                            <Button
-                                variant="outlined"
-                                onClick={camera.closeCamera}
-                            >
-                                Cancel
-                            </Button>
-                        </Box>
-                    </Box>
-                )}
-
-                {camera.imagePreview && !camera.isCameraOpen && (
-                    <Box mt={2}>
-                        <Box position="relative" display="inline-block">
-                            <img
-                                src={camera.imagePreview}
-                                alt="Preview"
-                                style={{
-                                    width: '300px',
-                                    maxWidth: '100%',
-                                    borderRadius: '8px',
-                                    border: '1px solid #ddd'
-                                }}
-                            />
-                            <IconButton
-                                onClick={handleClearImage}
-                                size="small"
-                                sx={{
-                                    position: 'absolute',
-                                    top: 8,
-                                    right: 8,
-                                    backgroundColor: 'white',
-                                    '&:hover': { backgroundColor: 'grey.200' }
-                                }}
-                            >
-                                <Close />
-                            </IconButton>
-                        </Box>
-                        <Box mt={1}>
-                            <Button
-                                variant="outlined"
-                                onClick={camera.openCamera}
-                                size="small"
-                            >
-                                Retake Photo
-                            </Button>
-                        </Box>
-                    </Box>
-                )}
-            </Box>
+            <InputLabel>Photo</InputLabel>
+            <CameraCapture
+                onImageCaptured={handleImageCaptured}
+                onImageCleared={handleImageCleared}
+            />
 
             <Box mt={2}>
                 <SaveButton
