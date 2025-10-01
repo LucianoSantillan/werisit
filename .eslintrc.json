@@ -271,17 +271,7 @@
         "apps/web/src/**/*"
       ],
       "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              // {
-              //   "group": ["../*"],
-              //   "message": "No imports laterales. Mueve código compartido a ancestro común."
-              // }
-            ]
-          }
-        ]
+        "no-restricted-imports": "off"
       }
     },
     {

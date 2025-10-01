@@ -5,6 +5,7 @@ import { CreateItemForm } from './types';
 
 const empty: CreateItemForm = {
     name: '',
+    description: '',
     imageUrl: '',
 };
 

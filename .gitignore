@@ -15,6 +15,9 @@
 /packages/ui/coverage/
 /apps/web/node_modules
 
+# compiled output from packages
+**/packages/*/dist/
+
 # testing
 /coverage
 .turbo/
