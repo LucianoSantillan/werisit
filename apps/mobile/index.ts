@@ -1,5 +1,8 @@
 import { registerRootComponent } from 'expo';
 
+// Configure UUID generator for shared package
+import './config/uuid-setup';
+
 import App from './App';
 
 // registerRootComponent calls AppRegistry.registerComponent('main', () => App);

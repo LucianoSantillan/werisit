@@ -13,7 +13,10 @@
 /packages/ui/node_modules
 /packages/ui/dist/components
 /packages/ui/coverage/
+
+/packages/shared/node_modules
 /apps/web/node_modules
+/apps/web/.turbo
 
 # compiled output from packages
 **/packages/*/dist/

@@ -13,23 +13,57 @@ import {
   Alert,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { Item } from '@fordevreason/shared';
 
 export default function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
 
   const handleAddPress = () => {
     setModalVisible(true);
+    setValidationErrors([]);
   };
 
-  const handleSave = () => {
-    console.log('Saving:', { name, description, imageUrl });
-    setModalVisible(false);
-    setName('');
-    setDescription('');
-    setImageUrl('');
+  const handleSave = async () => {
+    // Validate item before saving
+    const images = imageUrl ? [imageUrl] : undefined;
+    const validationResult = await Item.validate({
+      name,
+      description: description || undefined,
+      images,
+    });
+
+    if (!validationResult.success && validationResult.errors) {
+      // Show validation errors
+      const errorMessages = validationResult.errors.map(err => err.message);
+      setValidationErrors(errorMessages);
+      Alert.alert('Validation Error', errorMessages.join('\n'));
+      return;
+    }
+
+    // Create the item using the aggregate
+    try {
+      const item = await Item.create({
+        name,
+        description: description || undefined,
+        images,
+      });
+
+      console.log('Item created:', item.toJSON());
+
+      // Reset form and close modal
+      setModalVisible(false);
+      setName('');
+      setDescription('');
+      setImageUrl('');
+      setValidationErrors([]);
+    } catch (error) {
+      Alert.alert('Error', 'Failed to create item');
+      console.error('Error creating item:', error);
+    }
   };
 
   const handleCancel = () => {
