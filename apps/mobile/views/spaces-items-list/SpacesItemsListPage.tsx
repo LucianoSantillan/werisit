@@ -8,25 +8,90 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  Image,
+  Alert,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 
 export default function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
   const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
 
   const handleAddPress = () => {
     setModalVisible(true);
   };
 
   const handleSave = () => {
-    console.log('Saving:', name);
+    console.log('Saving:', { name, description, imageUrl });
     setModalVisible(false);
     setName('');
+    setDescription('');
+    setImageUrl('');
   };
 
   const handleCancel = () => {
     setModalVisible(false);
     setName('');
+    setDescription('');
+    setImageUrl('');
+  };
+
+  const pickImage = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (permissionResult.granted === false) {
+      Alert.alert('Permission Required', 'Permission to access camera roll is required!');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: [ImagePicker.MediaType.Images],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setImageUrl(result.assets[0].uri);
+    }
+  };
+
+  const takePhoto = async () => {
+    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (permissionResult.granted === false) {
+      Alert.alert('Permission Required', 'Permission to access camera is required!');
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      setImageUrl(result.assets[0].uri);
+    }
+  };
+
+  const clearImage = () => {
+    setImageUrl('');
+  };
+
+  const handlePhotoPress = () => {
+    Alert.alert(
+      'Select Photo',
+      'Choose an option',
+      [
+        { text: 'Take Photo', onPress: takePhoto },
+        { text: 'Choose from Library', onPress: pickImage },
+        { text: 'Cancel', style: 'cancel' },
+      ]
+    );
   };
 
   return (
@@ -52,16 +117,54 @@ export default function SpacesItemsListPage() {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>Add New Item</Text>
 
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Name</Text>
-              <TextInput
-                style={styles.input}
-                value={name}
-                onChangeText={setName}
-                placeholder="Enter name"
-                placeholderTextColor="#999"
-              />
-            </View>
+            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Name</Text>
+                <TextInput
+                  style={styles.input}
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="Enter name"
+                  placeholderTextColor="#999"
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Description</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  value={description}
+                  onChangeText={setDescription}
+                  placeholder="Enter description"
+                  placeholderTextColor="#999"
+                  multiline
+                  numberOfLines={3}
+                  textAlignVertical="top"
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Photo</Text>
+                {imageUrl ? (
+                  <View>
+                    <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
+                    <TouchableOpacity
+                      style={styles.clearImageButton}
+                      onPress={clearImage}
+                    >
+                      <Text style={styles.clearImageText}>✕ Clear Photo</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.photoButton}
+                    onPress={handlePhotoPress}
+                  >
+                    <Text style={styles.photoButtonText}>+ Add Photo</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </ScrollView>
 
             <View style={styles.buttonContainer}>
               <TouchableOpacity
@@ -127,6 +230,7 @@ const styles = StyleSheet.create({
     padding: 24,
     width: '100%',
     maxWidth: 400,
+    maxHeight: '80%',
     elevation: 5,
     shadowColor: '#000',
     shadowOffset: {
@@ -142,8 +246,11 @@ const styles = StyleSheet.create({
     color: '#333',
     marginBottom: 20,
   },
+  scrollView: {
+    maxHeight: '70%',
+  },
   inputContainer: {
-    marginBottom: 24,
+    marginBottom: 16,
   },
   label: {
     fontSize: 14,
@@ -159,6 +266,43 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#333',
     backgroundColor: '#fff',
+  },
+  textArea: {
+    minHeight: 80,
+    textAlignVertical: 'top',
+  },
+  photoButton: {
+    borderWidth: 2,
+    borderColor: '#2196F3',
+    borderStyle: 'dashed',
+    borderRadius: 8,
+    padding: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#f8f9fa',
+  },
+  photoButtonText: {
+    fontSize: 16,
+    color: '#2196F3',
+    fontWeight: '600',
+  },
+  imagePreview: {
+    width: '100%',
+    height: 200,
+    borderRadius: 8,
+    resizeMode: 'cover',
+  },
+  clearImageButton: {
+    marginTop: 8,
+    padding: 8,
+    alignItems: 'center',
+    backgroundColor: '#f5f5f5',
+    borderRadius: 8,
+  },
+  clearImageText: {
+    fontSize: 14,
+    color: '#666',
+    fontWeight: '600',
   },
   buttonContainer: {
     flexDirection: 'row',
