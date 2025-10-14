@@ -14,7 +14,7 @@ export const createItemSchema = yup.object({
     .trim()
     .optional(),
   images: yup.array()
-    .of(yup.string().url('Invalid image URL').required())
+    .of(yup.string().required())
     .max(10, 'Maximum 10 images allowed')
     .optional(),
 });
