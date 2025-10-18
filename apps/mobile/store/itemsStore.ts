@@ -63,6 +63,17 @@ export const itemsStoreHelpers = {
     return itemsStore$.items[id].get();
   },
 
+  // Update an existing item
+  updateItem: (id: string, updates: Partial<Omit<StoredItem, 'id' | 'createdAt'>>) => {
+    const currentItem = itemsStore$.items[id].get();
+    if (currentItem) {
+      itemsStore$.items[id].set({
+        ...currentItem,
+        ...updates,
+      });
+    }
+  },
+
   // Remove an item
   removeItem: (id: string) => {
     itemsStore$.items[id].delete();

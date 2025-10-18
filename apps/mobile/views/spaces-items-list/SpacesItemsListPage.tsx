@@ -17,14 +17,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { Item } from '@fordevreason/shared';
 import { observer } from '@legendapp/state/react';
-import { itemsStore$, itemsStoreHelpers } from '../../store/itemsStore';
+import { itemsStore$, itemsStoreHelpers, StoredItem } from '../../store/itemsStore';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
+  const [editModalVisible, setEditModalVisible] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const [editingItem, setEditingItem] = useState<StoredItem | null>(null);
 
   // Get items from Legend store reactively
   const items = itemsStore$.items.get();
@@ -42,6 +44,14 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   const handleAddPress = () => {
     setModalVisible(true);
+  };
+
+  const handleEditPress = (item: StoredItem) => {
+    setEditingItem(item);
+    setName(item.name);
+    setDescription(item.description || '');
+    setImageUrl(item.images?.[0] || '');
+    setEditModalVisible(true);
   };
 
   const handleSave = async () => {
@@ -91,6 +101,50 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   const handleCancel = () => {
     setModalVisible(false);
+    setName('');
+    setDescription('');
+    setImageUrl('');
+  };
+
+  const handleUpdate = async () => {
+    if (!editingItem) return;
+
+    // Validate item before updating
+    const images = imageUrl ? [imageUrl] : undefined;
+    const validationResult = await Item.validate({
+      name,
+      description: description || undefined,
+      images,
+    });
+
+    if (!validationResult.success && validationResult.errors) {
+      // Show validation errors
+      const errorMessages = validationResult.errors.map(err => err.message);
+      Alert.alert('Validation Error', errorMessages.join('\n'));
+      return;
+    }
+
+    try {
+      // Update the item in the store
+      itemsStoreHelpers.updateItem(editingItem.id, {
+        name,
+        description: description || undefined,
+        images,
+      });
+
+      Alert.alert('Success', 'Item updated successfully!');
+
+      // Reset form and close modal
+      handleEditCancel();
+    } catch (error) {
+      Alert.alert('Error', 'Failed to update item');
+      console.error('Error updating item:', error);
+    }
+  };
+
+  const handleEditCancel = () => {
+    setEditModalVisible(false);
+    setEditingItem(null);
     setName('');
     setDescription('');
     setImageUrl('');
@@ -152,9 +206,14 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   };
 
   const renderItem = ({ item }: { item: any }) => (
-    <View style={styles.itemCard}>
+    <TouchableOpacity
+      style={styles.itemCard}
+      onPress={() => handleEditPress(item)}
+      activeOpacity={0.7}
+    >
       <View style={styles.itemHeader}>
         <Text style={styles.itemName}>{item.name}</Text>
+        <Text style={styles.editIcon}>✎</Text>
       </View>
       {item.description && (
         <Text style={styles.itemDescription}>{item.description}</Text>
@@ -165,7 +224,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       <Text style={styles.itemDate}>
         {new Date(item.createdAt).toLocaleDateString()}
       </Text>
-    </View>
+    </TouchableOpacity>
   );
 
   return (
@@ -288,6 +347,87 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                 onPress={handleSave}
               >
                 <Text style={styles.saveButtonText}>Save</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      <Modal
+        visible={editModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleEditCancel}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalOverlay}
+        >
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Edit Item</Text>
+
+            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Name</Text>
+                <TextInput
+                  style={styles.input}
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="Enter name"
+                  placeholderTextColor="#999"
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Description</Text>
+                <TextInput
+                  style={[styles.input, styles.textArea]}
+                  value={description}
+                  onChangeText={setDescription}
+                  placeholder="Enter description"
+                  placeholderTextColor="#999"
+                  multiline
+                  numberOfLines={3}
+                  textAlignVertical="top"
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Photo</Text>
+                {imageUrl ? (
+                  <View>
+                    <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
+                    <TouchableOpacity
+                      style={styles.clearImageButton}
+                      onPress={clearImage}
+                    >
+                      <Text style={styles.clearImageText}>✕ Clear Photo</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.photoButton}
+                    onPress={handlePhotoPress}
+                  >
+                    <Text style={styles.photoButtonText}>+ Add Photo</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </ScrollView>
+
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                style={[styles.button, styles.cancelButton]}
+                onPress={handleEditCancel}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.button, styles.saveButton]}
+                onPress={handleUpdate}
+              >
+                <Text style={styles.saveButtonText}>Update</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -522,6 +662,12 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
     color: '#333',
+    flex: 1,
+  },
+  editIcon: {
+    fontSize: 18,
+    color: '#2196F3',
+    marginLeft: 8,
   },
   itemDescription: {
     fontSize: 14,
