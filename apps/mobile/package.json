@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@fordevreason/shared": "*",
+    "@legendapp/state": "^2.1.15",
+    "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "~54.0.12",
     "expo-crypto": "~15.0.7",
     "expo-image-picker": "^17.0.8",

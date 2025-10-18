@@ -11,20 +11,24 @@ import {
   ScrollView,
   Image,
   Alert,
+  FlatList,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Item } from '@fordevreason/shared';
+import { observer } from '@legendapp/state/react';
+import { itemsStore$, itemsStoreHelpers } from '../../store/itemsStore';
 
-export default function SpacesItemsListPage() {
+const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
-  const [validationErrors, setValidationErrors] = useState<string[]>([]);
+
+  // Get items from Legend store reactively
+  const items = itemsStore$.items.get();
 
   const handleAddPress = () => {
     setModalVisible(true);
-    setValidationErrors([]);
   };
 
   const handleSave = async () => {
@@ -39,7 +43,6 @@ export default function SpacesItemsListPage() {
     if (!validationResult.success && validationResult.errors) {
       // Show validation errors
       const errorMessages = validationResult.errors.map(err => err.message);
-      setValidationErrors(errorMessages);
       Alert.alert('Validation Error', errorMessages.join('\n'));
       return;
     }
@@ -54,12 +57,19 @@ export default function SpacesItemsListPage() {
 
       console.log('Item created:', item.toJSON());
 
+      // Save to Legend store (offline-first local storage)
+      itemsStoreHelpers.addItem({
+        ...item.toJSON(),
+        createdAt: new Date().toISOString(),
+      });
+
+      Alert.alert('Success', 'Item saved locally!');
+
       // Reset form and close modal
       setModalVisible(false);
       setName('');
       setDescription('');
       setImageUrl('');
-      setValidationErrors([]);
     } catch (error) {
       Alert.alert('Error', 'Failed to create item');
       console.error('Error creating item:', error);
@@ -128,8 +138,38 @@ export default function SpacesItemsListPage() {
     );
   };
 
+  const renderItem = ({ item }: { item: any }) => (
+    <View style={styles.itemCard}>
+      <View style={styles.itemHeader}>
+        <Text style={styles.itemName}>{item.name}</Text>
+      </View>
+      {item.description && (
+        <Text style={styles.itemDescription}>{item.description}</Text>
+      )}
+      {item.images && item.images.length > 0 && (
+        <Image source={{ uri: item.images[0] }} style={styles.itemImage} />
+      )}
+      <Text style={styles.itemDate}>
+        {new Date(item.createdAt).toLocaleDateString()}
+      </Text>
+    </View>
+  );
+
   return (
     <View style={styles.container}>
+      <FlatList
+        data={Object.values(items)}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        contentContainerStyle={styles.listContainer}
+        ListEmptyComponent={
+          <View style={styles.emptyContainer}>
+            <Text style={styles.emptyText}>No items yet</Text>
+            <Text style={styles.emptySubtext}>Tap + to add your first item</Text>
+          </View>
+        }
+      />
+
       <TouchableOpacity
         style={styles.floatingButton}
         onPress={handleAddPress}
@@ -220,7 +260,9 @@ export default function SpacesItemsListPage() {
       </Modal>
     </View>
   );
-}
+});
+
+export default SpacesItemsListPage;
 
 const styles = StyleSheet.create({
   container: {
@@ -366,5 +408,65 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#fff',
+  },
+  listContainer: {
+    padding: 16,
+    paddingBottom: 80,
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 100,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#999',
+    marginBottom: 8,
+  },
+  emptySubtext: {
+    fontSize: 14,
+    color: '#bbb',
+  },
+  itemCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 1.41,
+  },
+  itemHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  itemName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+  },
+  itemDescription: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 8,
+  },
+  itemImage: {
+    width: '100%',
+    height: 150,
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  itemDate: {
+    fontSize: 12,
+    color: '#999',
   },
 });
