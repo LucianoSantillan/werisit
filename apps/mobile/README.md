@@ -44,6 +44,7 @@ npm run android
 Or with inline environment variable:
 
 ```bash
+cd apps/mobile
 ANDROID_HOME=$HOME/Android/Sdk npm run android
 ```
 
