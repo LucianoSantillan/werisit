@@ -13,6 +13,7 @@ import {
   Alert,
   FlatList,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { Item } from '@fordevreason/shared';
 import { observer } from '@legendapp/state/react';
@@ -23,9 +24,21 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Get items from Legend store reactively
   const items = itemsStore$.items.get();
+
+  // Filter items based on search query
+  const filteredItems = Object.values(items).filter((item) => {
+    if (!searchQuery.trim()) return true;
+
+    const query = searchQuery.toLowerCase();
+    const nameMatch = item.name.toLowerCase().includes(query);
+    const descriptionMatch = item.description?.toLowerCase().includes(query) || false;
+
+    return nameMatch || descriptionMatch;
+  });
 
   const handleAddPress = () => {
     setModalVisible(true);
@@ -156,16 +169,38 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
+      <View style={styles.searchContainer}>
+        <TextInput
+          style={styles.searchInput}
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          placeholder="Search items..."
+          placeholderTextColor="#999"
+        />
+        {searchQuery.length > 0 && (
+          <TouchableOpacity
+            style={styles.clearSearchButton}
+            onPress={() => setSearchQuery('')}
+          >
+            <Text style={styles.clearSearchText}>✕</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
       <FlatList
-        data={Object.values(items)}
+        data={filteredItems}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.listContainer}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>No items yet</Text>
-            <Text style={styles.emptySubtext}>Tap + to add your first item</Text>
+            <Text style={styles.emptyText}>
+              {searchQuery ? 'No items found' : 'No items yet'}
+            </Text>
+            <Text style={styles.emptySubtext}>
+              {searchQuery ? 'Try a different search' : 'Tap + to add your first item'}
+            </Text>
           </View>
         }
       />
@@ -258,7 +293,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
-    </View>
+    </SafeAreaView>
   );
 });
 
@@ -268,6 +303,40 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  searchContainer: {
+    backgroundColor: '#fff',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  searchInput: {
+    flex: 1,
+    height: 40,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    fontSize: 16,
+    color: '#333',
+    backgroundColor: '#f8f9fa',
+  },
+  clearSearchButton: {
+    marginLeft: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#e0e0e0',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  clearSearchText: {
+    fontSize: 16,
+    color: '#666',
+    fontWeight: '600',
   },
   floatingButton: {
     position: 'absolute',
