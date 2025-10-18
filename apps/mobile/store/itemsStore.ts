@@ -12,6 +12,7 @@ export interface StoredItem {
   description?: string;
   images?: string[];
   createdAt: string;
+  deletedAt?: string;
 }
 
 interface ItemsState {
@@ -74,7 +75,18 @@ export const itemsStoreHelpers = {
     }
   },
 
-  // Remove an item
+  // Mark an item as deleted (soft delete)
+  markAsDeleted: (id: string) => {
+    const currentItem = itemsStore$.items[id].get();
+    if (currentItem) {
+      itemsStore$.items[id].set({
+        ...currentItem,
+        deletedAt: new Date().toISOString(),
+      });
+    }
+  },
+
+  // Remove an item (hard delete - use with caution)
   removeItem: (id: string) => {
     itemsStore$.items[id].delete();
   },

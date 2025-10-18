@@ -31,8 +31,11 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   // Get items from Legend store reactively
   const items = itemsStore$.items.get();
 
-  // Filter items based on search query
+  // Filter items based on search query and exclude deleted items
   const filteredItems = Object.values(items).filter((item) => {
+    // Exclude deleted items
+    if (item.deletedAt) return false;
+
     if (!searchQuery.trim()) return true;
 
     const query = searchQuery.toLowerCase();
@@ -150,6 +153,27 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setImageUrl('');
   };
 
+  const handleDeletePress = (item: StoredItem) => {
+    Alert.alert(
+      'Delete Item',
+      `Are you sure you want to delete "${item.name}"?`,
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            itemsStoreHelpers.markAsDeleted(item.id);
+            Alert.alert('Success', 'Item deleted successfully!');
+          },
+        },
+      ]
+    );
+  };
+
   const pickImage = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -206,25 +230,36 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   };
 
   const renderItem = ({ item }: { item: any }) => (
-    <TouchableOpacity
-      style={styles.itemCard}
-      onPress={() => handleEditPress(item)}
-      activeOpacity={0.7}
-    >
-      <View style={styles.itemHeader}>
-        <Text style={styles.itemName}>{item.name}</Text>
-        <Text style={styles.editIcon}>✎</Text>
+    <View style={styles.itemCard}>
+      <TouchableOpacity
+        style={styles.itemContent}
+        onPress={() => handleEditPress(item)}
+        activeOpacity={0.7}
+      >
+        <View style={styles.itemHeader}>
+          <Text style={styles.itemName}>{item.name}</Text>
+          <Text style={styles.editIcon}>✎</Text>
+        </View>
+        {item.description && (
+          <Text style={styles.itemDescription}>{item.description}</Text>
+        )}
+        {item.images && item.images.length > 0 && (
+          <Image source={{ uri: item.images[0] }} style={styles.itemImage} />
+        )}
+        <Text style={styles.itemDate}>
+          {new Date(item.createdAt).toLocaleDateString()}
+        </Text>
+      </TouchableOpacity>
+      <View style={styles.itemActions}>
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={() => handleDeletePress(item)}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.deleteButtonText}>Delete</Text>
+        </TouchableOpacity>
       </View>
-      {item.description && (
-        <Text style={styles.itemDescription}>{item.description}</Text>
-      )}
-      {item.images && item.images.length > 0 && (
-        <Image source={{ uri: item.images[0] }} style={styles.itemImage} />
-      )}
-      <Text style={styles.itemDate}>
-        {new Date(item.createdAt).toLocaleDateString()}
-      </Text>
-    </TouchableOpacity>
+    </View>
   );
 
   return (
@@ -641,7 +676,6 @@ const styles = StyleSheet.create({
   itemCard: {
     backgroundColor: '#fff',
     borderRadius: 12,
-    padding: 16,
     marginBottom: 12,
     elevation: 2,
     shadowColor: '#000',
@@ -651,6 +685,10 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.2,
     shadowRadius: 1.41,
+    overflow: 'hidden',
+  },
+  itemContent: {
+    padding: 16,
   },
   itemHeader: {
     flexDirection: 'row',
@@ -683,5 +721,26 @@ const styles = StyleSheet.create({
   itemDate: {
     fontSize: 12,
     color: '#999',
+  },
+  itemActions: {
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: '#fafafa',
+  },
+  deleteButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#ff4444',
+    alignItems: 'center',
+  },
+  deleteButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#ff4444',
   },
 });
