@@ -15,21 +15,25 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
-import { Item } from '@fordevreason/shared';
+import { Item, Space } from '@fordevreason/shared';
 import { observer } from '@legendapp/state/react';
 import { itemsStore$, itemsStoreHelpers, StoredItem } from '../../store/itemsStore';
+import { spacesStore$, spacesStoreHelpers, StoredSpace } from '../../store/spacesStore';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const [spaceModalVisible, setSpaceModalVisible] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [editingItem, setEditingItem] = useState<StoredItem | null>(null);
+  const [showActionMenu, setShowActionMenu] = useState(false);
 
-  // Get items from Legend store reactively
+  // Get items and spaces from Legend store reactively
   const items = itemsStore$.items.get();
+  const spaces = spacesStore$.spaces.get();
 
   // Filter items based on search query and exclude deleted items
   const filteredItems = Object.values(items).filter((item) => {
@@ -45,8 +49,37 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     return nameMatch || descriptionMatch;
   });
 
+  // Filter spaces based on search query and exclude deleted spaces
+  const filteredSpaces = Object.values(spaces).filter((space) => {
+    // Exclude deleted spaces
+    if (space.deletedAt) return false;
+
+    if (!searchQuery.trim()) return true;
+
+    const query = searchQuery.toLowerCase();
+    const nameMatch = space.name.toLowerCase().includes(query);
+
+    return nameMatch;
+  });
+
+  // Combine spaces and items for display (spaces first, then items)
+  const combinedData = [
+    ...filteredSpaces.map(space => ({ type: 'space' as const, data: space })),
+    ...filteredItems.map(item => ({ type: 'item' as const, data: item })),
+  ];
+
   const handleAddPress = () => {
+    setShowActionMenu(true);
+  };
+
+  const handleAddItem = () => {
+    setShowActionMenu(false);
     setModalVisible(true);
+  };
+
+  const handleAddSpace = () => {
+    setShowActionMenu(false);
+    setSpaceModalVisible(true);
   };
 
   const handleEditPress = (item: StoredItem) => {
@@ -174,6 +207,62 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     );
   };
 
+  const handleSaveSpace = async () => {
+    try {
+      console.log('handleSaveSpace called with name:', name, 'imageUrl:', imageUrl);
+
+      // Validate space before saving
+      console.log('About to validate space...');
+      const validationResult = await Space.validate({
+        name,
+        image: imageUrl || undefined,
+      });
+
+      console.log('Validation result:', validationResult);
+
+      if (!validationResult.success && validationResult.errors) {
+        // Show validation errors
+        const errorMessages = validationResult.errors.map((err: { message: string }) => err.message);
+        console.log('Validation errors:', errorMessages);
+        Alert.alert('Validation Error', errorMessages.join('\n'));
+        return;
+      }
+
+      // Create the space using the aggregate
+      console.log('Creating space with params:', { name, image: imageUrl || undefined });
+
+      const space = await Space.create({
+        name,
+        image: imageUrl || undefined,
+      });
+
+      console.log('Space created successfully:', space.toJSON());
+
+      // Save to Legend store (offline-first local storage)
+      spacesStoreHelpers.addSpace({
+        ...space.toJSON(),
+        createdAt: new Date().toISOString(),
+      });
+
+      console.log('Space saved to store');
+
+      Alert.alert('Success', 'Space saved locally!');
+
+      // Reset form and close modal
+      handleSpaceCancel();
+    } catch (error) {
+      console.error('Error in handleSaveSpace:', error);
+      console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+      Alert.alert('Error', `Failed to create space: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  };
+
+  const handleSpaceCancel = () => {
+    setSpaceModalVisible(false);
+    setName('');
+    setImageUrl('');
+  };
+
   const pickImage = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -229,6 +318,36 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     );
   };
 
+  const renderSpace = (space: StoredSpace) => (
+    <View style={styles.spaceCard}>
+      <TouchableOpacity
+        style={styles.spaceContent}
+        onPress={() => {/* TODO: Navigate to space */}}
+        activeOpacity={0.7}
+      >
+        <View style={styles.spaceHeader}>
+          <Text style={styles.spaceIcon}>📁</Text>
+          <Text style={styles.spaceName}>{space.name}</Text>
+        </View>
+        {space.image && (
+          <Image source={{ uri: space.image }} style={styles.spaceImage} />
+        )}
+        <Text style={styles.spaceDate}>
+          {new Date(space.createdAt).toLocaleDateString()}
+        </Text>
+      </TouchableOpacity>
+      <View style={styles.itemActions}>
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={() => {/* TODO: Delete space */}}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.deleteButtonText}>Delete</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+
   const renderItem = ({ item }: { item: any }) => (
     <View style={styles.itemCard}>
       <TouchableOpacity
@@ -262,6 +381,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     </View>
   );
 
+  const renderCombinedItem = ({ item }: { item: { type: 'space' | 'item', data: any } }) => {
+    if (item.type === 'space') {
+      return renderSpace(item.data);
+    }
+    return renderItem({ item: item.data });
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.searchContainer}>
@@ -283,21 +409,47 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       </View>
 
       <FlatList
-        data={filteredItems}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
+        data={combinedData}
+        keyExtractor={(item) => `${item.type}-${item.data.id}`}
+        renderItem={renderCombinedItem}
         contentContainerStyle={styles.listContainer}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
-              {searchQuery ? 'No items found' : 'No items yet'}
+              {searchQuery ? 'Nothing found' : 'No spaces or items yet'}
             </Text>
             <Text style={styles.emptySubtext}>
-              {searchQuery ? 'Try a different search' : 'Tap + to add your first item'}
+              {searchQuery ? 'Try a different search' : 'Tap + to add your first space or item'}
             </Text>
           </View>
         }
       />
+
+      {showActionMenu && (
+        <TouchableOpacity
+          style={styles.actionMenuOverlay}
+          onPress={() => setShowActionMenu(false)}
+          activeOpacity={1}
+        >
+          <View style={styles.actionMenu}>
+            <TouchableOpacity
+              style={styles.actionMenuItem}
+              onPress={handleAddItem}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.actionMenuText}>+ Add Item</Text>
+            </TouchableOpacity>
+            <View style={styles.actionMenuDivider} />
+            <TouchableOpacity
+              style={styles.actionMenuItem}
+              onPress={handleAddSpace}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.actionMenuText}>+ Add Space</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      )}
 
       <TouchableOpacity
         style={styles.floatingButton}
@@ -463,6 +615,73 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                 onPress={handleUpdate}
               >
                 <Text style={styles.saveButtonText}>Update</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      <Modal
+        visible={spaceModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleSpaceCancel}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalOverlay}
+        >
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Create New Space</Text>
+
+            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Name</Text>
+                <TextInput
+                  style={styles.input}
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="Enter space name"
+                  placeholderTextColor="#999"
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Image (Optional)</Text>
+                {imageUrl ? (
+                  <View>
+                    <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
+                    <TouchableOpacity
+                      style={styles.clearImageButton}
+                      onPress={clearImage}
+                    >
+                      <Text style={styles.clearImageText}>✕ Clear Image</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.photoButton}
+                    onPress={handlePhotoPress}
+                  >
+                    <Text style={styles.photoButtonText}>+ Add Image</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </ScrollView>
+
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                style={[styles.button, styles.cancelButton]}
+                onPress={handleSpaceCancel}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.button, styles.saveButton]}
+                onPress={handleSaveSpace}
+              >
+                <Text style={styles.saveButtonText}>Create</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -742,5 +961,88 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
     color: '#ff4444',
+  },
+  actionMenuOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.3)',
+    justifyContent: 'flex-end',
+    alignItems: 'flex-end',
+    paddingRight: 20,
+    paddingBottom: 90,
+  },
+  actionMenu: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    minWidth: 180,
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+    overflow: 'hidden',
+  },
+  actionMenuItem: {
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+  },
+  actionMenuText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#2196F3',
+  },
+  actionMenuDivider: {
+    height: 1,
+    backgroundColor: '#e0e0e0',
+  },
+  spaceCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 1.41,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#2196F3',
+  },
+  spaceContent: {
+    padding: 16,
+  },
+  spaceHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  spaceIcon: {
+    fontSize: 24,
+    marginRight: 8,
+  },
+  spaceName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    flex: 1,
+  },
+  spaceImage: {
+    width: '100%',
+    height: 150,
+    borderRadius: 8,
+    marginBottom: 8,
+  },
+  spaceDate: {
+    fontSize: 12,
+    color: '#999',
   },
 });

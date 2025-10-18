@@ -5,3 +5,4 @@ export * from './types';
 
 // Export entities
 export * from './entities/item';
+export * from './entities/space';

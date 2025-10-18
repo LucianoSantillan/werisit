@@ -1,0 +1,117 @@
+/**
+ * Legend State Store for Spaces
+ * Provides offline-first local storage with reactive state management
+ */
+
+import { observable } from '@legendapp/state';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export interface StoredSpace {
+  id: string;
+  name: string;
+  image?: string;
+  parentSpaceId?: string;
+  createdAt: string;
+  deletedAt?: string;
+}
+
+interface SpacesState {
+  spaces: Record<string, StoredSpace>;
+}
+
+// Storage key
+const STORAGE_KEY = 'spacesStore';
+
+// Create the observable store
+export const spacesStore$ = observable<SpacesState>({
+  spaces: {},
+});
+
+// Load from AsyncStorage on initialization
+AsyncStorage.getItem(STORAGE_KEY).then((data) => {
+  if (data) {
+    try {
+      const parsed = JSON.parse(data);
+      spacesStore$.set(parsed);
+    } catch (error) {
+      console.error('Failed to load spaces from storage:', error);
+    }
+  }
+});
+
+// Auto-save to AsyncStorage when store changes
+spacesStore$.onChange(() => {
+  const data = spacesStore$.get();
+  AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch((error) => {
+    console.error('Failed to save spaces to storage:', error);
+  });
+});
+
+// Helper functions to interact with the store
+export const spacesStoreHelpers = {
+  // Add a new space to the store
+  addSpace: (space: StoredSpace) => {
+    spacesStore$.spaces[space.id].set(space);
+  },
+
+  // Get all spaces as an array
+  getAllSpaces: () => {
+    return Object.values(spacesStore$.spaces.get());
+  },
+
+  // Get a single space by id
+  getSpace: (id: string) => {
+    return spacesStore$.spaces[id].get();
+  },
+
+  // Update an existing space
+  updateSpace: (id: string, updates: Partial<Omit<StoredSpace, 'id' | 'createdAt'>>) => {
+    const currentSpace = spacesStore$.spaces[id].get();
+    if (currentSpace) {
+      spacesStore$.spaces[id].set({
+        ...currentSpace,
+        ...updates,
+      });
+    }
+  },
+
+  // Mark a space as deleted (soft delete)
+  markAsDeleted: (id: string) => {
+    const currentSpace = spacesStore$.spaces[id].get();
+    if (currentSpace) {
+      spacesStore$.spaces[id].set({
+        ...currentSpace,
+        deletedAt: new Date().toISOString(),
+      });
+    }
+  },
+
+  // Remove a space (hard delete - use with caution)
+  removeSpace: (id: string) => {
+    spacesStore$.spaces[id].delete();
+  },
+
+  // Clear all spaces
+  clearAll: () => {
+    spacesStore$.spaces.set({});
+  },
+
+  // Get spaces count
+  getCount: () => {
+    return Object.keys(spacesStore$.spaces.get()).length;
+  },
+
+  // Get child spaces of a parent space
+  getChildSpaces: (parentSpaceId: string) => {
+    return Object.values(spacesStore$.spaces.get()).filter(
+      (space) => space.parentSpaceId === parentSpaceId && !space.deletedAt
+    );
+  },
+
+  // Get root-level spaces (no parent)
+  getRootSpaces: () => {
+    return Object.values(spacesStore$.spaces.get()).filter(
+      (space) => !space.parentSpaceId && !space.deletedAt
+    );
+  },
+};
