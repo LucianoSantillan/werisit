@@ -114,4 +114,21 @@ export const spacesStoreHelpers = {
       (space) => !space.parentSpaceId && !space.deletedAt
     );
   },
+
+  // Get all descendant spaces recursively (children, grandchildren, etc.)
+  getAllDescendantSpaceIds: (spaceId: string): string[] => {
+    const allSpaces = Object.values(spacesStore$.spaces.get());
+    const descendants: string[] = [];
+
+    const findDescendants = (parentId: string) => {
+      const children = allSpaces.filter(space => space.parentSpaceId === parentId);
+      children.forEach(child => {
+        descendants.push(child.id);
+        findDescendants(child.id); // Recursively find grandchildren
+      });
+    };
+
+    findDescendants(spaceId);
+    return descendants;
+  },
 };

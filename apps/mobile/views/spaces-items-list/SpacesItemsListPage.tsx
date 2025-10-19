@@ -313,6 +313,11 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           onPress: () => handleEditSpace(space),
         },
         {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => handleDeleteSpace(space),
+        },
+        {
           text: 'Cancel',
           style: 'cancel',
         },
@@ -365,6 +370,59 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setEditingSpace(null);
     setName('');
     setImageUrl('');
+  };
+
+  const handleDeleteSpace = (space: StoredSpace) => {
+    // Get count of descendant spaces and items
+    const descendantSpaceIds = spacesStoreHelpers.getAllDescendantSpaceIds(space.id);
+    const allSpaceIds = [space.id, ...descendantSpaceIds];
+
+    // Count items in this space and all descendant spaces
+    const itemsInSpaces = Object.values(items).filter(
+      item => !item.deletedAt && item.spaceId && allSpaceIds.includes(item.spaceId)
+    );
+
+    const totalSpaces = allSpaceIds.length;
+    const totalItems = itemsInSpaces.length;
+
+    let message = `Are you sure you want to delete "${space.name}"?`;
+    if (totalSpaces > 1 || totalItems > 0) {
+      message += '\n\nThis will also delete:';
+      if (totalSpaces > 1) {
+        message += `\n• ${totalSpaces - 1} nested space${totalSpaces - 1 === 1 ? '' : 's'}`;
+      }
+      if (totalItems > 0) {
+        message += `\n• ${totalItems} item${totalItems === 1 ? '' : 's'}`;
+      }
+    }
+
+    Alert.alert(
+      'Delete Space',
+      message,
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            // Delete the space and all descendant spaces
+            allSpaceIds.forEach(spaceId => {
+              spacesStoreHelpers.markAsDeleted(spaceId);
+            });
+
+            // Delete all items in these spaces
+            itemsInSpaces.forEach(item => {
+              itemsStoreHelpers.markAsDeleted(item.id);
+            });
+
+            Alert.alert('Success', 'Space and its contents deleted successfully!');
+          },
+        },
+      ]
+    );
   };
 
   const pickImage = async () => {
@@ -444,7 +502,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       <View style={styles.itemActions}>
         <TouchableOpacity
           style={styles.deleteButton}
-          onPress={() => {/* TODO: Delete space */}}
+          onPress={() => handleDeleteSpace(space)}
           activeOpacity={0.7}
         >
           <Text style={styles.deleteButtonText}>Delete</Text>
