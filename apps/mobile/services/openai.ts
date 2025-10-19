@@ -66,7 +66,7 @@ export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnal
           content: [
             {
               type: 'text',
-              text: 'Analyze this image and provide:\n1. A short, descriptive name (max 50 characters)\n2. A brief description (max 200 characters)\n\nRespond in JSON format: {"name": "...", "description": "..."}'
+              text: 'Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Una breve descripción (máximo 200 caracteres)\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "description": "..."}\n\nIMPORTANTE: La respuesta debe ser en español.'
             },
             {
               type: 'image_url',
