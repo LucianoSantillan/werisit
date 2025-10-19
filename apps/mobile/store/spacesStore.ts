@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export interface StoredSpace {
   id: string;
+  visibleId: string; // Human-readable ID for physical tagging (e.g., "1", "2", "3")
   name: string;
   image?: string;
   parentSpaceId?: string;
@@ -130,5 +131,26 @@ export const spacesStoreHelpers = {
 
     findDescendants(spaceId);
     return descendants;
+  },
+
+  // Generate next visible ID for a new space
+  generateNextVisibleId: (): string => {
+    const allSpaces = Object.values(spacesStore$.spaces.get());
+
+    if (allSpaces.length === 0) {
+      return '1';
+    }
+
+    // Find the highest numeric visible ID
+    const numericIds = allSpaces
+      .map(space => parseInt(space.visibleId, 10))
+      .filter(num => !isNaN(num));
+
+    if (numericIds.length === 0) {
+      return '1';
+    }
+
+    const maxId = Math.max(...numericIds);
+    return String(maxId + 1);
   },
 };

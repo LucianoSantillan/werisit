@@ -267,13 +267,18 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
       console.log('Space created successfully:', space.toJSON());
 
+      // Generate visible ID for the space
+      const visibleId = spacesStoreHelpers.generateNextVisibleId();
+      console.log('Generated visible ID:', visibleId);
+
       // Save to Legend store (offline-first local storage)
       spacesStoreHelpers.addSpace({
         ...space.toJSON(),
+        visibleId,
         createdAt: new Date().toISOString(),
       });
 
-      console.log('Space saved to store');
+      console.log('Space saved to store with visible ID:', visibleId);
 
       Alert.alert('Success', 'Space saved locally!');
 
@@ -489,7 +494,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         activeOpacity={0.7}
       >
         <View style={styles.spaceHeader}>
-          <Text style={styles.spaceIcon}>📁</Text>
+          <View style={styles.spaceHeaderLeft}>
+            <Text style={styles.spaceIcon}>📁</Text>
+            <View style={styles.spaceIdBadge}>
+              <Text style={styles.spaceIdText}>{space.visibleId}</Text>
+            </View>
+          </View>
           <Text style={styles.spaceName}>{space.name}</Text>
         </View>
         {space.image && (
@@ -1300,11 +1310,28 @@ const styles = StyleSheet.create({
   spaceHeader: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 8,
+  },
+  spaceHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   spaceIcon: {
     fontSize: 24,
     marginRight: 8,
+  },
+  spaceIdBadge: {
+    backgroundColor: '#2196F3',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginRight: 12,
+  },
+  spaceIdText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '700',
   },
   spaceName: {
     fontSize: 18,
