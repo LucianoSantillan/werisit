@@ -1,0 +1,153 @@
+import { OPENAI_API_KEY } from '@env';
+import * as ImageManipulator from 'expo-image-manipulator';
+
+export interface AIImageAnalysisResult {
+  name: string;
+  description: string;
+}
+
+/**
+ * Converts a local image URI to base64
+ * @param uri - The local file URI
+ * @returns Base64 encoded string
+ */
+async function imageUriToBase64(uri: string): Promise<string> {
+  try {
+    console.log('[imageUriToBase64] Starting conversion for URI:', uri);
+
+    // Use expo-image-manipulator to convert to base64
+    const manipResult = await ImageManipulator.manipulateAsync(
+      uri,
+      [], // No transformations needed
+      { base64: true, format: ImageManipulator.SaveFormat.JPEG, compress: 0.8 }
+    );
+
+    if (!manipResult.base64) {
+      console.error('[imageUriToBase64] No base64 data in result:', manipResult);
+      throw new Error('Failed to convert image to base64');
+    }
+
+    console.log('[imageUriToBase64] Successfully converted to base64, length:', manipResult.base64.length);
+    return manipResult.base64;
+  } catch (error) {
+    console.error('[imageUriToBase64] Error converting image to base64:', error);
+    if (error instanceof Error) {
+      console.error('[imageUriToBase64] Error details:', {
+        message: error.message,
+        stack: error.stack,
+      });
+    }
+    throw new Error('Failed to process image');
+  }
+}
+
+/**
+ * Analyzes an image using GPT-4o Vision and generates a name and description
+ * @param imageUri - The URI of the image to analyze
+ * @returns Promise with generated name and description
+ */
+export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnalysisResult> {
+  try {
+    console.log('[analyzeImageForItem] Starting analysis for image:', imageUri);
+    console.log('[analyzeImageForItem] API Key present:', !!OPENAI_API_KEY);
+    console.log('[analyzeImageForItem] API Key prefix:', OPENAI_API_KEY?.substring(0, 10));
+
+    // Convert image to base64
+    console.log('[analyzeImageForItem] Converting image to base64...');
+    const base64Image = await imageUriToBase64(imageUri);
+    console.log('[analyzeImageForItem] Image converted, base64 length:', base64Image.length);
+
+    // Prepare request payload
+    const requestPayload = {
+      model: 'gpt-4o',
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'text',
+              text: 'Analyze this image and provide:\n1. A short, descriptive name (max 50 characters)\n2. A brief description (max 200 characters)\n\nRespond in JSON format: {"name": "...", "description": "..."}'
+            },
+            {
+              type: 'image_url',
+              image_url: {
+                url: `data:image/jpeg;base64,${base64Image}`,
+              },
+            },
+          ],
+        },
+      ],
+      max_tokens: 300,
+    };
+
+    console.log('[analyzeImageForItem] Sending request to OpenAI API...');
+    console.log('[analyzeImageForItem] Request model:', requestPayload.model);
+    console.log('[analyzeImageForItem] Request max_tokens:', requestPayload.max_tokens);
+
+    // Call OpenAI API using fetch
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${OPENAI_API_KEY}`,
+      },
+      body: JSON.stringify(requestPayload),
+    });
+
+    console.log('[analyzeImageForItem] Response received, status:', response.status);
+    console.log('[analyzeImageForItem] Response ok:', response.ok);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('[analyzeImageForItem] OpenAI API error response:', errorText);
+      console.error('[analyzeImageForItem] Response status:', response.status);
+      console.error('[analyzeImageForItem] Response headers:', JSON.stringify(Object.fromEntries(response.headers.entries())));
+      throw new Error(`OpenAI API request failed with status ${response.status}: ${errorText}`);
+    }
+
+    const data = await response.json();
+    console.log('[analyzeImageForItem] Response data:', JSON.stringify(data, null, 2));
+
+    const content = data.choices?.[0]?.message?.content;
+
+    if (!content) {
+      console.error('[analyzeImageForItem] No content in response:', data);
+      throw new Error('No response from OpenAI');
+    }
+
+    console.log('[analyzeImageForItem] OpenAI response content:', content);
+
+    // Parse JSON response - strip markdown code blocks if present
+    console.log('[analyzeImageForItem] Parsing JSON response...');
+    let jsonString = content.trim();
+
+    // Remove markdown code blocks (```json ... ``` or ``` ... ```)
+    if (jsonString.startsWith('```')) {
+      console.log('[analyzeImageForItem] Detected markdown code block, stripping...');
+      jsonString = jsonString.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
+      console.log('[analyzeImageForItem] Cleaned JSON string:', jsonString);
+    }
+
+    const result = JSON.parse(jsonString) as AIImageAnalysisResult;
+    console.log('[analyzeImageForItem] Parsed result:', result);
+
+    const finalResult = {
+      name: result.name || 'Unnamed Item',
+      description: result.description || '',
+    };
+
+    console.log('[analyzeImageForItem] Returning final result:', finalResult);
+    return finalResult;
+  } catch (error) {
+    console.error('[analyzeImageForItem] Error analyzing image:', error);
+    if (error instanceof Error) {
+      console.error('[analyzeImageForItem] Error details:', {
+        message: error.message,
+        stack: error.stack,
+        name: error.name,
+      });
+      throw error;
+    }
+    throw new Error('Failed to analyze image. Please try again.');
+  }
+}

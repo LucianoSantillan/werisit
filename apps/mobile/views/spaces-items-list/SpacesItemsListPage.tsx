@@ -20,6 +20,7 @@ import { Item, Space } from '@fordevreason/shared';
 import { observer } from '@legendapp/state/react';
 import { itemsStore$, itemsStoreHelpers, StoredItem } from '../../store/itemsStore';
 import { spacesStore$, spacesStoreHelpers, StoredSpace } from '../../store/spacesStore';
+import { analyzeImageForItem } from '../../services/openai';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -38,6 +39,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     { id: null, name: 'Home' }
   ]);
   const [fullScreenImageUrl, setFullScreenImageUrl] = useState<string | null>(null);
+  const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
 
   // Get items and spaces from Legend store reactively
   const items = itemsStore$.items.get();
@@ -511,6 +513,40 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     );
   };
 
+  const handleAIHelper = async () => {
+    if (!imageUrl) {
+      Alert.alert('No Image', 'Please add an image first to use AI helper.');
+      return;
+    }
+
+    try {
+      setIsAnalyzingImage(true);
+      console.log('Starting AI analysis...');
+
+      const result = await analyzeImageForItem(imageUrl);
+
+      console.log('AI analysis complete:', result);
+
+      // Pre-fill the form with AI suggestions
+      setName(result.name);
+      setDescription(result.description);
+
+      Alert.alert(
+        'AI Suggestions Ready',
+        'The name and description have been filled with AI suggestions. You can edit them before saving.',
+        [{ text: 'OK' }]
+      );
+    } catch (error) {
+      console.error('AI analysis error:', error);
+      Alert.alert(
+        'AI Helper Failed',
+        error instanceof Error ? error.message : 'Could not analyze the image. Please try again or fill manually.'
+      );
+    } finally {
+      setIsAnalyzingImage(false);
+    }
+  };
+
   const renderSpace = (space: StoredSpace) => (
     <View style={styles.spaceCard}>
       <TouchableOpacity
@@ -758,6 +794,18 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                   </TouchableOpacity>
                 )}
               </View>
+
+              {imageUrl && (
+                <TouchableOpacity
+                  style={styles.aiHelperButton}
+                  onPress={handleAIHelper}
+                  disabled={isAnalyzingImage}
+                >
+                  <Text style={styles.aiHelperText}>
+                    {isAnalyzingImage ? '✨ Analyzing...' : '✨ AI Helper'}
+                  </Text>
+                </TouchableOpacity>
+              )}
             </ScrollView>
 
             <View style={styles.buttonContainer}>
@@ -1447,5 +1495,19 @@ const styles = StyleSheet.create({
     fontSize: 24,
     color: '#fff',
     fontWeight: '600',
+  },
+  aiHelperButton: {
+    backgroundColor: '#8B5CF6',
+    borderRadius: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    marginTop: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  aiHelperText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
   },
 });
