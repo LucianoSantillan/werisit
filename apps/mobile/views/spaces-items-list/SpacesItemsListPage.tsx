@@ -12,6 +12,7 @@ import {
   Image,
   Alert,
   FlatList,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -36,6 +37,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [breadcrumbs, setBreadcrumbs] = useState<Array<{ id: string | null; name: string }>>([
     { id: null, name: 'Home' }
   ]);
+  const [fullScreenImageUrl, setFullScreenImageUrl] = useState<string | null>(null);
 
   // Get items and spaces from Legend store reactively
   const items = itemsStore$.items.get();
@@ -441,7 +443,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       allowsEditing: true,
-      aspect: [4, 3],
+      aspect: [1, 1],
       quality: 1,
     });
 
@@ -460,7 +462,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
     const result = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
-      aspect: [4, 3],
+      aspect: [1, 1],
       quality: 1,
     });
 
@@ -493,21 +495,27 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         onLongPress={() => handleSpaceLongPress(space)}
         activeOpacity={0.7}
       >
-        <View style={styles.spaceHeader}>
-          <View style={styles.spaceHeaderLeft}>
-            <Text style={styles.spaceIcon}>📁</Text>
-            <View style={styles.spaceIdBadge}>
-              <Text style={styles.spaceIdText}>{space.visibleId}</Text>
+        <View style={styles.cardRow}>
+          {space.image && (
+            <TouchableOpacity onPress={() => setFullScreenImageUrl(space.image || null)}>
+              <Image source={{ uri: space.image }} style={styles.circleImage} />
+            </TouchableOpacity>
+          )}
+          <View style={styles.cardContentRight}>
+            <View style={styles.spaceHeader}>
+              <View style={styles.spaceHeaderLeft}>
+                <Text style={styles.spaceIcon}>📁</Text>
+                <View style={styles.spaceIdBadge}>
+                  <Text style={styles.spaceIdText}>{space.visibleId}</Text>
+                </View>
+              </View>
+              <Text style={styles.spaceName}>{space.name}</Text>
             </View>
+            <Text style={styles.spaceDate}>
+              {new Date(space.createdAt).toLocaleDateString()}
+            </Text>
           </View>
-          <Text style={styles.spaceName}>{space.name}</Text>
         </View>
-        {space.image && (
-          <Image source={{ uri: space.image }} style={styles.spaceImage} />
-        )}
-        <Text style={styles.spaceDate}>
-          {new Date(space.createdAt).toLocaleDateString()}
-        </Text>
       </TouchableOpacity>
       <View style={styles.itemActions}>
         <TouchableOpacity
@@ -528,19 +536,25 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         onPress={() => handleEditPress(item)}
         activeOpacity={0.7}
       >
-        <View style={styles.itemHeader}>
-          <Text style={styles.itemName}>{item.name}</Text>
-          <Text style={styles.editIcon}>✎</Text>
+        <View style={styles.cardRow}>
+          {item.images && item.images.length > 0 && (
+            <TouchableOpacity onPress={() => setFullScreenImageUrl(item.images[0])}>
+              <Image source={{ uri: item.images[0] }} style={styles.circleImage} />
+            </TouchableOpacity>
+          )}
+          <View style={styles.cardContentRight}>
+            <View style={styles.itemHeader}>
+              <Text style={styles.itemName}>{item.name}</Text>
+              <Text style={styles.editIcon}>✎</Text>
+            </View>
+            {item.description && (
+              <Text style={styles.itemDescription}>{item.description}</Text>
+            )}
+            <Text style={styles.itemDate}>
+              {new Date(item.createdAt).toLocaleDateString()}
+            </Text>
+          </View>
         </View>
-        {item.description && (
-          <Text style={styles.itemDescription}>{item.description}</Text>
-        )}
-        {item.images && item.images.length > 0 && (
-          <Image source={{ uri: item.images[0] }} style={styles.itemImage} />
-        )}
-        <Text style={styles.itemDate}>
-          {new Date(item.createdAt).toLocaleDateString()}
-        </Text>
       </TouchableOpacity>
       <View style={styles.itemActions}>
         <TouchableOpacity
@@ -948,6 +962,33 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+
+      <Modal
+        visible={fullScreenImageUrl !== null}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setFullScreenImageUrl(null)}
+      >
+        <TouchableOpacity
+          style={styles.fullScreenImageModal}
+          onPress={() => setFullScreenImageUrl(null)}
+          activeOpacity={1}
+        >
+          {fullScreenImageUrl && (
+            <Image
+              source={{ uri: fullScreenImageUrl }}
+              style={styles.fullScreenImage}
+              resizeMode="contain"
+            />
+          )}
+          <TouchableOpacity
+            style={styles.closeButton}
+            onPress={() => setFullScreenImageUrl(null)}
+          >
+            <Text style={styles.closeButtonText}>✕</Text>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
     </SafeAreaView>
   );
 });
@@ -1216,13 +1257,7 @@ const styles = StyleSheet.create({
   itemDescription: {
     fontSize: 14,
     color: '#666',
-    marginBottom: 8,
-  },
-  itemImage: {
-    width: '100%',
-    height: 150,
-    borderRadius: 8,
-    marginBottom: 8,
+    marginBottom: 4,
   },
   itemDate: {
     fontSize: 12,
@@ -1339,14 +1374,47 @@ const styles = StyleSheet.create({
     color: '#333',
     flex: 1,
   },
-  spaceImage: {
-    width: '100%',
-    height: 150,
-    borderRadius: 8,
-    marginBottom: 8,
-  },
   spaceDate: {
     fontSize: 12,
     color: '#999',
+  },
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  circleImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    marginRight: 12,
+  },
+  cardContentRight: {
+    flex: 1,
+  },
+  fullScreenImageModal: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fullScreenImage: {
+    width: Dimensions.get('window').width,
+    height: Dimensions.get('window').height,
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  closeButtonText: {
+    fontSize: 24,
+    color: '#fff',
+    fontWeight: '600',
   },
 });
