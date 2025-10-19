@@ -43,51 +43,52 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const items = itemsStore$.items.get();
   const spaces = spacesStore$.spaces.get();
 
-  // Filter spaces to show only children of current space (or root spaces if no current space)
+  const isSearching = searchQuery.trim().length > 0;
+
+  // Filter spaces - global search when searching, hierarchical when not
   const filteredSpaces = Object.values(spaces).filter((space) => {
     // Exclude deleted spaces
     if (space.deletedAt) return false;
 
-    // Show only spaces that belong to the current space
-    if (currentSpaceId === null) {
-      // At root level, show only spaces without a parent
-      if (space.parentSpaceId) return false;
+    if (isSearching) {
+      // Global search - search all spaces regardless of hierarchy
+      const query = searchQuery.toLowerCase();
+      const nameMatch = space.name.toLowerCase().includes(query);
+      const idMatch = space.visibleId.toLowerCase().includes(query);
+      return nameMatch || idMatch;
     } else {
-      // Inside a space, show only direct children
-      if (space.parentSpaceId !== currentSpaceId) return false;
+      // Hierarchical navigation - show only spaces in current location
+      if (currentSpaceId === null) {
+        // At root level, show only spaces without a parent
+        return !space.parentSpaceId;
+      } else {
+        // Inside a space, show only direct children
+        return space.parentSpaceId === currentSpaceId;
+      }
     }
-
-    // Apply search filter
-    if (!searchQuery.trim()) return true;
-
-    const query = searchQuery.toLowerCase();
-    const nameMatch = space.name.toLowerCase().includes(query);
-
-    return nameMatch;
   });
 
-  // Filter items to show only items in current space
+  // Filter items - global search when searching, hierarchical when not
   const filteredItems = Object.values(items).filter((item) => {
     // Exclude deleted items
     if (item.deletedAt) return false;
 
-    // Show only items that belong to the current space
-    if (currentSpaceId === null) {
-      // At root level, show only items without a space
-      if (item.spaceId) return false;
+    if (isSearching) {
+      // Global search - search all items regardless of location
+      const query = searchQuery.toLowerCase();
+      const nameMatch = item.name.toLowerCase().includes(query);
+      const descriptionMatch = item.description?.toLowerCase().includes(query) || false;
+      return nameMatch || descriptionMatch;
     } else {
-      // Inside a space, show only items in this space
-      if (item.spaceId !== currentSpaceId) return false;
+      // Hierarchical navigation - show only items in current space
+      if (currentSpaceId === null) {
+        // At root level, show only items without a space
+        return !item.spaceId;
+      } else {
+        // Inside a space, show only items in this space
+        return item.spaceId === currentSpaceId;
+      }
     }
-
-    // Apply search filter
-    if (!searchQuery.trim()) return true;
-
-    const query = searchQuery.toLowerCase();
-    const nameMatch = item.name.toLowerCase().includes(query);
-    const descriptionMatch = item.description?.toLowerCase().includes(query) || false;
-
-    return nameMatch || descriptionMatch;
   });
 
   // Combine spaces and items for display (spaces first, then items)
@@ -300,8 +301,31 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   };
 
   const handleNavigateToSpace = (space: StoredSpace) => {
-    setCurrentSpaceId(space.id);
-    setBreadcrumbs([...breadcrumbs, { id: space.id, name: space.name }]);
+    // If searching, build the full breadcrumb path from root to this space
+    if (isSearching) {
+      const buildBreadcrumbPath = (spaceId: string): Array<{ id: string; name: string }> => {
+        const currentSpace = spaces[spaceId];
+        if (!currentSpace) return [];
+
+        if (!currentSpace.parentSpaceId) {
+          // This is a root space
+          return [{ id: currentSpace.id, name: currentSpace.name }];
+        }
+
+        // Recursively build path from parent
+        const parentPath = buildBreadcrumbPath(currentSpace.parentSpaceId);
+        return [...parentPath, { id: currentSpace.id, name: currentSpace.name }];
+      };
+
+      const path = buildBreadcrumbPath(space.id);
+      setBreadcrumbs([{ id: null, name: 'Home' }, ...path]);
+      setCurrentSpaceId(space.id);
+      setSearchQuery(''); // Clear search when navigating
+    } else {
+      // Normal navigation - just add to current breadcrumbs
+      setCurrentSpaceId(space.id);
+      setBreadcrumbs([...breadcrumbs, { id: space.id, name: space.name }]);
+    }
   };
 
   const handleBreadcrumbPress = (index: number) => {
@@ -577,26 +601,28 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Breadcrumb Navigation */}
-      <View style={styles.breadcrumbContainer}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {breadcrumbs.map((crumb, index) => (
-            <View key={`${crumb.id}-${index}`} style={styles.breadcrumbItem}>
-              <TouchableOpacity onPress={() => handleBreadcrumbPress(index)}>
-                <Text style={[
-                  styles.breadcrumbText,
-                  index === breadcrumbs.length - 1 && styles.breadcrumbTextActive
-                ]}>
-                  {crumb.name}
-                </Text>
-              </TouchableOpacity>
-              {index < breadcrumbs.length - 1 && (
-                <Text style={styles.breadcrumbSeparator}> / </Text>
-              )}
-            </View>
-          ))}
-        </ScrollView>
-      </View>
+      {/* Breadcrumb Navigation - hidden when searching */}
+      {!isSearching && (
+        <View style={styles.breadcrumbContainer}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            {breadcrumbs.map((crumb, index) => (
+              <View key={`${crumb.id}-${index}`} style={styles.breadcrumbItem}>
+                <TouchableOpacity onPress={() => handleBreadcrumbPress(index)}>
+                  <Text style={[
+                    styles.breadcrumbText,
+                    index === breadcrumbs.length - 1 && styles.breadcrumbTextActive
+                  ]}>
+                    {crumb.name}
+                  </Text>
+                </TouchableOpacity>
+                {index < breadcrumbs.length - 1 && (
+                  <Text style={styles.breadcrumbSeparator}> / </Text>
+                )}
+              </View>
+            ))}
+          </ScrollView>
+        </View>
+      )}
 
       <View style={styles.searchContainer}>
         <TextInput
@@ -609,7 +635,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         {searchQuery.length > 0 && (
           <TouchableOpacity
             style={styles.clearSearchButton}
-            onPress={() => setSearchQuery('')}
+            onPress={() => {
+              setSearchQuery('');
+              // Return to root when clearing search
+              setCurrentSpaceId(null);
+              setBreadcrumbs([{ id: null, name: 'Home' }]);
+            }}
           >
             <Text style={styles.clearSearchText}>✕</Text>
           </TouchableOpacity>
