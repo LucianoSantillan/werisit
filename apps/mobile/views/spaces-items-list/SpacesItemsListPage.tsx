@@ -24,11 +24,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [spaceModalVisible, setSpaceModalVisible] = useState(false);
+  const [editSpaceModalVisible, setEditSpaceModalVisible] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [editingItem, setEditingItem] = useState<StoredItem | null>(null);
+  const [editingSpace, setEditingSpace] = useState<StoredSpace | null>(null);
   const [showActionMenu, setShowActionMenu] = useState(false);
   const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
   const [breadcrumbs, setBreadcrumbs] = useState<Array<{ id: string | null; name: string }>>([
@@ -301,6 +303,70 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setBreadcrumbs(breadcrumbs.slice(0, index + 1));
   };
 
+  const handleSpaceLongPress = (space: StoredSpace) => {
+    Alert.alert(
+      space.name,
+      'Choose an action',
+      [
+        {
+          text: 'Edit',
+          onPress: () => handleEditSpace(space),
+        },
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+      ]
+    );
+  };
+
+  const handleEditSpace = (space: StoredSpace) => {
+    setEditingSpace(space);
+    setName(space.name);
+    setImageUrl(space.image || '');
+    setEditSpaceModalVisible(true);
+  };
+
+  const handleUpdateSpace = async () => {
+    if (!editingSpace) return;
+
+    // Validate space before updating
+    const validationResult = await Space.validate({
+      name,
+      image: imageUrl || undefined,
+    });
+
+    if (!validationResult.success && validationResult.errors) {
+      // Show validation errors
+      const errorMessages = validationResult.errors.map((err: { message: string }) => err.message);
+      Alert.alert('Validation Error', errorMessages.join('\n'));
+      return;
+    }
+
+    try {
+      // Update the space in the store
+      spacesStoreHelpers.updateSpace(editingSpace.id, {
+        name,
+        image: imageUrl || undefined,
+      });
+
+      Alert.alert('Success', 'Space updated successfully!');
+
+      // Reset form and close modal
+      handleEditSpaceCancel();
+    } catch (error) {
+      Alert.alert('Error', 'Failed to update space');
+      console.error('Error updating space:', error);
+    }
+  };
+
+  const handleEditSpaceCancel = () => {
+    setEditSpaceModalVisible(false);
+    setEditingSpace(null);
+    setName('');
+    setImageUrl('');
+  };
+
   const pickImage = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -361,6 +427,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       <TouchableOpacity
         style={styles.spaceContent}
         onPress={() => handleNavigateToSpace(space)}
+        onLongPress={() => handleSpaceLongPress(space)}
         activeOpacity={0.7}
       >
         <View style={styles.spaceHeader}>
@@ -672,6 +739,73 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
               <TouchableOpacity
                 style={[styles.button, styles.saveButton]}
                 onPress={handleUpdate}
+              >
+                <Text style={styles.saveButtonText}>Update</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+
+      <Modal
+        visible={editSpaceModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={handleEditSpaceCancel}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          style={styles.modalOverlay}
+        >
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Edit Space</Text>
+
+            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Name</Text>
+                <TextInput
+                  style={styles.input}
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="Enter space name"
+                  placeholderTextColor="#999"
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Image (Optional)</Text>
+                {imageUrl ? (
+                  <View>
+                    <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
+                    <TouchableOpacity
+                      style={styles.clearImageButton}
+                      onPress={clearImage}
+                    >
+                      <Text style={styles.clearImageText}>✕ Clear Image</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.photoButton}
+                    onPress={handlePhotoPress}
+                  >
+                    <Text style={styles.photoButtonText}>+ Add Image</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </ScrollView>
+
+            <View style={styles.buttonContainer}>
+              <TouchableOpacity
+                style={[styles.button, styles.cancelButton]}
+                onPress={handleEditSpaceCancel}
+              >
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.button, styles.saveButton]}
+                onPress={handleUpdateSpace}
               >
                 <Text style={styles.saveButtonText}>Update</Text>
               </TouchableOpacity>
