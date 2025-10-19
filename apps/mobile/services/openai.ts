@@ -4,6 +4,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 export interface AIImageAnalysisResult {
   name: string;
   description: string;
+  tags?: string[];
 }
 
 /**
@@ -66,7 +67,7 @@ export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnal
           content: [
             {
               type: 'text',
-              text: 'Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Una breve descripción (máximo 200 caracteres)\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "description": "..."}\n\nIMPORTANTE: La respuesta debe ser en español.'
+              text: 'Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Una breve descripción (máximo 200 caracteres)\n3. Entre 3 y 5 etiquetas (tags) relevantes en español para facilitar búsquedas futuras\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "description": "...", "tags": ["tag1", "tag2", "tag3"]}\n\nIMPORTANTE: La respuesta debe ser en español. Las etiquetas deben ser palabras clave simples y útiles para búsquedas.'
             },
             {
               type: 'image_url',
@@ -77,7 +78,7 @@ export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnal
           ],
         },
       ],
-      max_tokens: 300,
+      max_tokens: 350,
     };
 
     console.log('[analyzeImageForItem] Sending request to OpenAI API...');
@@ -134,6 +135,7 @@ export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnal
     const finalResult = {
       name: result.name || 'Unnamed Item',
       description: result.description || '',
+      tags: result.tags || [],
     };
 
     console.log('[analyzeImageForItem] Returning final result:', finalResult);

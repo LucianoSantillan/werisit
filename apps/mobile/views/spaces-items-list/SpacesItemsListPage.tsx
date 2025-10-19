@@ -30,6 +30,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [editingItem, setEditingItem] = useState<StoredItem | null>(null);
   const [editingSpace, setEditingSpace] = useState<StoredSpace | null>(null);
@@ -80,7 +82,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       const query = searchQuery.toLowerCase();
       const nameMatch = item.name.toLowerCase().includes(query);
       const descriptionMatch = item.description?.toLowerCase().includes(query) || false;
-      return nameMatch || descriptionMatch;
+      const tagsMatch = item.tags?.some(tag => tag.toLowerCase().includes(query)) || false;
+      return nameMatch || descriptionMatch || tagsMatch;
     } else {
       // Hierarchical navigation - show only items in current space
       if (currentSpaceId === null) {
@@ -118,17 +121,25 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setName(item.name);
     setDescription(item.description || '');
     setImageUrl(item.images?.[0] || '');
+    setTags(item.tags || []);
     setEditModalVisible(true);
   };
 
   const handleSave = async () => {
+    console.log('[handleSave] Starting save with state:', { name, description, imageUrl, tags, tagsLength: tags.length });
+
     // Validate item before saving
     const images = imageUrl ? [imageUrl] : undefined;
-    const validationResult = await Item.validate({
+    const itemParams = {
       name,
       description: description || undefined,
       images,
-    });
+      tags: tags.length > 0 ? tags : undefined,
+    };
+
+    console.log('[handleSave] Validating item with params:', itemParams);
+
+    const validationResult = await Item.validate(itemParams);
 
     if (!validationResult.success && validationResult.errors) {
       // Show validation errors
@@ -139,20 +150,21 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
     // Create the item using the aggregate
     try {
-      const item = await Item.create({
-        name,
-        description: description || undefined,
-        images,
-      });
+      console.log('[handleSave] Creating item with params:', itemParams);
+      const item = await Item.create(itemParams);
 
-      console.log('Item created:', item.toJSON());
+      console.log('[handleSave] Item created:', item.toJSON());
 
-      // Save to Legend store (offline-first local storage)
-      itemsStoreHelpers.addItem({
+      const itemToSave = {
         ...item.toJSON(),
         spaceId: currentSpaceId || undefined,
         createdAt: new Date().toISOString(),
-      });
+      };
+
+      console.log('[handleSave] Saving item to store:', itemToSave);
+
+      // Save to Legend store (offline-first local storage)
+      itemsStoreHelpers.addItem(itemToSave);
 
       Alert.alert('Success', 'Item saved locally!');
 
@@ -161,6 +173,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       setName('');
       setDescription('');
       setImageUrl('');
+      setTags([]);
+      setTagInput('');
     } catch (error) {
       Alert.alert('Error', 'Failed to create item');
       console.error('Error creating item:', error);
@@ -172,6 +186,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setName('');
     setDescription('');
     setImageUrl('');
+    setTags([]);
+    setTagInput('');
   };
 
   const handleUpdate = async () => {
@@ -183,6 +199,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       name,
       description: description || undefined,
       images,
+      tags: tags.length > 0 ? tags : undefined,
     });
 
     if (!validationResult.success && validationResult.errors) {
@@ -193,12 +210,19 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     }
 
     try {
-      // Update the item in the store
-      itemsStoreHelpers.updateItem(editingItem.id, {
+      console.log('[handleUpdate] Updating item with tags:', tags);
+      const updates = {
         name,
         description: description || undefined,
         images,
-      });
+        tags: tags.length > 0 ? tags : undefined,
+      };
+      console.log('[handleUpdate] Update payload:', updates);
+
+      // Update the item in the store
+      itemsStoreHelpers.updateItem(editingItem.id, updates);
+
+      console.log('[handleUpdate] Item updated in store');
 
       Alert.alert('Success', 'Item updated successfully!');
 
@@ -216,6 +240,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setName('');
     setDescription('');
     setImageUrl('');
+    setTags([]);
+    setTagInput('');
   };
 
   const handleDeletePress = (item: StoredItem) => {
@@ -530,10 +556,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       // Pre-fill the form with AI suggestions
       setName(result.name);
       setDescription(result.description);
+      if (result.tags && result.tags.length > 0) {
+        setTags(result.tags);
+      }
 
       Alert.alert(
         'AI Suggestions Ready',
-        'The name and description have been filled with AI suggestions. You can edit them before saving.',
+        'The name, description, and tags have been filled with AI suggestions. You can edit them before saving.',
         [{ text: 'OK' }]
       );
     } catch (error) {
@@ -545,6 +574,26 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     } finally {
       setIsAnalyzingImage(false);
     }
+  };
+
+  const handleAddTag = () => {
+    const trimmedTag = tagInput.trim();
+    if (trimmedTag && !tags.includes(trimmedTag)) {
+      if (tags.length >= 20) {
+        Alert.alert('Tag Limit', 'Maximum 20 tags allowed');
+        return;
+      }
+      if (trimmedTag.length > 30) {
+        Alert.alert('Tag Too Long', 'Tag must be less than 30 characters');
+        return;
+      }
+      setTags([...tags, trimmedTag]);
+      setTagInput('');
+    }
+  };
+
+  const handleRemoveTag = (tagToRemove: string) => {
+    setTags(tags.filter(tag => tag !== tagToRemove));
   };
 
   const renderSpace = (space: StoredSpace) => (
@@ -609,6 +658,15 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
             </View>
             {item.description && (
               <Text style={styles.itemDescription}>{item.description}</Text>
+            )}
+            {item.tags && item.tags.length > 0 && (
+              <View style={styles.itemTagsContainer}>
+                {item.tags.map((tag: string, index: number) => (
+                  <View key={index} style={styles.itemTag}>
+                    <Text style={styles.itemTagText}>{tag}</Text>
+                  </View>
+                ))}
+              </View>
             )}
             <Text style={styles.itemDate}>
               {new Date(item.createdAt).toLocaleDateString()}
@@ -806,6 +864,39 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                   </Text>
                 </TouchableOpacity>
               )}
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Tags</Text>
+                <View style={styles.tagInputRow}>
+                  <TextInput
+                    style={[styles.input, styles.tagInput]}
+                    value={tagInput}
+                    onChangeText={setTagInput}
+                    placeholder="Add tag"
+                    placeholderTextColor="#999"
+                    onSubmitEditing={handleAddTag}
+                    returnKeyType="done"
+                  />
+                  <TouchableOpacity
+                    style={styles.addTagButton}
+                    onPress={handleAddTag}
+                  >
+                    <Text style={styles.addTagButtonText}>+</Text>
+                  </TouchableOpacity>
+                </View>
+                {tags.length > 0 && (
+                  <View style={styles.tagsContainer}>
+                    {tags.map((tag, index) => (
+                      <View key={index} style={styles.tag}>
+                        <Text style={styles.tagText}>{tag}</Text>
+                        <TouchableOpacity onPress={() => handleRemoveTag(tag)}>
+                          <Text style={styles.tagRemove}>✕</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
             </ScrollView>
 
             <View style={styles.buttonContainer}>
@@ -885,6 +976,39 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                   >
                     <Text style={styles.photoButtonText}>+ Add Photo</Text>
                   </TouchableOpacity>
+                )}
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Tags</Text>
+                <View style={styles.tagInputRow}>
+                  <TextInput
+                    style={[styles.input, styles.tagInput]}
+                    value={tagInput}
+                    onChangeText={setTagInput}
+                    placeholder="Add tag"
+                    placeholderTextColor="#999"
+                    onSubmitEditing={handleAddTag}
+                    returnKeyType="done"
+                  />
+                  <TouchableOpacity
+                    style={styles.addTagButton}
+                    onPress={handleAddTag}
+                  >
+                    <Text style={styles.addTagButtonText}>+</Text>
+                  </TouchableOpacity>
+                </View>
+                {tags.length > 0 && (
+                  <View style={styles.tagsContainer}>
+                    {tags.map((tag, index) => (
+                      <View key={index} style={styles.tag}>
+                        <Text style={styles.tagText}>{tag}</Text>
+                        <TouchableOpacity onPress={() => handleRemoveTag(tag)}>
+                          <Text style={styles.tagRemove}>✕</Text>
+                        </TouchableOpacity>
+                      </View>
+                    ))}
+                  </View>
                 )}
               </View>
             </ScrollView>
@@ -1509,5 +1633,69 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#fff',
+  },
+  tagInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  tagInput: {
+    flex: 1,
+  },
+  addTagButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    backgroundColor: '#2196F3',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  addTagButtonText: {
+    fontSize: 24,
+    color: '#fff',
+    fontWeight: '300',
+  },
+  tagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 12,
+  },
+  tag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#E3F2FD',
+    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    gap: 6,
+  },
+  tagText: {
+    fontSize: 14,
+    color: '#1976D2',
+    fontWeight: '500',
+  },
+  tagRemove: {
+    fontSize: 16,
+    color: '#1976D2',
+    fontWeight: '600',
+  },
+  itemTagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 6,
+    marginBottom: 4,
+  },
+  itemTag: {
+    backgroundColor: '#E3F2FD',
+    borderRadius: 12,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+  },
+  itemTagText: {
+    fontSize: 11,
+    color: '#1976D2',
+    fontWeight: '500',
   },
 });

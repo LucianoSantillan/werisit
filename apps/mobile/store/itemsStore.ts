@@ -11,6 +11,7 @@ export interface StoredItem {
   name: string;
   description?: string;
   images?: string[];
+  tags?: string[];
   spaceId?: string;
   createdAt: string;
   deletedAt?: string;

@@ -17,6 +17,10 @@ export const createItemSchema = yup.object({
     .of(yup.string().required())
     .max(10, 'Maximum 10 images allowed')
     .optional(),
+  tags: yup.array()
+    .of(yup.string().trim().max(30, 'Tag must be less than 30 characters').required())
+    .max(20, 'Maximum 20 tags allowed')
+    .optional(),
 });
 
 export type CreateItemInput = yup.InferType<typeof createItemSchema>;

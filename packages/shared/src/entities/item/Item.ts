@@ -12,17 +12,20 @@ export class Item {
   readonly name: string;
   readonly description?: string;
   readonly images?: string[];
+  readonly tags?: string[];
 
   private constructor(
     id: string,
     name: string,
     description?: string,
-    images?: string[]
+    images?: string[],
+    tags?: string[]
   ) {
     this.id = id;
     this.name = name;
     this.description = description;
     this.images = images;
+    this.tags = tags;
   }
 
   /**
@@ -34,6 +37,7 @@ export class Item {
     name: string;
     description?: string;
     images?: string[];
+    tags?: string[];
   }): Promise<Item> {
     // Validate input using Yup schema
     await createItemSchema.validate(params, { abortEarly: false });
@@ -50,7 +54,8 @@ export class Item {
       id,
       params.name,
       params.description,
-      params.images
+      params.images,
+      params.tags
     );
   }
 
@@ -61,6 +66,7 @@ export class Item {
     name: string;
     description?: string;
     images?: string[];
+    tags?: string[];
   }): Promise<ValidationResult> {
     try {
       await createItemSchema.validate(params, { abortEarly: false });
@@ -91,6 +97,7 @@ export class Item {
       name: this.name,
       description: this.description,
       images: this.images,
+      tags: this.tags,
     };
   }
 }
