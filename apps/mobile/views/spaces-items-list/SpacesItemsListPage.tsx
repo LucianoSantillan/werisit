@@ -30,16 +30,53 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [editingItem, setEditingItem] = useState<StoredItem | null>(null);
   const [showActionMenu, setShowActionMenu] = useState(false);
+  const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
+  const [breadcrumbs, setBreadcrumbs] = useState<Array<{ id: string | null; name: string }>>([
+    { id: null, name: 'Home' }
+  ]);
 
   // Get items and spaces from Legend store reactively
   const items = itemsStore$.items.get();
   const spaces = spacesStore$.spaces.get();
 
-  // Filter items based on search query and exclude deleted items
+  // Filter spaces to show only children of current space (or root spaces if no current space)
+  const filteredSpaces = Object.values(spaces).filter((space) => {
+    // Exclude deleted spaces
+    if (space.deletedAt) return false;
+
+    // Show only spaces that belong to the current space
+    if (currentSpaceId === null) {
+      // At root level, show only spaces without a parent
+      if (space.parentSpaceId) return false;
+    } else {
+      // Inside a space, show only direct children
+      if (space.parentSpaceId !== currentSpaceId) return false;
+    }
+
+    // Apply search filter
+    if (!searchQuery.trim()) return true;
+
+    const query = searchQuery.toLowerCase();
+    const nameMatch = space.name.toLowerCase().includes(query);
+
+    return nameMatch;
+  });
+
+  // Filter items to show only items in current space
   const filteredItems = Object.values(items).filter((item) => {
     // Exclude deleted items
     if (item.deletedAt) return false;
 
+    // Show only items that belong to the current space
+    if (currentSpaceId === null) {
+      // At root level, show only items without a space
+      if (item.spaceId) return false;
+    } else {
+      // Inside a space, show only items in this space
+      if (item.spaceId !== currentSpaceId) return false;
+    }
+
+    // Apply search filter
     if (!searchQuery.trim()) return true;
 
     const query = searchQuery.toLowerCase();
@@ -47,19 +84,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     const descriptionMatch = item.description?.toLowerCase().includes(query) || false;
 
     return nameMatch || descriptionMatch;
-  });
-
-  // Filter spaces based on search query and exclude deleted spaces
-  const filteredSpaces = Object.values(spaces).filter((space) => {
-    // Exclude deleted spaces
-    if (space.deletedAt) return false;
-
-    if (!searchQuery.trim()) return true;
-
-    const query = searchQuery.toLowerCase();
-    const nameMatch = space.name.toLowerCase().includes(query);
-
-    return nameMatch;
   });
 
   // Combine spaces and items for display (spaces first, then items)
@@ -119,6 +143,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       // Save to Legend store (offline-first local storage)
       itemsStoreHelpers.addItem({
         ...item.toJSON(),
+        spaceId: currentSpaceId || undefined,
         createdAt: new Date().toISOString(),
       });
 
@@ -209,13 +234,14 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   const handleSaveSpace = async () => {
     try {
-      console.log('handleSaveSpace called with name:', name, 'imageUrl:', imageUrl);
+      console.log('handleSaveSpace called with name:', name, 'imageUrl:', imageUrl, 'currentSpaceId:', currentSpaceId);
 
       // Validate space before saving
       console.log('About to validate space...');
       const validationResult = await Space.validate({
         name,
         image: imageUrl || undefined,
+        parentSpaceId: currentSpaceId || undefined,
       });
 
       console.log('Validation result:', validationResult);
@@ -229,11 +255,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       }
 
       // Create the space using the aggregate
-      console.log('Creating space with params:', { name, image: imageUrl || undefined });
+      console.log('Creating space with params:', { name, image: imageUrl || undefined, parentSpaceId: currentSpaceId || undefined });
 
       const space = await Space.create({
         name,
         image: imageUrl || undefined,
+        parentSpaceId: currentSpaceId || undefined,
       });
 
       console.log('Space created successfully:', space.toJSON());
@@ -261,6 +288,17 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setSpaceModalVisible(false);
     setName('');
     setImageUrl('');
+  };
+
+  const handleNavigateToSpace = (space: StoredSpace) => {
+    setCurrentSpaceId(space.id);
+    setBreadcrumbs([...breadcrumbs, { id: space.id, name: space.name }]);
+  };
+
+  const handleBreadcrumbPress = (index: number) => {
+    const crumb = breadcrumbs[index];
+    setCurrentSpaceId(crumb.id);
+    setBreadcrumbs(breadcrumbs.slice(0, index + 1));
   };
 
   const pickImage = async () => {
@@ -322,7 +360,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     <View style={styles.spaceCard}>
       <TouchableOpacity
         style={styles.spaceContent}
-        onPress={() => {/* TODO: Navigate to space */}}
+        onPress={() => handleNavigateToSpace(space)}
         activeOpacity={0.7}
       >
         <View style={styles.spaceHeader}>
@@ -390,12 +428,33 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Breadcrumb Navigation */}
+      <View style={styles.breadcrumbContainer}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          {breadcrumbs.map((crumb, index) => (
+            <View key={`${crumb.id}-${index}`} style={styles.breadcrumbItem}>
+              <TouchableOpacity onPress={() => handleBreadcrumbPress(index)}>
+                <Text style={[
+                  styles.breadcrumbText,
+                  index === breadcrumbs.length - 1 && styles.breadcrumbTextActive
+                ]}>
+                  {crumb.name}
+                </Text>
+              </TouchableOpacity>
+              {index < breadcrumbs.length - 1 && (
+                <Text style={styles.breadcrumbSeparator}> / </Text>
+              )}
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+
       <View style={styles.searchContainer}>
         <TextInput
           style={styles.searchInput}
           value={searchQuery}
           onChangeText={setSearchQuery}
-          placeholder="Search items..."
+          placeholder="Search..."
           placeholderTextColor="#999"
         />
         {searchQuery.length > 0 && (
@@ -697,6 +756,32 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f5f5f5',
+  },
+  breadcrumbContainer: {
+    backgroundColor: '#fff',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+    maxHeight: 50,
+  },
+  breadcrumbItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  breadcrumbText: {
+    fontSize: 14,
+    color: '#2196F3',
+    fontWeight: '500',
+  },
+  breadcrumbTextActive: {
+    color: '#333',
+    fontWeight: '600',
+  },
+  breadcrumbSeparator: {
+    fontSize: 14,
+    color: '#999',
+    marginHorizontal: 4,
   },
   searchContainer: {
     backgroundColor: '#fff',
