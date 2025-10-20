@@ -21,6 +21,7 @@ import { observer } from '@legendapp/state/react';
 import { itemsStore$, itemsStoreHelpers, StoredItem } from '../../store/itemsStore';
 import { spacesStore$, spacesStoreHelpers, StoredSpace } from '../../store/spacesStore';
 import { analyzeImageForItem } from '../../services/openai';
+import * as ImageManipulator from 'expo-image-manipulator';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -484,6 +485,38 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     );
   };
 
+  /**
+   * Compress and resize image for storage and AI analysis
+   * Reduces storage space and OpenAI API costs
+   */
+  const compressImage = async (uri: string): Promise<string> => {
+    try {
+      console.log('[compressImage] Original image URI:', uri);
+
+      // Resize to 512px to save storage and reduce AI costs
+      const result = await ImageManipulator.manipulateAsync(
+        uri,
+        [{ resize: { width: 512 } }], // Height auto-calculated
+        {
+          format: ImageManipulator.SaveFormat.JPEG,
+          compress: 0.7,
+        }
+      );
+
+      console.log('[compressImage] Compressed image:', {
+        uri: result.uri,
+        width: result.width,
+        height: result.height,
+      });
+
+      return result.uri;
+    } catch (error) {
+      console.error('[compressImage] Error compressing image:', error);
+      // If compression fails, return original URI
+      return uri;
+    }
+  };
+
   const pickImage = async () => {
     const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -500,7 +533,9 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     });
 
     if (!result.canceled) {
-      setImageUrl(result.assets[0].uri);
+      // Compress image to reduce storage and AI costs
+      const compressedImage = await compressImage(result.assets[0].uri);
+      setImageUrl(compressedImage);
     }
   };
 
@@ -519,7 +554,9 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     });
 
     if (!result.canceled) {
-      setImageUrl(result.assets[0].uri);
+      // Compress image to reduce storage and AI costs
+      const compressedImage = await compressImage(result.assets[0].uri);
+      setImageUrl(compressedImage);
     }
   };
 

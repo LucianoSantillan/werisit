@@ -16,11 +16,12 @@ async function imageUriToBase64(uri: string): Promise<string> {
   try {
     console.log('[imageUriToBase64] Starting conversion for URI:', uri);
 
-    // Use expo-image-manipulator to convert to base64
+    // Image is already compressed to 512px by the UI (see compressImage in SpacesItemsListPage)
+    // Just convert to base64 here
     const manipResult = await ImageManipulator.manipulateAsync(
       uri,
-      [], // No transformations needed
-      { base64: true, format: ImageManipulator.SaveFormat.JPEG, compress: 0.8 }
+      [], // No resize needed - already done
+      { base64: true, format: ImageManipulator.SaveFormat.JPEG, compress: 0.7 }
     );
 
     if (!manipResult.base64) {
@@ -28,7 +29,11 @@ async function imageUriToBase64(uri: string): Promise<string> {
       throw new Error('Failed to convert image to base64');
     }
 
-    console.log('[imageUriToBase64] Successfully converted to base64, length:', manipResult.base64.length);
+    const sizeKB = Math.round(manipResult.base64.length / 1024);
+    console.log('[imageUriToBase64] Successfully converted to base64');
+    console.log(`[imageUriToBase64] Size: ${sizeKB}KB (${manipResult.width}x${manipResult.height}px)`);
+    console.log(`[imageUriToBase64] Estimated cost: ~$0.0025 per analysis`);
+
     return manipResult.base64;
   } catch (error) {
     console.error('[imageUriToBase64] Error converting image to base64:', error);
