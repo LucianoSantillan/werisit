@@ -3,7 +3,6 @@ import * as ImageManipulator from 'expo-image-manipulator';
 
 export interface AIImageAnalysisResult {
   name: string;
-  description: string;
   tags?: string[];
 }
 
@@ -48,9 +47,9 @@ async function imageUriToBase64(uri: string): Promise<string> {
 }
 
 /**
- * Analyzes an image using GPT-4o Vision and generates a name and description
+ * Analyzes an image using GPT-4o Vision and generates a name and tags
  * @param imageUri - The URI of the image to analyze
- * @returns Promise with generated name and description
+ * @returns Promise with generated name and tags
  */
 export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnalysisResult> {
   try {
@@ -72,7 +71,7 @@ export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnal
           content: [
             {
               type: 'text',
-              text: 'Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Una breve descripción (máximo 200 caracteres)\n3. Entre 3 y 5 etiquetas (tags) relevantes en español para facilitar búsquedas futuras\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "description": "...", "tags": ["tag1", "tag2", "tag3"]}\n\nIMPORTANTE: La respuesta debe ser en español. Las etiquetas deben ser palabras clave simples y útiles para búsquedas.'
+              text: 'Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Entre 3 y 5 etiquetas (tags) relevantes en español para facilitar búsquedas futuras\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "tags": ["tag1", "tag2", "tag3"]}\n\nIMPORTANTE:\n- La respuesta debe ser en español\n- Las etiquetas deben ser palabras clave simples y útiles para búsquedas\n- Las etiquetas NO deben repetir palabras que ya están en el nombre\n- Las etiquetas deben ampliar las posibilidades de búsqueda con términos relacionados, categorías, colores, materiales, usos, etc.'
             },
             {
               type: 'image_url',
@@ -139,7 +138,6 @@ export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnal
 
     const finalResult = {
       name: result.name || 'Unnamed Item',
-      description: result.description || '',
       tags: result.tags || [],
     };
 

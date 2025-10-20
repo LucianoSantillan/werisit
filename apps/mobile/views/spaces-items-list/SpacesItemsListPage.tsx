@@ -592,14 +592,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
       // Pre-fill the form with AI suggestions
       setName(result.name);
-      setDescription(result.description);
       if (result.tags && result.tags.length > 0) {
         setTags(result.tags);
       }
 
       Alert.alert(
         'AI Suggestions Ready',
-        'The name, description, and tags have been filled with AI suggestions. You can edit them before saving.',
+        'The name and tags have been filled with AI suggestions. You can edit them before saving.',
         [{ text: 'OK' }]
       );
     } catch (error) {
