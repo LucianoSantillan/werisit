@@ -13,6 +13,7 @@ export interface StoredItem {
   images?: string[];
   tags?: string[];
   spaceId?: string;
+  retired?: boolean;
   createdAt: string;
   deletedAt?: string;
 }
@@ -101,5 +102,16 @@ export const itemsStoreHelpers = {
   // Get items count
   getCount: () => {
     return Object.keys(itemsStore$.items.get()).length;
+  },
+
+  // Toggle retired state
+  toggleRetired: (id: string) => {
+    const currentItem = itemsStore$.items[id].get();
+    if (currentItem) {
+      itemsStore$.items[id].set({
+        ...currentItem,
+        retired: !currentItem.retired,
+      });
+    }
   },
 };

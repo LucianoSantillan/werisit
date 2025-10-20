@@ -13,6 +13,7 @@ import {
   Alert,
   FlatList,
   Dimensions,
+  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -33,6 +34,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [imageUrl, setImageUrl] = useState('');
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
+  const [retired, setRetired] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [editingItem, setEditingItem] = useState<StoredItem | null>(null);
   const [editingSpace, setEditingSpace] = useState<StoredSpace | null>(null);
@@ -130,6 +132,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setDescription(item.description || '');
     setImageUrl(item.images?.[0] || '');
     setTags(item.tags || []);
+    setRetired(item.retired || false);
     setEditModalVisible(true);
   };
 
@@ -224,6 +227,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         description: description || undefined,
         images,
         tags: tags.length > 0 ? tags : undefined,
+        retired,
       };
       console.log('[handleUpdate] Update payload:', updates);
 
@@ -250,6 +254,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setImageUrl('');
     setTags([]);
     setTagInput('');
+    setRetired(false);
   };
 
   const handleDeletePress = (item: StoredItem) => {
@@ -837,7 +842,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setItemActionsModalVisible(true);
   };
 
-  const handleItemAction = (action: 'edit' | 'move' | 'delete') => {
+  const handleItemAction = (action: 'edit' | 'move' | 'retire' | 'delete') => {
     if (!selectedItem) return;
 
     setItemActionsModalVisible(false);
@@ -847,6 +852,10 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     } else if (action === 'move') {
       setItemToMove(selectedItem);
       setMoveItemModalVisible(true);
+    } else if (action === 'retire') {
+      itemsStoreHelpers.toggleRetired(selectedItem.id);
+      const newState = !selectedItem.retired;
+      Alert.alert('Success', `Item marked as ${newState ? 'retired/taken' : 'active'}!`);
     } else if (action === 'delete') {
       handleDeletePress(selectedItem);
     }
@@ -856,6 +865,11 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   const renderItem = ({ item }: { item: any }) => (
     <View style={styles.itemCard}>
+      {item.retired && (
+        <View style={styles.retiredBadge}>
+          <Text style={styles.retiredBadgeText}>📤</Text>
+        </View>
+      )}
       <TouchableOpacity
         style={styles.itemContent}
         onPress={() => handleEditPress(item)}
@@ -870,7 +884,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           )}
           <View style={styles.cardContentRight}>
             <View style={styles.itemHeader}>
-              <Text style={styles.itemName}>{item.name}</Text>
+              <Text style={[styles.itemName, item.retired && styles.itemNameRetired]}>{item.name}</Text>
               <Text style={styles.editIcon}>✎</Text>
             </View>
             {item.description && (
@@ -1228,6 +1242,23 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                   </View>
                 )}
               </View>
+
+              <View style={styles.inputContainer}>
+                <View style={styles.switchRow}>
+                  <View style={styles.switchLabelContainer}>
+                    <Text style={styles.label}>Retired/Taken</Text>
+                    <Text style={styles.switchDescription}>
+                      Item temporarily out for use
+                    </Text>
+                  </View>
+                  <Switch
+                    value={retired}
+                    onValueChange={setRetired}
+                    trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
+                    thumbColor={retired ? '#2196F3' : '#f4f3f4'}
+                  />
+                </View>
+              </View>
             </ScrollView>
 
             <View style={styles.buttonContainer}>
@@ -1443,6 +1474,19 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
             >
               <Text style={styles.itemActionIcon}>📁</Text>
               <Text style={styles.itemActionText}>Move to Space</Text>
+            </TouchableOpacity>
+
+            <View style={styles.itemActionDivider} />
+
+            <TouchableOpacity
+              style={styles.itemActionButton}
+              onPress={() => handleItemAction('retire')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIcon}>{selectedItem?.retired ? '↩' : '📤'}</Text>
+              <Text style={styles.itemActionText}>
+                {selectedItem?.retired ? 'Mark as Active' : 'Mark as Retired'}
+              </Text>
             </TouchableOpacity>
 
             <View style={styles.itemActionDivider} />
@@ -1845,10 +1889,26 @@ const styles = StyleSheet.create({
     color: '#333',
     flex: 1,
   },
+  itemNameRetired: {
+    color: '#999',
+  },
   editIcon: {
     fontSize: 18,
     color: '#2196F3',
     marginLeft: 8,
+  },
+  retiredBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(255, 152, 0, 0.15)',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    zIndex: 1,
+  },
+  retiredBadgeText: {
+    fontSize: 14,
   },
   itemDescription: {
     fontSize: 14,
@@ -2227,5 +2287,20 @@ const styles = StyleSheet.create({
   itemActionDivider: {
     height: 1,
     backgroundColor: '#e0e0e0',
+  },
+  switchRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 8,
+  },
+  switchLabelContainer: {
+    flex: 1,
+    marginRight: 16,
+  },
+  switchDescription: {
+    fontSize: 12,
+    color: '#999',
+    marginTop: 4,
   },
 });
