@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { JSX, useState } from 'react';
 import {
   StyleSheet,
   View,
@@ -43,6 +43,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   ]);
   const [fullScreenImageUrl, setFullScreenImageUrl] = useState<string | null>(null);
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
+  const [moveItemModalVisible, setMoveItemModalVisible] = useState(false);
+  const [itemToMove, setItemToMove] = useState<StoredItem | null>(null);
+  const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
+  const [itemActionsModalVisible, setItemActionsModalVisible] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<StoredItem | null>(null);
+  const [moveSpaceModalVisible, setMoveSpaceModalVisible] = useState(false);
+  const [spaceToMove, setSpaceToMove] = useState<StoredSpace | null>(null);
 
   // Get items and spaces from Legend store reactively
   const items = itemsStore$.items.get();
@@ -363,26 +370,29 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setBreadcrumbs(breadcrumbs.slice(0, index + 1));
   };
 
+  const [spaceActionsModalVisible, setSpaceActionsModalVisible] = useState(false);
+  const [selectedSpace, setSelectedSpace] = useState<StoredSpace | null>(null);
+
   const handleSpaceLongPress = (space: StoredSpace) => {
-    Alert.alert(
-      space.name,
-      'Choose an action',
-      [
-        {
-          text: 'Edit',
-          onPress: () => handleEditSpace(space),
-        },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => handleDeleteSpace(space),
-        },
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-      ]
-    );
+    setSelectedSpace(space);
+    setSpaceActionsModalVisible(true);
+  };
+
+  const handleSpaceAction = (action: 'edit' | 'move' | 'delete') => {
+    if (!selectedSpace) return;
+
+    setSpaceActionsModalVisible(false);
+
+    if (action === 'edit') {
+      handleEditSpace(selectedSpace);
+    } else if (action === 'move') {
+      setSpaceToMove(selectedSpace);
+      setMoveSpaceModalVisible(true);
+    } else if (action === 'delete') {
+      handleDeleteSpace(selectedSpace);
+    }
+
+    setSelectedSpace(null);
   };
 
   const handleEditSpace = (space: StoredSpace) => {
@@ -632,6 +642,154 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setTags(tags.filter(tag => tag !== tagToRemove));
   };
 
+  const toggleSpaceExpansion = (spaceId: string) => {
+    setExpandedSpaces(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(spaceId)) {
+        newSet.delete(spaceId);
+      } else {
+        newSet.add(spaceId);
+      }
+      return newSet;
+    });
+  };
+
+  const handleMoveItem = (targetSpaceId: string | null) => {
+    if (!itemToMove) return;
+
+    // Check if trying to move to current location
+    const currentSpaceId = itemToMove.spaceId || null;
+    if (currentSpaceId === targetSpaceId) {
+      Alert.alert('Already There', 'This item is already in this location.');
+      return;
+    }
+
+    itemsStoreHelpers.updateItem(itemToMove.id, {
+      spaceId: targetSpaceId || undefined,
+    });
+
+    Alert.alert('Success', `Item moved to ${targetSpaceId ? spaces[targetSpaceId]?.name : 'Home'}!`);
+    setMoveItemModalVisible(false);
+    setItemToMove(null);
+  };
+
+  const isDescendantOf = (childId: string, potentialAncestorId: string): boolean => {
+    let currentId: string | undefined = childId;
+
+    while (currentId) {
+      if (currentId === potentialAncestorId) {
+        return true;
+      }
+      currentId = spaces[currentId]?.parentSpaceId;
+    }
+
+    return false;
+  };
+
+  const handleMoveSpace = (targetSpaceId: string | null) => {
+    if (!spaceToMove) return;
+
+    // Check if trying to move to current location
+    const currentParentId = spaceToMove.parentSpaceId || null;
+    if (currentParentId === targetSpaceId) {
+      Alert.alert('Already There', 'This space is already in this location.');
+      return;
+    }
+
+    // Prevent moving a space into itself
+    if (targetSpaceId === spaceToMove.id) {
+      Alert.alert('Invalid Move', 'Cannot move a space into itself.');
+      return;
+    }
+
+    // Prevent moving a space into one of its descendants (circular reference)
+    if (targetSpaceId && isDescendantOf(targetSpaceId, spaceToMove.id)) {
+      Alert.alert('Invalid Move', 'Cannot move a space into one of its own child spaces.');
+      return;
+    }
+
+    spacesStoreHelpers.updateSpace(spaceToMove.id, {
+      parentSpaceId: targetSpaceId || undefined,
+    });
+
+    Alert.alert('Success', `Space moved to ${targetSpaceId ? spaces[targetSpaceId]?.name : 'Home'}!`);
+    setMoveSpaceModalVisible(false);
+    setSpaceToMove(null);
+  };
+
+  const buildSpaceTree = () => {
+    // Get root spaces (no parent)
+    const rootSpaces = Object.values(spaces).filter(
+      space => !space.deletedAt && !space.parentSpaceId
+    );
+
+    return rootSpaces;
+  };
+
+  const getChildSpaces = (parentId: string): StoredSpace[] => {
+    return Object.values(spaces).filter(
+      space => !space.deletedAt && space.parentSpaceId === parentId
+    );
+  };
+
+  const renderSpaceTreeItem = (space: StoredSpace, depth: number = 0): JSX.Element => {
+    const childSpaces = getChildSpaces(space.id);
+    const hasChildren = childSpaces.length > 0;
+    const isExpanded = expandedSpaces.has(space.id);
+
+    // Check if this is the current space for item or space being moved
+    const isCurrentSpaceForItem = itemToMove?.spaceId === space.id;
+    const isCurrentSpaceForSpace = spaceToMove?.parentSpaceId === space.id;
+    const isSpaceBeingMoved = spaceToMove?.id === space.id;
+    const isDescendantOfMovingSpace = spaceToMove ? isDescendantOf(space.id, spaceToMove.id) : false;
+
+    const showAsCurrent = isCurrentSpaceForItem || isCurrentSpaceForSpace;
+    const showAsInvalid = isSpaceBeingMoved || isDescendantOfMovingSpace;
+
+    return (
+      <View key={space.id}>
+        <TouchableOpacity
+          style={[
+            styles.spaceTreeItem,
+            { paddingLeft: 16 + depth * 20 },
+            (showAsCurrent || showAsInvalid) && styles.spaceTreeItemCurrent,
+          ]}
+          onPress={() => {
+            if (itemToMove) {
+              handleMoveItem(space.id);
+            } else if (spaceToMove) {
+              handleMoveSpace(space.id);
+            }
+          }}
+        >
+          <View style={styles.spaceTreeItemContent}>
+            {hasChildren && (
+              <TouchableOpacity
+                onPress={() => toggleSpaceExpansion(space.id)}
+                style={styles.expandButton}
+              >
+                <Text style={styles.expandIcon}>{isExpanded ? '▼' : '▶'}</Text>
+              </TouchableOpacity>
+            )}
+            {!hasChildren && <View style={styles.expandButtonPlaceholder} />}
+            <Text style={styles.spaceTreeIcon}>📁</Text>
+            <Text style={[styles.spaceTreeName, (showAsCurrent || showAsInvalid) && styles.spaceTreeNameCurrent]}>
+              {space.name}
+            </Text>
+            {showAsCurrent && <Text style={styles.currentBadge}>(current)</Text>}
+            {isSpaceBeingMoved && <Text style={styles.currentBadge}>(this space)</Text>}
+            {isDescendantOfMovingSpace && <Text style={styles.currentBadge}>(child)</Text>}
+          </View>
+        </TouchableOpacity>
+        {hasChildren && isExpanded && (
+          <View>
+            {childSpaces.map(childSpace => renderSpaceTreeItem(childSpace, depth + 1))}
+          </View>
+        )}
+      </View>
+    );
+  };
+
   const renderSpace = (space: StoredSpace) => (
     <View style={styles.spaceCard}>
       <TouchableOpacity
@@ -674,11 +832,34 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     </View>
   );
 
+  const handleItemLongPress = (item: StoredItem) => {
+    setSelectedItem(item);
+    setItemActionsModalVisible(true);
+  };
+
+  const handleItemAction = (action: 'edit' | 'move' | 'delete') => {
+    if (!selectedItem) return;
+
+    setItemActionsModalVisible(false);
+
+    if (action === 'edit') {
+      handleEditPress(selectedItem);
+    } else if (action === 'move') {
+      setItemToMove(selectedItem);
+      setMoveItemModalVisible(true);
+    } else if (action === 'delete') {
+      handleDeletePress(selectedItem);
+    }
+
+    setSelectedItem(null);
+  };
+
   const renderItem = ({ item }: { item: any }) => (
     <View style={styles.itemCard}>
       <TouchableOpacity
         style={styles.itemContent}
         onPress={() => handleEditPress(item)}
+        onLongPress={() => handleItemLongPress(item)}
         activeOpacity={0.7}
       >
         <View style={styles.cardRow}>
@@ -1228,6 +1409,182 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
+
+      <Modal
+        visible={itemActionsModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setItemActionsModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.itemActionsOverlay}
+          activeOpacity={1}
+          onPress={() => {
+            setItemActionsModalVisible(false);
+            setSelectedItem(null);
+          }}
+        >
+          <View style={styles.itemActionsMenu}>
+            <TouchableOpacity
+              style={styles.itemActionButton}
+              onPress={() => handleItemAction('edit')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIcon}>✎</Text>
+              <Text style={styles.itemActionText}>Edit</Text>
+            </TouchableOpacity>
+
+            <View style={styles.itemActionDivider} />
+
+            <TouchableOpacity
+              style={styles.itemActionButton}
+              onPress={() => handleItemAction('move')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIcon}>📁</Text>
+              <Text style={styles.itemActionText}>Move to Space</Text>
+            </TouchableOpacity>
+
+            <View style={styles.itemActionDivider} />
+
+            <TouchableOpacity
+              style={[styles.itemActionButton, styles.itemActionButtonDanger]}
+              onPress={() => handleItemAction('delete')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIconDanger}>🗑</Text>
+              <Text style={styles.itemActionTextDanger}>Delete</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      <Modal
+        visible={spaceActionsModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setSpaceActionsModalVisible(false)}
+      >
+        <TouchableOpacity
+          style={styles.itemActionsOverlay}
+          activeOpacity={1}
+          onPress={() => {
+            setSpaceActionsModalVisible(false);
+            setSelectedSpace(null);
+          }}
+        >
+          <View style={styles.itemActionsMenu}>
+            <TouchableOpacity
+              style={styles.itemActionButton}
+              onPress={() => handleSpaceAction('edit')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIcon}>✎</Text>
+              <Text style={styles.itemActionText}>Edit</Text>
+            </TouchableOpacity>
+
+            <View style={styles.itemActionDivider} />
+
+            <TouchableOpacity
+              style={styles.itemActionButton}
+              onPress={() => handleSpaceAction('move')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIcon}>📁</Text>
+              <Text style={styles.itemActionText}>Move to Space</Text>
+            </TouchableOpacity>
+
+            <View style={styles.itemActionDivider} />
+
+            <TouchableOpacity
+              style={[styles.itemActionButton, styles.itemActionButtonDanger]}
+              onPress={() => handleSpaceAction('delete')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIconDanger}>🗑</Text>
+              <Text style={styles.itemActionTextDanger}>Delete</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      <Modal
+        visible={moveItemModalVisible}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setMoveItemModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.spaceTreeModal}>
+            <View style={styles.spaceTreeHeader}>
+              <Text style={styles.spaceTreeTitle}>Move to Space</Text>
+              <TouchableOpacity onPress={() => setMoveItemModalVisible(false)}>
+                <Text style={styles.spaceTreeCloseButton}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.spaceTreeScrollView}>
+              <TouchableOpacity
+                style={[
+                  styles.spaceTreeItem,
+                  !itemToMove?.spaceId && styles.spaceTreeItemCurrent,
+                ]}
+                onPress={() => handleMoveItem(null)}
+              >
+                <View style={styles.spaceTreeItemContent}>
+                  <View style={styles.expandButtonPlaceholder} />
+                  <Text style={styles.spaceTreeIcon}>🏠</Text>
+                  <Text style={[styles.spaceTreeName, !itemToMove?.spaceId && styles.spaceTreeNameCurrent]}>
+                    Home
+                  </Text>
+                  {!itemToMove?.spaceId && <Text style={styles.currentBadge}>(current)</Text>}
+                </View>
+              </TouchableOpacity>
+
+              {buildSpaceTree().map(space => renderSpaceTreeItem(space, 0))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={moveSpaceModalVisible}
+        transparent={true}
+        animationType="slide"
+        onRequestClose={() => setMoveSpaceModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.spaceTreeModal}>
+            <View style={styles.spaceTreeHeader}>
+              <Text style={styles.spaceTreeTitle}>Move Space</Text>
+              <TouchableOpacity onPress={() => setMoveSpaceModalVisible(false)}>
+                <Text style={styles.spaceTreeCloseButton}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.spaceTreeScrollView}>
+              <TouchableOpacity
+                style={[
+                  styles.spaceTreeItem,
+                  !spaceToMove?.parentSpaceId && styles.spaceTreeItemCurrent,
+                ]}
+                onPress={() => handleMoveSpace(null)}
+              >
+                <View style={styles.spaceTreeItemContent}>
+                  <View style={styles.expandButtonPlaceholder} />
+                  <Text style={styles.spaceTreeIcon}>🏠</Text>
+                  <Text style={[styles.spaceTreeName, !spaceToMove?.parentSpaceId && styles.spaceTreeNameCurrent]}>
+                    Home
+                  </Text>
+                  {!spaceToMove?.parentSpaceId && <Text style={styles.currentBadge}>(current)</Text>}
+                </View>
+              </TouchableOpacity>
+
+              {buildSpaceTree().map(space => renderSpaceTreeItem(space, 0))}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 });
@@ -1733,5 +2090,142 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#1976D2',
     fontWeight: '500',
+  },
+  spaceTreeModal: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    maxHeight: '70%',
+    marginTop: 'auto',
+    width: '100%',
+    elevation: 5,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: -2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  spaceTreeHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e0e0e0',
+  },
+  spaceTreeTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#333',
+  },
+  spaceTreeCloseButton: {
+    fontSize: 28,
+    color: '#666',
+    fontWeight: '300',
+  },
+  spaceTreeScrollView: {
+    maxHeight: '100%',
+  },
+  spaceTreeItem: {
+    paddingVertical: 12,
+    paddingRight: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+  },
+  spaceTreeItemCurrent: {
+    backgroundColor: '#f5f5f5',
+    opacity: 0.6,
+  },
+  spaceTreeItemContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  expandButton: {
+    width: 24,
+    height: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: 4,
+  },
+  expandButtonPlaceholder: {
+    width: 24,
+    height: 24,
+    marginRight: 4,
+  },
+  expandIcon: {
+    fontSize: 12,
+    color: '#666',
+  },
+  spaceTreeIcon: {
+    fontSize: 20,
+    marginRight: 8,
+  },
+  spaceTreeName: {
+    fontSize: 16,
+    color: '#333',
+    fontWeight: '500',
+    flex: 1,
+  },
+  spaceTreeNameCurrent: {
+    color: '#999',
+  },
+  currentBadge: {
+    fontSize: 12,
+    color: '#999',
+    fontStyle: 'italic',
+    marginLeft: 8,
+  },
+  itemActionsOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  itemActionsMenu: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    minWidth: 200,
+    overflow: 'hidden',
+    elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+  },
+  itemActionButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 20,
+    gap: 12,
+  },
+  itemActionButtonDanger: {
+    // No special background, just text color change
+  },
+  itemActionIcon: {
+    fontSize: 20,
+  },
+  itemActionIconDanger: {
+    fontSize: 20,
+  },
+  itemActionText: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#333',
+  },
+  itemActionTextDanger: {
+    fontSize: 16,
+    fontWeight: '500',
+    color: '#ff4444',
+  },
+  itemActionDivider: {
+    height: 1,
+    backgroundColor: '#e0e0e0',
   },
 });
