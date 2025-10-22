@@ -267,7 +267,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           style: 'destructive',
           onPress: () => {
             itemsStoreHelpers.markAsDeleted(item.id);
-            Alert.alert('Success', 'Item deleted successfully!');
           },
         },
       ]
@@ -902,15 +901,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           </View>
         </View>
       </TouchableOpacity>
-      <View style={styles.itemActions}>
-        <TouchableOpacity
-          style={styles.deleteButton}
-          onPress={() => handleDeletePress(item)}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.deleteButtonText}>Delete</Text>
-        </TouchableOpacity>
-      </View>
     </View>
   );
 

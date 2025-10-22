@@ -1,0 +1,63 @@
+appId: com.anonymous.mobile
+---
+# Clear app data to start fresh
+- clearState
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 30000
+
+# Step 1: Create an item first
+- tapOn:
+    text: "+"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "+ Add Item"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "Name"
+- inputText: "Item To Delete"
+
+- hideKeyboard
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+- tapOn: "Save"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# Step 2: Verify item was created
+- assertVisible: "Item To Delete"
+
+# Step 3: Long press on the item to open context menu
+- longPressOn: "Item To Delete"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Step 4: Verify delete option appears
+- assertVisible: "Delete"
+
+# Step 5: Tap delete button in context menu
+- tapOn: "Delete"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Step 6: Confirm deletion in alert dialog
+- tapOn: "Delete"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Step 7: Verify item was deleted
+- assertNotVisible: "Item To Delete"
+
+# Step 8: Verify we're back in empty state
+- assertVisible: "No spaces or items yet"
