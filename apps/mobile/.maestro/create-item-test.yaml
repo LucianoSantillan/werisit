@@ -1,0 +1,50 @@
+appId: com.anonymous.mobile
+---
+# Clear app data to start fresh
+- clearState
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 30000
+
+# Step 1: Verify initial state
+- assertVisible: "No spaces or items yet"
+
+# Step 2: Open the add item modal
+- tapOn:
+    text: "+"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "+ Add Item"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Step 3: Verify modal opened
+- assertVisible: "Save"
+- assertVisible: "Cancel"
+
+# Step 4: Fill in the item name
+- tapOn: "Name"
+- inputText: "Test Item E2E"
+
+# Step 5: Hide keyboard to reveal Save button
+- hideKeyboard
+
+# Step 5b: Wait for stylus popup to disappear
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Step 6: Save the item (without photo since camera is complex in E2E)
+- tapOn: "Save"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# Step 7: Verify the item was created and appears in the list
+- assertVisible: "Test Item E2E"
+
+# Step 8: Verify we're no longer in empty state
+- assertNotVisible: "No spaces or items yet"

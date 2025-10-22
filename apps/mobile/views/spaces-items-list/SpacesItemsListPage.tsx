@@ -177,8 +177,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       // Save to Legend store (offline-first local storage)
       itemsStoreHelpers.addItem(itemToSave);
 
-      Alert.alert('Success', 'Item saved locally!');
-
       // Reset form and close modal
       setModalVisible(false);
       setName('');
@@ -741,6 +739,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     const childSpaces = getChildSpaces(space.id);
     const hasChildren = childSpaces.length > 0;
     const isExpanded = expandedSpaces.has(space.id);
+    
 
     // Check if this is the current space for item or space being moved
     const isCurrentSpaceForItem = itemToMove?.spaceId === space.id;
