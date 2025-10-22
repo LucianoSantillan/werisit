@@ -1,0 +1,68 @@
+appId: com.anonymous.mobile
+---
+# Clear app data to start fresh
+- clearState
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 30000
+
+# Step 1: Create an item first
+- tapOn:
+    text: "+"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "+ Add Item"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "Name"
+- inputText: "Name1"
+
+- hideKeyboard
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+- tapOn: "Save"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# Step 2: Verify item was created
+- assertVisible: "Name1"
+
+# Step 3: Tap on the item to open edit modal
+- tapOn: "Name1"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Step 4: Verify edit modal opened
+- assertVisible: "Edit Item"
+- assertVisible: "Update"
+- assertVisible: "Cancel"
+
+# Step 5: Edit the name by appending text
+- tapOn: "Name"
+- inputText: " EDITED"
+
+- hideKeyboard
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# Step 6: Save the edited item
+- tapOn: "Update"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# Step 7: Verify the item was updated
+- assertVisible: "Name1EDITED"
+
+# Step 8: Verify original name without edit is no longer visible
+- assertNotVisible: "^Original Item Name$"

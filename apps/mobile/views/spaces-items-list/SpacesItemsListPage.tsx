@@ -234,8 +234,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
       console.log('[handleUpdate] Item updated in store');
 
-      Alert.alert('Success', 'Item updated successfully!');
-
       // Reset form and close modal
       handleEditCancel();
     } catch (error) {
