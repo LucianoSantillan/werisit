@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import SpacesItemsListPage from './views/spaces-items-list';
+import SpacesItemsListPage from './src/pages/spaces-items-list';
 
 export default function App() {
   return (

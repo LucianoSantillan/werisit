@@ -1,0 +1,115 @@
+import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
+import { StoredSpace } from '../../features/spaces/spacesStore';
+
+interface SpaceCardProps {
+  space: StoredSpace;
+  onPress: (space: StoredSpace) => void;
+  onLongPress: (space: StoredSpace) => void;
+  onImagePress: (imageUrl: string) => void;
+}
+
+export function SpaceCard({ space, onPress, onLongPress, onImagePress }: SpaceCardProps) {
+  return (
+    <View style={styles.spaceCard}>
+      <TouchableOpacity
+        style={styles.spaceContent}
+        onPress={() => onPress(space)}
+        onLongPress={() => onLongPress(space)}
+        activeOpacity={0.7}
+      >
+        <View style={styles.cardRow}>
+          {space.image && (
+            <TouchableOpacity onPress={() => onImagePress(space.image!)}>
+              <Image source={{ uri: space.image }} style={styles.circleImage} />
+            </TouchableOpacity>
+          )}
+          <View style={styles.cardContentRight}>
+            <View style={styles.spaceHeader}>
+              <View style={styles.spaceHeaderLeft}>
+                <Text style={styles.spaceIcon}>📁</Text>
+                <View style={styles.spaceIdBadge}>
+                  <Text style={styles.spaceIdText}>{space.visibleId}</Text>
+                </View>
+              </View>
+              <Text style={styles.spaceName}>{space.name}</Text>
+            </View>
+            <Text style={styles.spaceDate}>
+              {new Date(space.createdAt).toLocaleDateString()}
+            </Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  spaceCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 1.41,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: '#2196F3',
+  },
+  spaceContent: {
+    padding: 16,
+  },
+  spaceHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  spaceHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  spaceIcon: {
+    fontSize: 24,
+    marginRight: 8,
+  },
+  spaceIdBadge: {
+    backgroundColor: '#2196F3',
+    borderRadius: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    marginRight: 12,
+  },
+  spaceIdText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  spaceName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    flex: 1,
+  },
+  spaceDate: {
+    fontSize: 12,
+    color: '#999',
+  },
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  circleImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    marginRight: 12,
+  },
+  cardContentRight: {
+    flex: 1,
+  },
+});

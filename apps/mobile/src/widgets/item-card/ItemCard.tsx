@@ -1,0 +1,149 @@
+import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
+import { StoredItem } from '../../features/items/itemsStore';
+
+interface ItemCardProps {
+  item: StoredItem;
+  onPress: (item: StoredItem) => void;
+  onLongPress: (item: StoredItem) => void;
+  onImagePress: (imageUrl: string) => void;
+}
+
+export function ItemCard({ item, onPress, onLongPress, onImagePress }: ItemCardProps) {
+  return (
+    <View style={styles.itemCard}>
+      {item.retired && (
+        <View style={styles.retiredBadge}>
+          <Text style={styles.retiredBadgeText}>📤</Text>
+        </View>
+      )}
+      <TouchableOpacity
+        style={styles.itemContent}
+        onPress={() => onPress(item)}
+        onLongPress={() => onLongPress(item)}
+        activeOpacity={0.7}
+      >
+        <View style={styles.cardRow}>
+          {item.images && item.images.length > 0 && (
+            <TouchableOpacity onPress={() => onImagePress(item.images![0])}>
+              <Image source={{ uri: item.images[0] }} style={styles.circleImage} />
+            </TouchableOpacity>
+          )}
+          <View style={styles.cardContentRight}>
+            <View style={styles.itemHeader}>
+              <Text style={[styles.itemName, item.retired && styles.itemNameRetired]}>{item.name}</Text>
+              <Text style={styles.editIcon}>✎</Text>
+            </View>
+            {item.description && (
+              <Text style={styles.itemDescription}>{item.description}</Text>
+            )}
+            {item.tags && item.tags.length > 0 && (
+              <View style={styles.itemTagsContainer}>
+                {item.tags.map((tag: string, index: number) => (
+                  <View key={index} style={styles.itemTag}>
+                    <Text style={styles.itemTagText}>{tag}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            <Text style={styles.itemDate}>
+              {new Date(item.createdAt).toLocaleDateString()}
+            </Text>
+          </View>
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  itemCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginBottom: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.2,
+    shadowRadius: 1.41,
+    overflow: 'hidden',
+  },
+  itemContent: {
+    padding: 16,
+  },
+  itemHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  itemName: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#333',
+    flex: 1,
+  },
+  itemNameRetired: {
+    color: '#999',
+  },
+  editIcon: {
+    fontSize: 18,
+    color: '#2196F3',
+    marginLeft: 8,
+  },
+  retiredBadge: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    backgroundColor: 'rgba(255, 152, 0, 0.15)',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    zIndex: 1,
+  },
+  retiredBadgeText: {
+    fontSize: 14,
+  },
+  itemDescription: {
+    fontSize: 14,
+    color: '#666',
+    marginBottom: 4,
+  },
+  itemDate: {
+    fontSize: 12,
+    color: '#999',
+  },
+  itemTagsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 6,
+    marginBottom: 4,
+  },
+  itemTag: {
+    backgroundColor: '#E3F2FD',
+    borderRadius: 12,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+  },
+  itemTagText: {
+    fontSize: 11,
+    color: '#1976D2',
+    fontWeight: '500',
+  },
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  circleImage: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    marginRight: 12,
+  },
+  cardContentRight: {
+    flex: 1,
+  },
+});

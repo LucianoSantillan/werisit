@@ -19,10 +19,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { Item, Space } from '@fordevreason/shared';
 import { observer } from '@legendapp/state/react';
-import { itemsStore$, itemsStoreHelpers, StoredItem } from '../../store/itemsStore';
-import { spacesStore$, spacesStoreHelpers, StoredSpace } from '../../store/spacesStore';
-import { analyzeImageForItem } from '../../services/openai';
+import { itemsStore$, itemsStoreHelpers, StoredItem } from '../../features/items/itemsStore';
+import { spacesStore$, spacesStoreHelpers, StoredSpace } from '../../features/spaces/spacesStore';
+import { analyzeImageForItem } from '../../features/ai-analysis/analyzeImage';
 import * as ImageManipulator from 'expo-image-manipulator';
+import { ItemCard } from '../../widgets/item-card';
+import { SpaceCard } from '../../widgets/space-card';
+import { ItemActionsMenu } from '../../widgets/item-actions-menu';
+import { SpaceActionsMenu } from '../../widgets/space-actions-menu';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -792,45 +796,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   };
 
   const renderSpace = (space: StoredSpace) => (
-    <View style={styles.spaceCard}>
-      <TouchableOpacity
-        style={styles.spaceContent}
-        onPress={() => handleNavigateToSpace(space)}
-        onLongPress={() => handleSpaceLongPress(space)}
-        activeOpacity={0.7}
-      >
-        <View style={styles.cardRow}>
-          {space.image && (
-            <TouchableOpacity onPress={() => setFullScreenImageUrl(space.image || null)}>
-              <Image source={{ uri: space.image }} style={styles.circleImage} />
-            </TouchableOpacity>
-          )}
-          <View style={styles.cardContentRight}>
-            <View style={styles.spaceHeader}>
-              <View style={styles.spaceHeaderLeft}>
-                <Text style={styles.spaceIcon}>📁</Text>
-                <View style={styles.spaceIdBadge}>
-                  <Text style={styles.spaceIdText}>{space.visibleId}</Text>
-                </View>
-              </View>
-              <Text style={styles.spaceName}>{space.name}</Text>
-            </View>
-            <Text style={styles.spaceDate}>
-              {new Date(space.createdAt).toLocaleDateString()}
-            </Text>
-          </View>
-        </View>
-      </TouchableOpacity>
-      <View style={styles.itemActions}>
-        <TouchableOpacity
-          style={styles.deleteButton}
-          onPress={() => handleDeleteSpace(space)}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.deleteButtonText}>Delete</Text>
-        </TouchableOpacity>
-      </View>
-    </View>
+    <SpaceCard
+      space={space}
+      onPress={handleNavigateToSpace}
+      onLongPress={handleSpaceLongPress}
+      onImagePress={(imageUrl) => setFullScreenImageUrl(imageUrl)}
+    />
   );
 
   const handleItemLongPress = (item: StoredItem) => {
@@ -860,48 +831,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   };
 
   const renderItem = ({ item }: { item: any }) => (
-    <View style={styles.itemCard}>
-      {item.retired && (
-        <View style={styles.retiredBadge}>
-          <Text style={styles.retiredBadgeText}>📤</Text>
-        </View>
-      )}
-      <TouchableOpacity
-        style={styles.itemContent}
-        onPress={() => handleEditPress(item)}
-        onLongPress={() => handleItemLongPress(item)}
-        activeOpacity={0.7}
-      >
-        <View style={styles.cardRow}>
-          {item.images && item.images.length > 0 && (
-            <TouchableOpacity onPress={() => setFullScreenImageUrl(item.images[0])}>
-              <Image source={{ uri: item.images[0] }} style={styles.circleImage} />
-            </TouchableOpacity>
-          )}
-          <View style={styles.cardContentRight}>
-            <View style={styles.itemHeader}>
-              <Text style={[styles.itemName, item.retired && styles.itemNameRetired]}>{item.name}</Text>
-              <Text style={styles.editIcon}>✎</Text>
-            </View>
-            {item.description && (
-              <Text style={styles.itemDescription}>{item.description}</Text>
-            )}
-            {item.tags && item.tags.length > 0 && (
-              <View style={styles.itemTagsContainer}>
-                {item.tags.map((tag: string, index: number) => (
-                  <View key={index} style={styles.itemTag}>
-                    <Text style={styles.itemTagText}>{tag}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-            <Text style={styles.itemDate}>
-              {new Date(item.createdAt).toLocaleDateString()}
-            </Text>
-          </View>
-        </View>
-      </TouchableOpacity>
-    </View>
+    <ItemCard
+      item={item}
+      onPress={handleEditPress}
+      onLongPress={handleItemLongPress}
+      onImagePress={(imageUrl) => setFullScreenImageUrl(imageUrl)}
+    />
   );
 
   const renderCombinedItem = ({ item }: { item: { type: 'space' | 'item', data: any } }) => {
@@ -1428,116 +1363,29 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         </TouchableOpacity>
       </Modal>
 
-      <Modal
+      <ItemActionsMenu
         visible={itemActionsModalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setItemActionsModalVisible(false)}
-      >
-        <TouchableOpacity
-          style={styles.itemActionsOverlay}
-          activeOpacity={1}
-          onPress={() => {
-            setItemActionsModalVisible(false);
-            setSelectedItem(null);
-          }}
-        >
-          <View style={styles.itemActionsMenu}>
-            <TouchableOpacity
-              style={styles.itemActionButton}
-              onPress={() => handleItemAction('edit')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.itemActionIcon}>✎</Text>
-              <Text style={styles.itemActionText}>Edit</Text>
-            </TouchableOpacity>
+        item={selectedItem}
+        onClose={() => {
+          setItemActionsModalVisible(false);
+          setSelectedItem(null);
+        }}
+        onEdit={() => handleItemAction('edit')}
+        onMove={() => handleItemAction('move')}
+        onToggleRetired={() => handleItemAction('retire')}
+        onDelete={() => handleItemAction('delete')}
+      />
 
-            <View style={styles.itemActionDivider} />
-
-            <TouchableOpacity
-              style={styles.itemActionButton}
-              onPress={() => handleItemAction('move')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.itemActionIcon}>📁</Text>
-              <Text style={styles.itemActionText}>Move to Space</Text>
-            </TouchableOpacity>
-
-            <View style={styles.itemActionDivider} />
-
-            <TouchableOpacity
-              style={styles.itemActionButton}
-              onPress={() => handleItemAction('retire')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.itemActionIcon}>{selectedItem?.retired ? '↩' : '📤'}</Text>
-              <Text style={styles.itemActionText}>
-                {selectedItem?.retired ? 'Mark as Active' : 'Mark as Retired'}
-              </Text>
-            </TouchableOpacity>
-
-            <View style={styles.itemActionDivider} />
-
-            <TouchableOpacity
-              style={[styles.itemActionButton, styles.itemActionButtonDanger]}
-              onPress={() => handleItemAction('delete')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.itemActionIconDanger}>🗑</Text>
-              <Text style={styles.itemActionTextDanger}>Delete</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      </Modal>
-
-      <Modal
+      <SpaceActionsMenu
         visible={spaceActionsModalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setSpaceActionsModalVisible(false)}
-      >
-        <TouchableOpacity
-          style={styles.itemActionsOverlay}
-          activeOpacity={1}
-          onPress={() => {
-            setSpaceActionsModalVisible(false);
-            setSelectedSpace(null);
-          }}
-        >
-          <View style={styles.itemActionsMenu}>
-            <TouchableOpacity
-              style={styles.itemActionButton}
-              onPress={() => handleSpaceAction('edit')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.itemActionIcon}>✎</Text>
-              <Text style={styles.itemActionText}>Edit</Text>
-            </TouchableOpacity>
-
-            <View style={styles.itemActionDivider} />
-
-            <TouchableOpacity
-              style={styles.itemActionButton}
-              onPress={() => handleSpaceAction('move')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.itemActionIcon}>📁</Text>
-              <Text style={styles.itemActionText}>Move to Space</Text>
-            </TouchableOpacity>
-
-            <View style={styles.itemActionDivider} />
-
-            <TouchableOpacity
-              style={[styles.itemActionButton, styles.itemActionButtonDanger]}
-              onPress={() => handleSpaceAction('delete')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.itemActionIconDanger}>🗑</Text>
-              <Text style={styles.itemActionTextDanger}>Delete</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      </Modal>
+        onClose={() => {
+          setSpaceActionsModalVisible(false);
+          setSelectedSpace(null);
+        }}
+        onEdit={() => handleSpaceAction('edit')}
+        onMove={() => handleSpaceAction('move')}
+        onDelete={() => handleSpaceAction('delete')}
+      />
 
       <Modal
         visible={moveItemModalVisible}
