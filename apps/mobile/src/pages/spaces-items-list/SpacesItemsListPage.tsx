@@ -16,17 +16,16 @@ import {
   Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as ImagePicker from 'expo-image-picker';
 import { Item, Space } from '@fordevreason/shared';
 import { observer } from '@legendapp/state/react';
 import { itemsStore$, itemsStoreHelpers, StoredItem } from '../../features/items/itemsStore';
 import { spacesStore$, spacesStoreHelpers, StoredSpace } from '../../features/spaces/spacesStore';
 import { analyzeImageForItem } from '../../features/ai-analysis/analyzeImage';
-import * as ImageManipulator from 'expo-image-manipulator';
 import { ItemCard } from '../../widgets/item-card';
 import { SpaceCard } from '../../widgets/space-card';
 import { ItemActionsMenu } from '../../widgets/item-actions-menu';
 import { SpaceActionsMenu } from '../../widgets/space-actions-menu';
+import { useImagePicker } from '../../shared/hooks/useImagePicker';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -35,7 +34,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [editSpaceModalVisible, setEditSpaceModalVisible] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const { imageUrl, setImageUrl, handlePickImage, clearImage } = useImagePicker();
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [retired, setRetired] = useState(false);
@@ -198,7 +197,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setModalVisible(false);
     setName('');
     setDescription('');
-    setImageUrl('');
+    clearImage();
     setTags([]);
     setTagInput('');
   };
@@ -251,7 +250,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setEditingItem(null);
     setName('');
     setDescription('');
-    setImageUrl('');
+    clearImage();
     setTags([]);
     setTagInput('');
     setRetired(false);
@@ -337,7 +336,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const handleSpaceCancel = () => {
     setSpaceModalVisible(false);
     setName('');
-    setImageUrl('');
+    clearImage();
   };
 
   const handleNavigateToSpace = (space: StoredSpace) => {
@@ -443,7 +442,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setEditSpaceModalVisible(false);
     setEditingSpace(null);
     setName('');
-    setImageUrl('');
+    clearImage();
   };
 
   const handleDeleteSpace = (space: StoredSpace) => {
@@ -499,96 +498,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     );
   };
 
-  /**
-   * Compress and resize image for storage and AI analysis
-   * Reduces storage space and OpenAI API costs
-   */
-  const compressImage = async (uri: string): Promise<string> => {
-    try {
-      console.log('[compressImage] Original image URI:', uri);
-
-      // Resize to 512px to save storage and reduce AI costs
-      const result = await ImageManipulator.manipulateAsync(
-        uri,
-        [{ resize: { width: 512 } }], // Height auto-calculated
-        {
-          format: ImageManipulator.SaveFormat.JPEG,
-          compress: 0.7,
-        }
-      );
-
-      console.log('[compressImage] Compressed image:', {
-        uri: result.uri,
-        width: result.width,
-        height: result.height,
-      });
-
-      return result.uri;
-    } catch (error) {
-      console.error('[compressImage] Error compressing image:', error);
-      // If compression fails, return original URI
-      return uri;
-    }
-  };
-
-  const pickImage = async () => {
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (permissionResult.granted === false) {
-      Alert.alert('Permission Required', 'Permission to access camera roll is required!');
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 1,
-    });
-
-    if (!result.canceled) {
-      // Compress image to reduce storage and AI costs
-      const compressedImage = await compressImage(result.assets[0].uri);
-      setImageUrl(compressedImage);
-    }
-  };
-
-  const takePhoto = async () => {
-    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
-
-    if (permissionResult.granted === false) {
-      Alert.alert('Permission Required', 'Permission to access camera is required!');
-      return;
-    }
-
-    const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 1,
-    });
-
-    if (!result.canceled) {
-      // Compress image to reduce storage and AI costs
-      const compressedImage = await compressImage(result.assets[0].uri);
-      setImageUrl(compressedImage);
-    }
-  };
-
-  const clearImage = () => {
-    setImageUrl('');
-  };
-
-  const handlePhotoPress = () => {
-    Alert.alert(
-      'Select Photo',
-      'Choose an option',
-      [
-        { text: 'Take Photo', onPress: takePhoto },
-        { text: 'Choose from Library', onPress: pickImage },
-        { text: 'Cancel', style: 'cancel' },
-      ]
-    );
-  };
 
   const handleAIHelper = async () => {
     if (!imageUrl) {
@@ -999,7 +908,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                 ) : (
                   <TouchableOpacity
                     style={styles.photoButton}
-                    onPress={handlePhotoPress}
+                    onPress={handlePickImage}
                   >
                     <Text style={styles.photoButtonText}>+ Add Photo</Text>
                   </TouchableOpacity>
@@ -1125,7 +1034,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                 ) : (
                   <TouchableOpacity
                     style={styles.photoButton}
-                    onPress={handlePhotoPress}
+                    onPress={handlePickImage}
                   >
                     <Text style={styles.photoButtonText}>+ Add Photo</Text>
                   </TouchableOpacity>
@@ -1242,7 +1151,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                 ) : (
                   <TouchableOpacity
                     style={styles.photoButton}
-                    onPress={handlePhotoPress}
+                    onPress={handlePickImage}
                   >
                     <Text style={styles.photoButtonText}>+ Add Image</Text>
                   </TouchableOpacity>
@@ -1309,7 +1218,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                 ) : (
                   <TouchableOpacity
                     style={styles.photoButton}
-                    onPress={handlePhotoPress}
+                    onPress={handlePickImage}
                   >
                     <Text style={styles.photoButtonText}>+ Add Image</Text>
                   </TouchableOpacity>
