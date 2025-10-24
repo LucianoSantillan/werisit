@@ -26,6 +26,7 @@ import { SpaceCard } from '../../widgets/space-card';
 import { ItemActionsMenu } from '../../widgets/item-actions-menu';
 import { SpaceActionsMenu } from '../../widgets/space-actions-menu';
 import { useImagePicker } from '../../shared/hooks/useImagePicker';
+import { useSpacesItemsFilter } from '../../shared/hooks/useSpacesItemsFilter';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -60,60 +61,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const items = itemsStore$.items.get();
   const spaces = spacesStore$.spaces.get();
 
-  const isSearching = searchQuery.trim().length > 0;
-
-  // Filter spaces - global search when searching, hierarchical when not
-  const filteredSpaces = Object.values(spaces).filter((space) => {
-    // Exclude deleted spaces
-    if (space.deletedAt) return false;
-
-    if (isSearching) {
-      // Global search - search all spaces regardless of hierarchy
-      const query = searchQuery.toLowerCase();
-      const nameMatch = space.name.toLowerCase().includes(query);
-      const idMatch = space.visibleId.toLowerCase().includes(query);
-      return nameMatch || idMatch;
-    } else {
-      // Hierarchical navigation - show only spaces in current location
-      if (currentSpaceId === null) {
-        // At root level, show only spaces without a parent
-        return !space.parentSpaceId;
-      } else {
-        // Inside a space, show only direct children
-        return space.parentSpaceId === currentSpaceId;
-      }
-    }
+  // Use filter hook for search and hierarchical navigation
+  const { isSearching, filteredSpaces, filteredItems, combinedData } = useSpacesItemsFilter({
+    searchQuery,
+    currentSpaceId,
+    items,
+    spaces,
   });
-
-  // Filter items - global search when searching, hierarchical when not
-  const filteredItems = Object.values(items).filter((item) => {
-    // Exclude deleted items
-    if (item.deletedAt) return false;
-
-    if (isSearching) {
-      // Global search - search all items regardless of location
-      const query = searchQuery.toLowerCase();
-      const nameMatch = item.name.toLowerCase().includes(query);
-      const descriptionMatch = item.description?.toLowerCase().includes(query) || false;
-      const tagsMatch = item.tags?.some(tag => tag.toLowerCase().includes(query)) || false;
-      return nameMatch || descriptionMatch || tagsMatch;
-    } else {
-      // Hierarchical navigation - show only items in current space
-      if (currentSpaceId === null) {
-        // At root level, show only items without a space
-        return !item.spaceId;
-      } else {
-        // Inside a space, show only items in this space
-        return item.spaceId === currentSpaceId;
-      }
-    }
-  });
-
-  // Combine spaces and items for display (spaces first, then items)
-  const combinedData = [
-    ...filteredSpaces.map(space => ({ type: 'space' as const, data: space })),
-    ...filteredItems.map(item => ({ type: 'item' as const, data: item })),
-  ];
 
   const handleAddPress = () => {
     setShowActionMenu(true);
@@ -184,7 +138,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       setModalVisible(false);
       setName('');
       setDescription('');
-      setImageUrl('');
+      clearImage();
       setTags([]);
       setTagInput('');
     } catch (error) {
@@ -322,8 +276,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
       console.log('Space saved to store with visible ID:', visibleId);
 
-      Alert.alert('Success', 'Space saved locally!');
-
       // Reset form and close modal
       handleSpaceCancel();
     } catch (error) {
@@ -428,8 +380,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         image: imageUrl || undefined,
       });
 
-      Alert.alert('Success', 'Space updated successfully!');
-
       // Reset form and close modal
       handleEditSpaceCancel();
     } catch (error) {
@@ -490,8 +440,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
             itemsInSpaces.forEach(item => {
               itemsStoreHelpers.markAsDeleted(item.id);
             });
-
-            Alert.alert('Success', 'Space and its contents deleted successfully!');
           },
         },
       ]
@@ -581,7 +529,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       spaceId: targetSpaceId || undefined,
     });
 
-    Alert.alert('Success', `Item moved to ${targetSpaceId ? spaces[targetSpaceId]?.name : 'Home'}!`);
     setMoveItemModalVisible(false);
     setItemToMove(null);
   };
@@ -625,7 +572,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       parentSpaceId: targetSpaceId || undefined,
     });
 
-    Alert.alert('Success', `Space moved to ${targetSpaceId ? spaces[targetSpaceId]?.name : 'Home'}!`);
     setMoveSpaceModalVisible(false);
     setSpaceToMove(null);
   };
@@ -730,8 +676,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       setMoveItemModalVisible(true);
     } else if (action === 'retire') {
       itemsStoreHelpers.toggleRetired(selectedItem.id);
-      const newState = !selectedItem.retired;
-      Alert.alert('Success', `Item marked as ${newState ? 'retired/taken' : 'active'}!`);
     } else if (action === 'delete') {
       handleDeletePress(selectedItem);
     }
@@ -782,6 +726,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
       <View style={styles.searchContainer}>
         <TextInput
+          testID="search-input"
           style={styles.searchInput}
           value={searchQuery}
           onChangeText={setSearchQuery}

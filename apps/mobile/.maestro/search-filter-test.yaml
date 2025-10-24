@@ -1,0 +1,166 @@
+appId: com.anonymous.mobile
+---
+# Test search functionality with items and spaces
+
+# Clear app data to start fresh
+- clearState
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 30000
+
+# Step 1: Verify initial state
+- assertVisible: "No spaces or items yet"
+
+# ========================
+# Create an item with name "XA"
+# ========================
+- tapOn:
+    text: "+"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "+ Add Item"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- assertVisible: "Add New Item"
+
+- tapOn: "Name"
+- inputText: "XA"
+
+- hideKeyboard
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "Save"
+
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Wait a bit more for the item to appear in the list
+- runFlow:
+    when:
+      visible: "No spaces or items yet"
+    commands:
+      - waitForAnimationToEnd:
+          timeout: 2000
+
+# Verify item was created
+- assertVisible: "XA"
+
+# ========================
+# Create a space with name "OU"
+# ========================
+- tapOn:
+    text: "+"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "+ Add Space"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- assertVisible: "Create New Space"
+
+- tapOn: "Name"
+- inputText: "OU"
+
+- hideKeyboard
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "Create"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# Verify space was created
+- assertVisible: "OU"
+
+# ========================
+# Test Search Functionality
+# ========================
+
+# Test 1: Search for "XA" - should show only the item
+- tapOn:
+    id: "search-input"
+
+- inputText: "XA"
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# Should see the item
+- assertVisible: "XA"
+# Should NOT see the space
+- assertNotVisible: "OU"
+
+# Clear search
+- tapOn:
+    text: "✕"
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# Both should be visible again
+- assertVisible: "XA"
+- assertVisible: "OU"
+
+# Test 2: Search for "OU" - should show only the space
+- tapOn:
+    id: "search-input"
+
+- inputText: "OU"
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# Should see the space
+- assertVisible: "OU"
+# Should NOT see the item
+- assertNotVisible: "XA"
+
+# Clear search
+- tapOn:
+    text: "✕"
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# Both should be visible again
+- assertVisible: "XA"
+- assertVisible: "OU"
+
+# Test 3: Search for non-existent text - should show nothing
+- tapOn:
+    id: "search-input"
+
+- inputText: "NONEXISTENT"
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# Should see "Nothing found" message
+- assertVisible: "Nothing found"
+# Should NOT see item or space
+- assertNotVisible: "XA"
+- assertNotVisible: "OU"
+
+# Clear search
+- tapOn:
+    text: "✕"
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# Both should be visible again after clearing search
+- assertVisible: "XA"
+- assertVisible: "OU"
+- assertNotVisible: "Nothing found"
