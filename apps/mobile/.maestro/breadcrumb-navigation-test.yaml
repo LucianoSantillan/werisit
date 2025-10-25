@@ -1,0 +1,141 @@
+appId: com.anonymous.mobile
+---
+# Test breadcrumb navigation functionality
+
+# Clear app data to start fresh
+- clearState
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 30000
+
+# Step 1: Verify initial state - should be at Home
+- assertVisible: "Home"
+- assertVisible: "No spaces or items yet"
+
+# ========================
+# Create a space called "Kitchen"
+# ========================
+- tapOn:
+    text: "+"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "+ Add Space"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- assertVisible: "Create New Space"
+
+- tapOn: "Name"
+- inputText: "Kitchen"
+
+- hideKeyboard
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "Create"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# Verify space was created
+- assertVisible: "Kitchen"
+
+# ========================
+# Navigate INTO the Kitchen space
+# ========================
+- tapOn: "Kitchen"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Verify we're inside Kitchen (breadcrumb should show)
+- assertVisible: "Home"
+- assertVisible: "Kitchen"
+
+# Should show empty state inside the space
+- assertVisible: "No spaces or items yet"
+
+# ========================
+# Create a nested space inside Kitchen called "Pantry"
+# ========================
+- tapOn:
+    text: "+"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "+ Add Space"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "Name"
+- inputText: "Pantry"
+
+- hideKeyboard
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+- tapOn: "Create"
+
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# Verify Pantry space was created inside Kitchen
+- assertVisible: "Pantry"
+
+# ========================
+# Navigate INTO Pantry space
+# ========================
+- tapOn: "Pantry"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Verify breadcrumb trail: Home / Kitchen / Pantry
+- assertVisible: "Home"
+- assertVisible: "Kitchen"
+- assertVisible: "Pantry"
+
+# ========================
+# Go back to Kitchen using breadcrumb
+# ========================
+- tapOn:
+    text: "Kitchen"
+    index: 0  # Tap the breadcrumb, not the space if it appears
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Verify we're back in Kitchen
+# Should see Pantry space card
+- assertVisible: "Pantry"
+
+# Breadcrumb should show: Home / Kitchen
+- assertVisible: "Home"
+- assertVisible: "Kitchen"
+
+# ========================
+# Go back to Home using breadcrumb
+# ========================
+- tapOn:
+    text: "Home"
+
+- waitForAnimationToEnd:
+    timeout: 2000
+
+# Verify we're back at Home (root level)
+# Should see Kitchen space
+- assertVisible: "Kitchen"
+
+# Breadcrumb should only show Home
+- assertVisible: "Home"
+
+# Should NOT see Pantry at root level
+- assertNotVisible: "Pantry"

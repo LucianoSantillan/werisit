@@ -27,6 +27,7 @@ import { ItemActionsMenu } from '../../widgets/item-actions-menu';
 import { SpaceActionsMenu } from '../../widgets/space-actions-menu';
 import { useImagePicker } from '../../shared/hooks/useImagePicker';
 import { useSpacesItemsFilter } from '../../shared/hooks/useSpacesItemsFilter';
+import { useBreadcrumbNavigation } from '../../shared/hooks/useBreadcrumbNavigation';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [modalVisible, setModalVisible] = useState(false);
@@ -43,10 +44,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [editingItem, setEditingItem] = useState<StoredItem | null>(null);
   const [editingSpace, setEditingSpace] = useState<StoredSpace | null>(null);
   const [showActionMenu, setShowActionMenu] = useState(false);
-  const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
-  const [breadcrumbs, setBreadcrumbs] = useState<Array<{ id: string | null; name: string }>>([
-    { id: null, name: 'Home' }
-  ]);
   const [fullScreenImageUrl, setFullScreenImageUrl] = useState<string | null>(null);
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
   const [moveItemModalVisible, setMoveItemModalVisible] = useState(false);
@@ -60,6 +57,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   // Get items and spaces from Legend store reactively
   const items = itemsStore$.items.get();
   const spaces = spacesStore$.spaces.get();
+
+  // Use breadcrumb navigation hook
+  const { currentSpaceId, breadcrumbs, navigateToSpace, navigateToBreadcrumb, resetToHome } = useBreadcrumbNavigation({
+    spaces,
+    isSearching: searchQuery.trim().length > 0,
+    onSearchClear: () => setSearchQuery(''),
+  });
 
   // Use filter hook for search and hierarchical navigation
   const { isSearching, filteredSpaces, filteredItems, combinedData } = useSpacesItemsFilter({
@@ -291,39 +295,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     clearImage();
   };
 
-  const handleNavigateToSpace = (space: StoredSpace) => {
-    // If searching, build the full breadcrumb path from root to this space
-    if (isSearching) {
-      const buildBreadcrumbPath = (spaceId: string): Array<{ id: string; name: string }> => {
-        const currentSpace = spaces[spaceId];
-        if (!currentSpace) return [];
-
-        if (!currentSpace.parentSpaceId) {
-          // This is a root space
-          return [{ id: currentSpace.id, name: currentSpace.name }];
-        }
-
-        // Recursively build path from parent
-        const parentPath = buildBreadcrumbPath(currentSpace.parentSpaceId);
-        return [...parentPath, { id: currentSpace.id, name: currentSpace.name }];
-      };
-
-      const path = buildBreadcrumbPath(space.id);
-      setBreadcrumbs([{ id: null, name: 'Home' }, ...path]);
-      setCurrentSpaceId(space.id);
-      setSearchQuery(''); // Clear search when navigating
-    } else {
-      // Normal navigation - just add to current breadcrumbs
-      setCurrentSpaceId(space.id);
-      setBreadcrumbs([...breadcrumbs, { id: space.id, name: space.name }]);
-    }
-  };
-
-  const handleBreadcrumbPress = (index: number) => {
-    const crumb = breadcrumbs[index];
-    setCurrentSpaceId(crumb.id);
-    setBreadcrumbs(breadcrumbs.slice(0, index + 1));
-  };
 
   const [spaceActionsModalVisible, setSpaceActionsModalVisible] = useState(false);
   const [selectedSpace, setSelectedSpace] = useState<StoredSpace | null>(null);
@@ -653,7 +624,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const renderSpace = (space: StoredSpace) => (
     <SpaceCard
       space={space}
-      onPress={handleNavigateToSpace}
+      onPress={navigateToSpace}
       onLongPress={handleSpaceLongPress}
       onImagePress={(imageUrl) => setFullScreenImageUrl(imageUrl)}
     />
@@ -707,7 +678,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {breadcrumbs.map((crumb, index) => (
               <View key={`${crumb.id}-${index}`} style={styles.breadcrumbItem}>
-                <TouchableOpacity onPress={() => handleBreadcrumbPress(index)}>
+                <TouchableOpacity onPress={() => navigateToBreadcrumb(index)}>
                   <Text style={[
                     styles.breadcrumbText,
                     index === breadcrumbs.length - 1 && styles.breadcrumbTextActive
@@ -739,8 +710,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
             onPress={() => {
               setSearchQuery('');
               // Return to root when clearing search
-              setCurrentSpaceId(null);
-              setBreadcrumbs([{ id: null, name: 'Home' }]);
+              resetToHome();
             }}
           >
             <Text style={styles.clearSearchText}>✕</Text>
