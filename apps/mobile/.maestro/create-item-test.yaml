@@ -30,14 +30,23 @@ appId: com.anonymous.mobile
 - tapOn: "Name"
 - inputText: "Test Item E2E"
 
-# Step 5: Hide keyboard to reveal Save button
+# Step 5: Hide keyboard to reveal description field
 - hideKeyboard
 
-# Step 5b: Wait for stylus popup to disappear
 - waitForAnimationToEnd:
-    timeout: 2000
+    timeout: 500
 
-# Step 6: Save the item (without photo since camera is complex in E2E)
+# Step 6: Fill in the description (tap on placeholder text)
+- tapOn: "Enter description"
+- inputText: "Test description for E2E"
+
+# Step 7: Hide keyboard to reveal Save button
+- hideKeyboard
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# Step 8: Save the item (without photo since camera is complex in E2E)
 - tapOn: "Save"
 
 - waitForAnimationToEnd:

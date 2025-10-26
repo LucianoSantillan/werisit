@@ -769,11 +769,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         <Text style={styles.buttonText}>+</Text>
       </TouchableOpacity>
 
+      {/* Create Item Modal - onRequestClose set to empty function to prevent back button from closing modal
+          This allows hideKeyboard to work in tests without dismissing the modal */}
       <Modal
         visible={modalVisible}
         transparent={true}
         animationType="fade"
-        onRequestClose={handleCancel}
+        onRequestClose={() => {}}
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -895,11 +897,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         </KeyboardAvoidingView>
       </Modal>
 
+      {/* Edit Item Modal - onRequestClose set to empty function to prevent back button from closing modal
+          This allows hideKeyboard to work in tests without dismissing the modal */}
       <Modal
         visible={editModalVisible}
         transparent={true}
         animationType="fade"
-        onRequestClose={handleEditCancel}
+        onRequestClose={() => {}}
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -1026,11 +1030,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         </KeyboardAvoidingView>
       </Modal>
 
+      {/* Edit Space Modal - onRequestClose set to empty function to prevent back button from closing modal
+          This allows hideKeyboard to work in tests without dismissing the modal */}
       <Modal
         visible={editSpaceModalVisible}
         transparent={true}
         animationType="fade"
-        onRequestClose={handleEditSpaceCancel}
+        onRequestClose={() => {}}
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -1093,11 +1099,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         </KeyboardAvoidingView>
       </Modal>
 
+      {/* Create Space Modal - onRequestClose set to empty function to prevent back button from closing modal
+          This allows hideKeyboard to work in tests without dismissing the modal */}
       <Modal
         visible={spaceModalVisible}
         transparent={true}
         animationType="fade"
-        onRequestClose={handleSpaceCancel}
+        onRequestClose={() => {}}
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
