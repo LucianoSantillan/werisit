@@ -668,4 +668,9 @@ export const styles = StyleSheet.create({
     color: '#999',
     marginTop: 4,
   },
+  dateHint: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: 4,
+  },
 });

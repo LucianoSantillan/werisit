@@ -9,6 +9,22 @@ interface ItemCardProps {
 }
 
 export function ItemCard({ item, onPress, onLongPress, onImagePress }: ItemCardProps) {
+  // Format deletableDate to dd/mm/yy
+  const formatDeletableDate = (date: string | Date | undefined): string | null => {
+    if (!date) return null;
+
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    if (isNaN(dateObj.getTime())) return null;
+
+    const day = dateObj.getDate().toString().padStart(2, '0');
+    const month = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+    const year = dateObj.getFullYear().toString().slice(-2);
+
+    return `${day}/${month}/${year}`;
+  };
+
+  const formattedDeletableDate = formatDeletableDate(item.deletableDate);
+
   return (
     <View style={styles.itemCard}>
       {item.retired && (
@@ -46,8 +62,13 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress }: ItemCardP
               </View>
             )}
             <Text style={styles.itemDate}>
-              {new Date(item.createdAt).toLocaleDateString()}
+              Created: {new Date(item.createdAt).toLocaleDateString()}
             </Text>
+            {formattedDeletableDate && (
+              <Text style={styles.itemDeletableDate}>
+                Deletable: {formattedDeletableDate}
+              </Text>
+            )}
           </View>
         </View>
       </TouchableOpacity>
@@ -114,6 +135,12 @@ const styles = StyleSheet.create({
   itemDate: {
     fontSize: 12,
     color: '#999',
+  },
+  itemDeletableDate: {
+    fontSize: 12,
+    color: '#ff9800',
+    marginTop: 2,
+    fontWeight: '500',
   },
   itemTagsContainer: {
     flexDirection: 'row',

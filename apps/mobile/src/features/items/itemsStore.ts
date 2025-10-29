@@ -12,6 +12,7 @@ export interface StoredItem {
   description?: string;
   images?: string[];
   tags?: string[];
+  deletableDate?: string;
   spaceId?: string;
   retired?: boolean;
   createdAt: string;

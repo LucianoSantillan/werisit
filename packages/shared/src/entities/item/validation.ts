@@ -21,6 +21,9 @@ export const createItemSchema = yup.object({
     .of(yup.string().trim().max(30, 'Tag must be less than 30 characters').required())
     .max(20, 'Maximum 20 tags allowed')
     .optional(),
+  deletableDate: yup.date()
+    .optional()
+    .nullable(),
 });
 
 export type CreateItemInput = yup.InferType<typeof createItemSchema>;

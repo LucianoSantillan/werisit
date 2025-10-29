@@ -39,6 +39,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [retired, setRetired] = useState(false);
+  const [deletableDate, setDeletableDate] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [editingItem, setEditingItem] = useState<StoredItem | null>(null);
   const [editingSpace, setEditingSpace] = useState<StoredSpace | null>(null);
@@ -72,6 +73,61 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     spaces,
   });
 
+  // Format date input as dd/mm/yy
+  const formatDateInput = (text: string) => {
+    // Remove all non-numeric characters
+    const numbers = text.replace(/\D/g, '');
+
+    // Format based on length
+    if (numbers.length <= 2) {
+      return numbers;
+    } else if (numbers.length <= 4) {
+      return `${numbers.slice(0, 2)}/${numbers.slice(2)}`;
+    } else {
+      return `${numbers.slice(0, 2)}/${numbers.slice(2, 4)}/${numbers.slice(4, 6)}`;
+    }
+  };
+
+  const handleDeletableDateChange = (text: string) => {
+    const formatted = formatDateInput(text);
+    setDeletableDate(formatted);
+  };
+
+  // Parse dd/mm/yy format to Date object
+  const parseDateString = (dateStr: string): Date | undefined => {
+    if (!dateStr || dateStr.length < 8) return undefined;
+
+    const parts = dateStr.split('/');
+    if (parts.length !== 3) return undefined;
+
+    const day = parseInt(parts[0], 10);
+    const month = parseInt(parts[1], 10) - 1; // Months are 0-indexed
+    const year = 2000 + parseInt(parts[2], 10); // Convert yy to yyyy
+
+    const date = new Date(year, month, day);
+
+    // Validate the date is valid
+    if (date.getDate() !== day || date.getMonth() !== month || date.getFullYear() !== year) {
+      return undefined;
+    }
+
+    return date;
+  };
+
+  // Format Date object to dd/mm/yy string
+  const formatDateToString = (date: Date | string | undefined): string => {
+    if (!date) return '';
+
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    if (isNaN(dateObj.getTime())) return '';
+
+    const day = dateObj.getDate().toString().padStart(2, '0');
+    const month = (dateObj.getMonth() + 1).toString().padStart(2, '0');
+    const year = dateObj.getFullYear().toString().slice(-2);
+
+    return `${day}/${month}/${year}`;
+  };
+
   const handleAddPress = () => {
     setShowActionMenu(true);
   };
@@ -93,19 +149,22 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setImageUrl(item.images?.[0] || '');
     setTags(item.tags || []);
     setRetired(item.retired || false);
+    setDeletableDate(formatDateToString(item.deletableDate));
     setEditModalVisible(true);
   };
 
   const handleSave = async () => {
-    console.log('[handleSave] Starting save with state:', { name, description, imageUrl, tags, tagsLength: tags.length });
+    console.log('[handleSave] Starting save with state:', { name, description, imageUrl, tags, tagsLength: tags.length, deletableDate });
 
     // Validate item before saving
     const images = imageUrl ? [imageUrl] : undefined;
+    const parsedDate = parseDateString(deletableDate);
     const itemParams = {
       name,
       description: description || undefined,
       images,
       tags: tags.length > 0 ? tags : undefined,
+      deletableDate: parsedDate,
     };
 
     console.log('[handleSave] Validating item with params:', itemParams);
@@ -130,6 +189,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         ...item.toJSON(),
         spaceId: currentSpaceId || undefined,
         createdAt: new Date().toISOString(),
+        deletableDate: parsedDate?.toISOString(),
       };
 
       console.log('[handleSave] Saving item to store:', itemToSave);
@@ -144,6 +204,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       clearImage();
       setTags([]);
       setTagInput('');
+      setDeletableDate('');
     } catch (error) {
       Alert.alert('Error', 'Failed to create item');
       console.error('Error creating item:', error);
@@ -157,6 +218,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     clearImage();
     setTags([]);
     setTagInput('');
+    setDeletableDate('');
   };
 
   const handleUpdate = async () => {
@@ -164,11 +226,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
     // Validate item before updating
     const images = imageUrl ? [imageUrl] : undefined;
+    const parsedDate = parseDateString(deletableDate);
     const validationResult = await Item.validate({
       name,
       description: description || undefined,
       images,
       tags: tags.length > 0 ? tags : undefined,
+      deletableDate: parsedDate,
     });
 
     if (!validationResult.success && validationResult.errors) {
@@ -185,6 +249,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         description: description || undefined,
         images,
         tags: tags.length > 0 ? tags : undefined,
+        deletableDate: parsedDate?.toISOString(),
         retired,
       };
       console.log('[handleUpdate] Update payload:', updates);
@@ -211,6 +276,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setTags([]);
     setTagInput('');
     setRetired(false);
+    setDeletableDate('');
   };
 
   const handleDeletePress = (item: StoredItem) => {
@@ -875,6 +941,20 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                   </View>
                 )}
               </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Deletable Date (Optional)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={deletableDate}
+                  onChangeText={handleDeletableDateChange}
+                  placeholder="DD/MM/YY (e.g., 31/10/25)"
+                  placeholderTextColor="#999"
+                  keyboardType="numeric"
+                  maxLength={8}
+                />
+                <Text style={styles.dateHint}>Enter the date when this item can be deleted or is no longer needed</Text>
+              </View>
             </ScrollView>
 
             <View style={styles.buttonContainer}>
@@ -990,6 +1070,20 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
                     ))}
                   </View>
                 )}
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Deletable Date (Optional)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={deletableDate}
+                  onChangeText={handleDeletableDateChange}
+                  placeholder="DD/MM/YY (e.g., 31/10/25)"
+                  placeholderTextColor="#999"
+                  keyboardType="numeric"
+                  maxLength={8}
+                />
+                <Text style={styles.dateHint}>Enter the date when this item can be deleted or is no longer needed</Text>
               </View>
 
               <View style={styles.inputContainer}>

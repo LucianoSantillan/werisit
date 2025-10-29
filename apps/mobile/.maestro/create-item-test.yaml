@@ -40,20 +40,39 @@ appId: com.anonymous.mobile
 - tapOn: "Enter description"
 - inputText: "Test description for E2E"
 
-# Step 7: Hide keyboard to reveal Save button
+# Step 7: Hide keyboard to reveal deletable date field
 - hideKeyboard
 
 - waitForAnimationToEnd:
     timeout: 1000
 
-# Step 8: Save the item (without photo since camera is complex in E2E)
+# Step 8: Scroll down to reveal the deletable date field
+- scroll
+
+- waitForAnimationToEnd:
+    timeout: 500
+
+# Step 9: Fill in the deletable date
+- tapOn: "DD/MM/YY (e.g., 31/10/25)"
+- inputText: "311025"
+
+# Step 10: Hide keyboard to reveal Save button
+- hideKeyboard
+
+- waitForAnimationToEnd:
+    timeout: 1000
+
+# Step 11: Save the item (without photo since camera is complex in E2E)
 - tapOn: "Save"
 
 - waitForAnimationToEnd:
     timeout: 3000
 
-# Step 7: Verify the item was created and appears in the list
+# Step 12: Verify the item was created and appears in the list
 - assertVisible: "Test Item E2E"
 
-# Step 8: Verify we're no longer in empty state
+# Step 13: Verify the deletable date is displayed on the item card
+- assertVisible: "Deletable: 31/10/25"
+
+# Step 14: Verify we're no longer in empty state
 - assertNotVisible: "No spaces or items yet"
