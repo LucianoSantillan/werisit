@@ -5,6 +5,10 @@
 
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  scheduleItemExpirationNotification,
+  cancelItemNotification,
+} from '../notifications';
 
 export interface StoredItem {
   id: string;
@@ -56,6 +60,13 @@ export const itemsStoreHelpers = {
   // Add a new item to the store
   addItem: (item: StoredItem) => {
     itemsStore$.items[item.id].set(item);
+
+    // Schedule notification if item has deletableDate
+    if (item.deletableDate) {
+      scheduleItemExpirationNotification(item.id, item.name, item.deletableDate).catch((error) => {
+        console.error('Failed to schedule notification:', error);
+      });
+    }
   },
 
   // Get all items as an array
@@ -72,10 +83,26 @@ export const itemsStoreHelpers = {
   updateItem: (id: string, updates: Partial<Omit<StoredItem, 'id' | 'createdAt'>>) => {
     const currentItem = itemsStore$.items[id].get();
     if (currentItem) {
-      itemsStore$.items[id].set({
+      const updatedItem = {
         ...currentItem,
         ...updates,
-      });
+      };
+      itemsStore$.items[id].set(updatedItem);
+
+      // Handle notification scheduling based on deletableDate changes
+      if ('deletableDate' in updates) {
+        if (updates.deletableDate) {
+          // Schedule/reschedule notification with new date
+          scheduleItemExpirationNotification(id, updatedItem.name, updates.deletableDate).catch((error) => {
+            console.error('Failed to schedule notification:', error);
+          });
+        } else {
+          // Cancel notification if deletableDate was removed
+          cancelItemNotification(id).catch((error) => {
+            console.error('Failed to cancel notification:', error);
+          });
+        }
+      }
     }
   },
 
@@ -87,11 +114,21 @@ export const itemsStoreHelpers = {
         ...currentItem,
         deletedAt: new Date().toISOString(),
       });
+
+      // Cancel notification for deleted item
+      cancelItemNotification(id).catch((error) => {
+        console.error('Failed to cancel notification:', error);
+      });
     }
   },
 
   // Remove an item (hard delete - use with caution)
   removeItem: (id: string) => {
+    // Cancel notification before removing
+    cancelItemNotification(id).catch((error) => {
+      console.error('Failed to cancel notification:', error);
+    });
+
     itemsStore$.items[id].delete();
   },
 

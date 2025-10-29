@@ -7,6 +7,15 @@ appId: com.anonymous.mobile
 - waitForAnimationToEnd:
     timeout: 30000
 
+# Handle notification permission dialog if it appears
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+      - waitForAnimationToEnd:
+          timeout: 1000
+
 # Step 1: Create an item first
 - tapOn:
     text: "+"

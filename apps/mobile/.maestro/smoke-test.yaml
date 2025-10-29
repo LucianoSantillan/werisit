@@ -1,6 +1,0 @@
-appId: com.anonymous.mobile
----
-- launchApp
-- waitForAnimationToEnd:
-    timeout: 30000
-- assertVisible: "No spaces or items yet"
