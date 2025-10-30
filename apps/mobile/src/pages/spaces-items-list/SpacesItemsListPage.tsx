@@ -23,9 +23,12 @@ import { ItemCard } from '../../widgets/item-card';
 import { SpaceCard } from '../../widgets/space-card';
 import { ItemActionsMenu } from '../../widgets/item-actions-menu';
 import { SpaceActionsMenu } from '../../widgets/space-actions-menu';
+import { AddActionMenu } from '../../widgets/add-action-menu';
+import { ItemFormModal } from '../../widgets/item-form-modal';
 import { useImagePicker } from '../../shared/hooks/useImagePicker';
 import { useSpacesItemsFilter } from '../../shared/hooks/useSpacesItemsFilter';
 import { useBreadcrumbNavigation } from '../../shared/hooks/useBreadcrumbNavigation';
+import { parseDateString, formatDateToString } from '../../shared/utils/dateFormatting';
 import { styles } from './SpacesItemsListPage.styles';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
@@ -72,61 +75,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     items,
     spaces,
   });
-
-  // Format date input as dd/mm/yy
-  const formatDateInput = (text: string) => {
-    // Remove all non-numeric characters
-    const numbers = text.replace(/\D/g, '');
-
-    // Format based on length
-    if (numbers.length <= 2) {
-      return numbers;
-    } else if (numbers.length <= 4) {
-      return `${numbers.slice(0, 2)}/${numbers.slice(2)}`;
-    } else {
-      return `${numbers.slice(0, 2)}/${numbers.slice(2, 4)}/${numbers.slice(4, 6)}`;
-    }
-  };
-
-  const handleDeletableDateChange = (text: string) => {
-    const formatted = formatDateInput(text);
-    setDeletableDate(formatted);
-  };
-
-  // Parse dd/mm/yy format to Date object
-  const parseDateString = (dateStr: string): Date | undefined => {
-    if (!dateStr || dateStr.length < 8) return undefined;
-
-    const parts = dateStr.split('/');
-    if (parts.length !== 3) return undefined;
-
-    const day = parseInt(parts[0], 10);
-    const month = parseInt(parts[1], 10) - 1; // Months are 0-indexed
-    const year = 2000 + parseInt(parts[2], 10); // Convert yy to yyyy
-
-    const date = new Date(year, month, day);
-
-    // Validate the date is valid
-    if (date.getDate() !== day || date.getMonth() !== month || date.getFullYear() !== year) {
-      return undefined;
-    }
-
-    return date;
-  };
-
-  // Format Date object to dd/mm/yy string
-  const formatDateToString = (date: Date | string | undefined): string => {
-    if (!date) return '';
-
-    const dateObj = typeof date === 'string' ? new Date(date) : date;
-    if (isNaN(dateObj.getTime())) return '';
-
-    const day = dateObj.getDate().toString().padStart(2, '0');
-    const month = (dateObj.getMonth() + 1).toString().padStart(2, '0');
-    const year = dateObj.getFullYear().toString().slice(-2);
-
-    return `${day}/${month}/${year}`;
-  };
 
   const handleAddPress = () => {
     setShowActionMenu(true);
@@ -800,31 +748,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         }
       />
 
-      {showActionMenu && (
-        <TouchableOpacity
-          style={styles.actionMenuOverlay}
-          onPress={() => setShowActionMenu(false)}
-          activeOpacity={1}
-        >
-          <View style={styles.actionMenu}>
-            <TouchableOpacity
-              style={styles.actionMenuItem}
-              onPress={handleAddItem}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.actionMenuText}>+ Add Item</Text>
-            </TouchableOpacity>
-            <View style={styles.actionMenuDivider} />
-            <TouchableOpacity
-              style={styles.actionMenuItem}
-              onPress={handleAddSpace}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.actionMenuText}>+ Add Space</Text>
-            </TouchableOpacity>
-          </View>
-        </TouchableOpacity>
-      )}
+      <AddActionMenu
+        visible={showActionMenu}
+        onClose={() => setShowActionMenu(false)}
+        onAddItem={handleAddItem}
+        onAddSpace={handleAddSpace}
+      />
 
       <TouchableOpacity
         style={styles.floatingButton}
@@ -834,294 +763,57 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         <Text style={styles.buttonText}>+</Text>
       </TouchableOpacity>
 
-      {/* Create Item Modal - onRequestClose set to empty function to prevent back button from closing modal
-          This allows hideKeyboard to work in tests without dismissing the modal */}
-      <Modal
+      {/* Create Item Modal */}
+      <ItemFormModal
         visible={modalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => {}}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Add New Item</Text>
+        mode="create"
+        name={name}
+        description={description}
+        imageUrl={imageUrl}
+        tags={tags}
+        tagInput={tagInput}
+        retired={retired}
+        deletableDate={deletableDate}
+        isAnalyzingImage={isAnalyzingImage}
+        onNameChange={setName}
+        onDescriptionChange={setDescription}
+        onTagInputChange={setTagInput}
+        onRetiredChange={setRetired}
+        onDeletableDateChange={setDeletableDate}
+        onPickImage={handlePickImage}
+        onClearImage={clearImage}
+        onAddTag={handleAddTag}
+        onRemoveTag={handleRemoveTag}
+        onAIHelper={handleAIHelper}
+        onCancel={handleCancel}
+        onSave={handleSave}
+      />
 
-            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Name</Text>
-                <TextInput
-                  style={styles.input}
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Enter name"
-                  placeholderTextColor="#999"
-                />
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Description</Text>
-                <TextInput
-                  style={[styles.input, styles.textArea]}
-                  value={description}
-                  onChangeText={setDescription}
-                  placeholder="Enter description"
-                  placeholderTextColor="#999"
-                  multiline
-                  numberOfLines={3}
-                  textAlignVertical="top"
-                />
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Photo</Text>
-                {imageUrl ? (
-                  <View>
-                    <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
-                    <TouchableOpacity
-                      style={styles.clearImageButton}
-                      onPress={clearImage}
-                    >
-                      <Text style={styles.clearImageText}>✕ Clear Photo</Text>
-                    </TouchableOpacity>
-                  </View>
-                ) : (
-                  <TouchableOpacity
-                    style={styles.photoButton}
-                    onPress={handlePickImage}
-                  >
-                    <Text style={styles.photoButtonText}>+ Add Photo</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              {imageUrl && (
-                <TouchableOpacity
-                  style={styles.aiHelperButton}
-                  onPress={handleAIHelper}
-                  disabled={isAnalyzingImage}
-                >
-                  <Text style={styles.aiHelperText}>
-                    {isAnalyzingImage ? '✨ Analyzing...' : '✨ AI Helper'}
-                  </Text>
-                </TouchableOpacity>
-              )}
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Tags</Text>
-                <View style={styles.tagInputRow}>
-                  <TextInput
-                    style={[styles.input, styles.tagInput]}
-                    value={tagInput}
-                    onChangeText={setTagInput}
-                    placeholder="Add tag"
-                    placeholderTextColor="#999"
-                    onSubmitEditing={handleAddTag}
-                    returnKeyType="done"
-                  />
-                  <TouchableOpacity
-                    style={styles.addTagButton}
-                    onPress={handleAddTag}
-                  >
-                    <Text style={styles.addTagButtonText}>+</Text>
-                  </TouchableOpacity>
-                </View>
-                {tags.length > 0 && (
-                  <View style={styles.tagsContainer}>
-                    {tags.map((tag, index) => (
-                      <View key={index} style={styles.tag}>
-                        <Text style={styles.tagText}>{tag}</Text>
-                        <TouchableOpacity onPress={() => handleRemoveTag(tag)}>
-                          <Text style={styles.tagRemove}>✕</Text>
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                  </View>
-                )}
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Deletable Date (Optional)</Text>
-                <TextInput
-                  style={styles.input}
-                  value={deletableDate}
-                  onChangeText={handleDeletableDateChange}
-                  placeholder="DD/MM/YY (e.g., 31/10/25)"
-                  placeholderTextColor="#999"
-                  keyboardType="numeric"
-                  maxLength={8}
-                />
-                <Text style={styles.dateHint}>Enter the date when this item can be deleted or is no longer needed</Text>
-              </View>
-            </ScrollView>
-
-            <View style={styles.buttonContainer}>
-              <TouchableOpacity
-                style={[styles.button, styles.cancelButton]}
-                onPress={handleCancel}
-              >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.button, styles.saveButton]}
-                onPress={handleSave}
-              >
-                <Text style={styles.saveButtonText}>Save</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-
-      {/* Edit Item Modal - onRequestClose set to empty function to prevent back button from closing modal
-          This allows hideKeyboard to work in tests without dismissing the modal */}
-      <Modal
+      {/* Edit Item Modal */}
+      <ItemFormModal
         visible={editModalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => {}}
-      >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Edit Item</Text>
-
-            <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Name</Text>
-                <TextInput
-                  style={styles.input}
-                  value={name}
-                  onChangeText={setName}
-                  placeholder="Enter name"
-                  placeholderTextColor="#999"
-                />
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Description</Text>
-                <TextInput
-                  style={[styles.input, styles.textArea]}
-                  value={description}
-                  onChangeText={setDescription}
-                  placeholder="Enter description"
-                  placeholderTextColor="#999"
-                  multiline
-                  numberOfLines={3}
-                  textAlignVertical="top"
-                />
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Photo</Text>
-                {imageUrl ? (
-                  <View>
-                    <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
-                    <TouchableOpacity
-                      style={styles.clearImageButton}
-                      onPress={clearImage}
-                    >
-                      <Text style={styles.clearImageText}>✕ Clear Photo</Text>
-                    </TouchableOpacity>
-                  </View>
-                ) : (
-                  <TouchableOpacity
-                    style={styles.photoButton}
-                    onPress={handlePickImage}
-                  >
-                    <Text style={styles.photoButtonText}>+ Add Photo</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Tags</Text>
-                <View style={styles.tagInputRow}>
-                  <TextInput
-                    style={[styles.input, styles.tagInput]}
-                    value={tagInput}
-                    onChangeText={setTagInput}
-                    placeholder="Add tag"
-                    placeholderTextColor="#999"
-                    onSubmitEditing={handleAddTag}
-                    returnKeyType="done"
-                  />
-                  <TouchableOpacity
-                    style={styles.addTagButton}
-                    onPress={handleAddTag}
-                  >
-                    <Text style={styles.addTagButtonText}>+</Text>
-                  </TouchableOpacity>
-                </View>
-                {tags.length > 0 && (
-                  <View style={styles.tagsContainer}>
-                    {tags.map((tag, index) => (
-                      <View key={index} style={styles.tag}>
-                        <Text style={styles.tagText}>{tag}</Text>
-                        <TouchableOpacity onPress={() => handleRemoveTag(tag)}>
-                          <Text style={styles.tagRemove}>✕</Text>
-                        </TouchableOpacity>
-                      </View>
-                    ))}
-                  </View>
-                )}
-              </View>
-
-              <View style={styles.inputContainer}>
-                <Text style={styles.label}>Deletable Date (Optional)</Text>
-                <TextInput
-                  style={styles.input}
-                  value={deletableDate}
-                  onChangeText={handleDeletableDateChange}
-                  placeholder="DD/MM/YY (e.g., 31/10/25)"
-                  placeholderTextColor="#999"
-                  keyboardType="numeric"
-                  maxLength={8}
-                />
-                <Text style={styles.dateHint}>Enter the date when this item can be deleted or is no longer needed</Text>
-              </View>
-
-              <View style={styles.inputContainer}>
-                <View style={styles.switchRow}>
-                  <View style={styles.switchLabelContainer}>
-                    <Text style={styles.label}>Retired/Taken</Text>
-                    <Text style={styles.switchDescription}>
-                      Item temporarily out for use
-                    </Text>
-                  </View>
-                  <Switch
-                    value={retired}
-                    onValueChange={setRetired}
-                    trackColor={{ false: '#d1d5db', true: '#93c5fd' }}
-                    thumbColor={retired ? '#2196F3' : '#f4f3f4'}
-                  />
-                </View>
-              </View>
-            </ScrollView>
-
-            <View style={styles.buttonContainer}>
-              <TouchableOpacity
-                style={[styles.button, styles.cancelButton]}
-                onPress={handleEditCancel}
-              >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.button, styles.saveButton]}
-                onPress={handleUpdate}
-              >
-                <Text style={styles.saveButtonText}>Update</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
+        mode="edit"
+        name={name}
+        description={description}
+        imageUrl={imageUrl}
+        tags={tags}
+        tagInput={tagInput}
+        retired={retired}
+        deletableDate={deletableDate}
+        isAnalyzingImage={isAnalyzingImage}
+        onNameChange={setName}
+        onDescriptionChange={setDescription}
+        onTagInputChange={setTagInput}
+        onRetiredChange={setRetired}
+        onDeletableDateChange={handleDeletableDateChange}
+        onPickImage={handlePickImage}
+        onClearImage={clearImage}
+        onAddTag={handleAddTag}
+        onRemoveTag={handleRemoveTag}
+        onAIHelper={handleAIHelper}
+        onCancel={handleEditCancel}
+        onSave={handleUpdate}
+      />
 
       {/* Edit Space Modal - onRequestClose set to empty function to prevent back button from closing modal
           This allows hideKeyboard to work in tests without dismissing the modal */}
