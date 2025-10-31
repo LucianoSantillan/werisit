@@ -16,8 +16,9 @@
     "android:prebuild-release": "npx expo prebuild --clean && npm run android:release",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "test:e2e": "maestro test .maestro",
-    "test:e2e:android": "ANDROID_HOME=$HOME/Android/Sdk maestro test .maestro",
+    "test:e2e": "./run-tests.sh",
+    "test:e2e:single": "./run-tests.sh --test",
+    "test:e2e:skip-build": "./run-tests.sh --skip-build",
     "lint": "eslint src --ext .ts,.tsx",
     "lint:fix": "eslint src --ext .ts,.tsx --fix"
   },
@@ -26,7 +27,7 @@
     "@legendapp/state": "^2.1.15",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@sentry/react-native": "^7.4.0",
-    "expo": "~54.0.12",
+    "expo": "54.0.21",
     "expo-crypto": "~15.0.7",
     "expo-image-manipulator": "^14.0.7",
     "expo-image-picker": "^17.0.8",
@@ -39,7 +40,7 @@
     "react-native-safe-area-context": "~5.6.0"
   },
   "devDependencies": {
-    "@types/react": "~19.1.0",
+    "@types/react": "~19.2.2",
     "@typescript-eslint/eslint-plugin": "^8.18.2",
     "@typescript-eslint/parser": "^8.18.2",
     "eslint": "^9.18.0",
