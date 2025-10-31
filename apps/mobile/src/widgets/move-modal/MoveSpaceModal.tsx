@@ -1,0 +1,175 @@
+import { JSX, useState } from 'react';
+import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
+import { spacesStoreHelpers, StoredSpace } from '../../features/spaces/spacesStore';
+import { styles } from './MoveItemModal.styles';
+
+export interface MoveSpaceModalProps {
+  visible: boolean;
+  space: StoredSpace | null;
+  spaces: Record<string, StoredSpace>;
+  onClose: () => void;
+}
+
+export function MoveSpaceModal({ visible, space, spaces, onClose }: MoveSpaceModalProps) {
+  const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
+
+  const toggleSpaceExpansion = (spaceId: string) => {
+    setExpandedSpaces(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(spaceId)) {
+        newSet.delete(spaceId);
+      } else {
+        newSet.add(spaceId);
+      }
+      return newSet;
+    });
+  };
+
+  const isDescendantOf = (childId: string, potentialAncestorId: string): boolean => {
+    let currentId: string | undefined = childId;
+
+    while (currentId) {
+      if (currentId === potentialAncestorId) {
+        return true;
+      }
+      currentId = spaces[currentId]?.parentSpaceId;
+    }
+
+    return false;
+  };
+
+  const handleMoveSpace = (targetSpaceId: string | null) => {
+    if (!space) return;
+
+    // Check if trying to move to current location
+    const currentParentId = space.parentSpaceId || null;
+    if (currentParentId === targetSpaceId) {
+      Alert.alert('Already There', 'This space is already in this location.');
+      return;
+    }
+
+    // Prevent moving a space into itself
+    if (targetSpaceId === space.id) {
+      Alert.alert('Invalid Move', 'Cannot move a space into itself.');
+      return;
+    }
+
+    // Prevent moving a space into one of its descendants (circular reference)
+    if (targetSpaceId && isDescendantOf(targetSpaceId, space.id)) {
+      Alert.alert('Invalid Move', 'Cannot move a space into one of its own child spaces.');
+      return;
+    }
+
+    spacesStoreHelpers.updateSpace(space.id, {
+      parentSpaceId: targetSpaceId || undefined,
+    });
+
+    onClose();
+  };
+
+  const buildSpaceTree = () => {
+    // Get root spaces (no parent)
+    const rootSpaces = Object.values(spaces).filter(
+      s => !s.deletedAt && !s.parentSpaceId
+    );
+
+    return rootSpaces;
+  };
+
+  const getChildSpaces = (parentId: string): StoredSpace[] => {
+    return Object.values(spaces).filter(
+      s => !s.deletedAt && s.parentSpaceId === parentId
+    );
+  };
+
+  const renderSpaceTreeItem = (spaceItem: StoredSpace, depth: number = 0): JSX.Element => {
+    const childSpaces = getChildSpaces(spaceItem.id);
+    const hasChildren = childSpaces.length > 0;
+    const isExpanded = expandedSpaces.has(spaceItem.id);
+
+    const isCurrentSpace = space?.parentSpaceId === spaceItem.id;
+    const isSpaceBeingMoved = space?.id === spaceItem.id;
+    const isDescendant = space ? isDescendantOf(spaceItem.id, space.id) : false;
+
+    const showAsCurrent = isCurrentSpace;
+    const showAsInvalid = isSpaceBeingMoved || isDescendant;
+
+    return (
+      <View key={spaceItem.id}>
+        <TouchableOpacity
+          style={[
+            styles.spaceTreeItem,
+            { paddingLeft: 16 + depth * 20 },
+            (showAsCurrent || showAsInvalid) && styles.spaceTreeItemCurrent,
+          ]}
+          onPress={() => handleMoveSpace(spaceItem.id)}
+        >
+          <View style={styles.spaceTreeItemContent}>
+            {hasChildren && (
+              <TouchableOpacity
+                onPress={() => toggleSpaceExpansion(spaceItem.id)}
+                style={styles.expandButton}
+              >
+                <Text style={styles.expandIcon}>{isExpanded ? '▼' : '▶'}</Text>
+              </TouchableOpacity>
+            )}
+            {!hasChildren && <View style={styles.expandButtonPlaceholder} />}
+            <Text style={styles.spaceTreeIcon}>📁</Text>
+            <Text style={[styles.spaceTreeName, (showAsCurrent || showAsInvalid) && styles.spaceTreeNameCurrent]}>
+              {spaceItem.name}
+            </Text>
+            {isCurrentSpace && <Text style={styles.currentBadge}>(current)</Text>}
+            {isSpaceBeingMoved && <Text style={styles.currentBadge}>(this space)</Text>}
+            {isDescendant && <Text style={styles.currentBadge}>(child)</Text>}
+          </View>
+        </TouchableOpacity>
+        {hasChildren && isExpanded && (
+          <View>
+            {childSpaces.map(childSpace => renderSpaceTreeItem(childSpace, depth + 1))}
+          </View>
+        )}
+      </View>
+    );
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      transparent={true}
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.spaceTreeModal}>
+          <View style={styles.spaceTreeHeader}>
+            <Text style={styles.spaceTreeTitle}>Move Space</Text>
+            <TouchableOpacity onPress={onClose}>
+              <Text style={styles.spaceTreeCloseButton}>✕</Text>
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={styles.spaceTreeScrollView}>
+            <TouchableOpacity
+              style={[
+                styles.spaceTreeItem,
+                !space?.parentSpaceId && styles.spaceTreeItemCurrent,
+              ]}
+              onPress={() => handleMoveSpace(null)}
+            >
+              <View style={styles.spaceTreeItemContent}>
+                <View style={styles.expandButtonPlaceholder} />
+                <Text style={styles.spaceTreeIcon}>🏠</Text>
+                <Text style={[styles.spaceTreeName, !space?.parentSpaceId && styles.spaceTreeNameCurrent]}>
+                  Home
+                </Text>
+                {!space?.parentSpaceId && <Text style={styles.currentBadge}>(current)</Text>}
+              </View>
+            </TouchableOpacity>
+
+            {buildSpaceTree().map(spaceItem => renderSpaceTreeItem(spaceItem, 0))}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
