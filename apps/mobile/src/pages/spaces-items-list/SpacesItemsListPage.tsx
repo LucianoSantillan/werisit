@@ -12,9 +12,10 @@ import { AddActionMenu } from '../../widgets/add-action-menu';
 import { ItemFormModal } from '../../widgets/item-form-modal';
 import { MoveItemModal, MoveSpaceModal } from '../../widgets/move-modal';
 import { FullScreenImageModal } from '../../widgets/image-preview-modal';
-import { useSpacesItemsFilter, useBreadcrumbNavigation } from '../../shared/hooks';
+import { useSpacesItemsFilter, useBreadcrumbNavigation, useItemFiltersAndOrdering } from '../../shared/hooks';
 import { useItemForm, useSpaceForm, useItemActions, useSpaceActions } from '../../shared/hooks';
-import { SpaceFormModals } from './components/SpaceFormModals';
+import type { FilterType, OrderType } from '../../shared/hooks';
+import { SpaceFormModals, FilterBar } from './components';
 import { styles } from './SpacesItemsListPage.styles';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
@@ -25,24 +26,36 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [itemToMove, setItemToMove] = useState<StoredItem | null>(null);
   const [moveSpaceModalVisible, setMoveSpaceModalVisible] = useState(false);
   const [spaceToMove, setSpaceToMove] = useState<StoredSpace | null>(null);
+  const [filterType, setFilterType] = useState<FilterType>('all');
+  const [orderType, setOrderType] = useState<OrderType>('none');
 
   // Get items and spaces from Legend store reactively
   const items = itemsStore$.items.get();
   const spaces = spacesStore$.spaces.get();
 
+  // Determine if we should show search (not shown when filter is active)
+  const showSearch = filterType === 'all';
+
   // Use breadcrumb navigation hook
   const { currentSpaceId, breadcrumbs, navigateToSpace, navigateToBreadcrumb, resetToHome } = useBreadcrumbNavigation({
     spaces,
-    isSearching: searchQuery.trim().length > 0,
+    isSearching: searchQuery.trim().length > 0 && showSearch,
     onSearchClear: () => setSearchQuery(''),
   });
 
   // Use filter hook for search and hierarchical navigation
   const { isSearching, combinedData } = useSpacesItemsFilter({
-    searchQuery,
+    searchQuery: showSearch ? searchQuery : '',
     currentSpaceId,
     items,
     spaces,
+  });
+
+  // Use filters and ordering hook
+  const { filteredAndOrderedData } = useItemFiltersAndOrdering({
+    combinedData,
+    filterType,
+    orderType,
   });
 
   // Use item form hook
@@ -83,6 +96,18 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const handleAddSpace = () => {
     setShowActionMenu(false);
     spaceForm.openCreateModal();
+  };
+
+  const handleFilterChange = (filter: FilterType) => {
+    setFilterType(filter);
+    // Clear search when changing filter
+    if (filter !== 'all') {
+      setSearchQuery('');
+    }
+  };
+
+  const handleOrderChange = (order: OrderType) => {
+    setOrderType(order);
   };
 
   const renderSpace = (space: StoredSpace) => (
@@ -135,41 +160,52 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         </View>
       )}
 
-      <View style={styles.searchContainer}>
-        <TextInput
-          testID="search-input"
-          style={styles.searchInput}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholder="Search..."
-          placeholderTextColor="#999"
-        />
-        {searchQuery.length > 0 && (
-          <TouchableOpacity
-            style={styles.clearSearchButton}
-            onPress={() => {
-              setSearchQuery('');
-              // Return to root when clearing search
-              resetToHome();
-            }}
-          >
-            <Text style={styles.clearSearchText}>✕</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      {/* Search input - hidden when filter is active */}
+      {showSearch && (
+        <View style={styles.searchContainer}>
+          <TextInput
+            testID="search-input"
+            style={styles.searchInput}
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="Search..."
+            placeholderTextColor="#999"
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity
+              style={styles.clearSearchButton}
+              onPress={() => {
+                setSearchQuery('');
+                // Return to root when clearing search
+                resetToHome();
+              }}
+            >
+              <Text style={styles.clearSearchText}>✕</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+
+      {/* Filter Bar */}
+      <FilterBar
+        filterType={filterType}
+        orderType={orderType}
+        onFilterChange={handleFilterChange}
+        onOrderChange={handleOrderChange}
+      />
 
       <FlatList
-        data={combinedData}
+        data={filteredAndOrderedData}
         keyExtractor={(item) => `${item.type}-${item.data.id}`}
         renderItem={renderCombinedItem}
         contentContainerStyle={styles.listContainer}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>
-              {searchQuery ? 'Nothing found' : 'No spaces or items yet'}
+              {searchQuery ? 'Nothing found' : filterType !== 'all' ? 'No items match this filter' : 'No spaces or items yet'}
             </Text>
             <Text style={styles.emptySubtext}>
-              {searchQuery ? 'Try a different search' : 'Tap + to add your first space or item'}
+              {searchQuery ? 'Try a different search' : filterType !== 'all' ? 'Try a different filter' : 'Tap + to add your first space or item'}
             </Text>
           </View>
         }
