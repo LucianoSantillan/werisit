@@ -12,7 +12,7 @@ fi
 
 MAESTRO_DIR=".maestro"
 TEST_FILE=""
-PACKAGE_NAME="com.anonymous.mobile"
+PACKAGE_NAME="com.anonymous.mobile.debug"
 SKIP_BUILD=false
 
 # Detectar qué dispositivo usar (preferir dispositivo real sobre emulador)
@@ -124,7 +124,7 @@ if [ "$APP_INSTALLED" -eq 0 ] || [ "$SKIP_BUILD" = false ]; then
     # Construir e instalar la aplicación usando Expo
     # Usar ANDROID_SERIAL para que expo use el dispositivo correcto
     export ANDROID_SERIAL="$DEVICE_SERIAL"
-    ANDROID_HOME=$HOME/Android/Sdk npx expo run:android --device
+    APP_VARIANT=debug ANDROID_HOME=$HOME/Android/Sdk npx expo run:android --device
 
     echo ""
     echo "✅ Aplicación instalada correctamente"
