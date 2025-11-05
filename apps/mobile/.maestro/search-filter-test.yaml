@@ -30,11 +30,6 @@ appId: com.anonymous.mobile.debug
 - waitForAnimationToEnd:
     timeout: 2000
 
-- tapOn: "+ Add Item"
-
-- waitForAnimationToEnd:
-    timeout: 2000
-
 - assertVisible: "Add New Item"
 
 - tapOn: "Name"
@@ -65,12 +60,7 @@ appId: com.anonymous.mobile.debug
 # Create a space with name "OU"
 # ========================
 - tapOn:
-    text: "+"
-
-- waitForAnimationToEnd:
-    timeout: 2000
-
-- tapOn: "+ Add Space"
+    text: "📁"
 
 - waitForAnimationToEnd:
     timeout: 2000

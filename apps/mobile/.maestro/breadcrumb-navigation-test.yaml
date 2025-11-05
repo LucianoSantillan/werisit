@@ -26,12 +26,7 @@ appId: com.anonymous.mobile.debug
 # Create a space called "Kitchen"
 # ========================
 - tapOn:
-    text: "+"
-
-- waitForAnimationToEnd:
-    timeout: 2000
-
-- tapOn: "+ Add Space"
+    text: "📁"
 
 - waitForAnimationToEnd:
     timeout: 2000
@@ -73,12 +68,7 @@ appId: com.anonymous.mobile.debug
 # Create a nested space inside Kitchen called "Pantry"
 # ========================
 - tapOn:
-    text: "+"
-
-- waitForAnimationToEnd:
-    timeout: 2000
-
-- tapOn: "+ Add Space"
+    text: "📁"
 
 - waitForAnimationToEnd:
     timeout: 2000

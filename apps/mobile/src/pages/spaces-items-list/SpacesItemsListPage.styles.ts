@@ -65,10 +65,15 @@ export const styles = StyleSheet.create({
     color: '#666',
     fontWeight: '600',
   },
-  floatingButton: {
+  floatingButtonContainer: {
     position: 'absolute',
     right: 20,
     bottom: 20,
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'center',
+  },
+  floatingButton: {
     width: 56,
     height: 56,
     borderRadius: 28,
@@ -76,6 +81,22 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 8,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  floatingButtonSpace: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FF9800',
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 6,
     shadowColor: '#000',
     shadowOffset: {
       width: 0,

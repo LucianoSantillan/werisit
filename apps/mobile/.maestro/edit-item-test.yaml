@@ -16,14 +16,9 @@ appId: com.anonymous.mobile.debug
       - waitForAnimationToEnd:
           timeout: 1000
 
-# Step 1: Create an item first
+# Step 1: Create an item first by tapping the Item button directly
 - tapOn:
     text: "+"
-
-- waitForAnimationToEnd:
-    timeout: 2000
-
-- tapOn: "+ Add Item"
 
 - waitForAnimationToEnd:
     timeout: 2000

@@ -8,7 +8,6 @@ import { ItemCard } from '../../widgets/item-card';
 import { SpaceCard } from '../../widgets/space-card';
 import { ItemActionsMenu } from '../../widgets/item-actions-menu';
 import { SpaceActionsMenu } from '../../widgets/space-actions-menu';
-import { AddActionMenu } from '../../widgets/add-action-menu';
 import { ItemFormModal } from '../../widgets/item-form-modal';
 import { MoveItemModal, MoveSpaceModal } from '../../widgets/move-modal';
 import { FullScreenImageModal } from '../../widgets/image-preview-modal';
@@ -22,7 +21,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const navigationRef = useRef<NavigationSectionRef>(null);
   const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [showActionMenu, setShowActionMenu] = useState(false);
   const [fullScreenImageUrl, setFullScreenImageUrl] = useState<string | null>(null);
   const [moveItemModalVisible, setMoveItemModalVisible] = useState(false);
   const [itemToMove, setItemToMove] = useState<StoredItem | null>(null);
@@ -85,17 +83,11 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     spaces,
   });
 
-  const handleAddPress = () => {
-    setShowActionMenu(true);
-  };
-
   const handleAddItem = () => {
-    setShowActionMenu(false);
     itemForm.openCreateModal();
   };
 
   const handleAddSpace = () => {
-    setShowActionMenu(false);
     spaceForm.openCreateModal();
   };
 
@@ -170,20 +162,24 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         }
       />
 
-      <AddActionMenu
-        visible={showActionMenu}
-        onClose={() => setShowActionMenu(false)}
-        onAddItem={handleAddItem}
-        onAddSpace={handleAddSpace}
-      />
+      {/* Floating Action Buttons */}
+      <View style={styles.floatingButtonContainer}>
+        <TouchableOpacity
+          style={styles.floatingButtonSpace}
+          onPress={handleAddSpace}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.buttonText}>📁</Text>
+        </TouchableOpacity>
 
-      <TouchableOpacity
-        style={styles.floatingButton}
-        onPress={handleAddPress}
-        activeOpacity={0.8}
-      >
-        <Text style={styles.buttonText}>+</Text>
-      </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.floatingButton}
+          onPress={handleAddItem}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.buttonText}>+</Text>
+        </TouchableOpacity>
+      </View>
 
       {/* Create Item Modal */}
       <ItemFormModal

@@ -19,14 +19,9 @@ appId: com.anonymous.mobile.debug
 # Step 1: Verify initial state
 - assertVisible: "No spaces or items yet"
 
-# Step 2: Open the add item modal
+# Step 2: Open the add item modal by tapping the Item button directly
 - tapOn:
     text: "+"
-
-- waitForAnimationToEnd:
-    timeout: 2000
-
-- tapOn: "+ Add Item"
 
 - waitForAnimationToEnd:
     timeout: 2000
