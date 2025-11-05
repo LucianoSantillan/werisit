@@ -159,7 +159,7 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
     resetForm();
   };
 
-  const handleAIHelper = async () => {
+  const handleAIHelper = async (extraInfo: string) => {
     if (!imageUrl) {
       Alert.alert('No Image', 'Please add an image first to use AI helper.');
       return;
@@ -167,9 +167,8 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
 
     try {
       setIsAnalyzingImage(true);
-      console.log('Starting AI analysis...');
 
-      const result = await analyzeImageForItem(imageUrl);
+      const result = await analyzeImageForItem(imageUrl, extraInfo);
 
       console.log('AI analysis complete:', result);
 

@@ -1,5 +1,7 @@
 import { Modal, View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Image, StyleSheet, Switch } from 'react-native';
+import { useState } from 'react';
 import { formatDateInput } from '../../shared/utils/dateFormatting';
+import { AIExtraInfoModal } from './AIExtraInfoModal';
 
 interface ItemFormModalProps {
   visible: boolean;
@@ -21,7 +23,7 @@ interface ItemFormModalProps {
   onClearImage: () => void;
   onAddTag: () => void;
   onRemoveTag: (tag: string) => void;
-  onAIHelper: () => void;
+  onAIHelper: (extraInfo: string) => void;
   onCancel: () => void;
   onSave: () => void;
 }
@@ -50,9 +52,27 @@ export function ItemFormModal({
   onCancel,
   onSave,
 }: ItemFormModalProps) {
+  const [showAIExtraInfoModal, setShowAIExtraInfoModal] = useState(false);
+
   const handleDeletableDateChange = (text: string) => {
     const formatted = formatDateInput(text);
     onDeletableDateChange(formatted);
+  };
+
+  const handleAIHelperPress = () => {
+    if (!imageUrl) {
+      return;
+    }
+    setShowAIExtraInfoModal(true);
+  };
+
+  const handleAIExtraInfoSubmit = (extraInfo: string) => {
+    setShowAIExtraInfoModal(false);
+    onAIHelper(extraInfo);
+  };
+
+  const handleAIExtraInfoCancel = () => {
+    setShowAIExtraInfoModal(false);
   };
 
   return (
@@ -122,7 +142,7 @@ export function ItemFormModal({
             {imageUrl && (
               <TouchableOpacity
                 style={styles.aiHelperButton}
-                onPress={onAIHelper}
+                onPress={handleAIHelperPress}
                 disabled={isAnalyzingImage}
               >
                 <Text style={styles.aiHelperText}>
@@ -219,6 +239,13 @@ export function ItemFormModal({
           </View>
         </View>
       </KeyboardAvoidingView>
+
+      {/* AI Extra Info Modal */}
+      <AIExtraInfoModal
+        visible={showAIExtraInfoModal}
+        onCancel={handleAIExtraInfoCancel}
+        onSubmit={handleAIExtraInfoSubmit}
+      />
     </Modal>
   );
 }

@@ -49,9 +49,10 @@ async function imageUriToBase64(uri: string): Promise<string> {
 /**
  * Analyzes an image using GPT-4o Vision and generates a name and tags
  * @param imageUri - The URI of the image to analyze
+ * @param extraInfo - Additional context information about the item (not visible in the image)
  * @returns Promise with generated name and tags
  */
-export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnalysisResult> {
+export async function analyzeImageForItem(imageUri: string, extraInfo: string): Promise<AIImageAnalysisResult> {
   try {
     console.log('[analyzeImageForItem] Starting analysis for image:', imageUri);
     console.log('[analyzeImageForItem] API Key present:', !!OPENAI_API_KEY);
@@ -71,7 +72,7 @@ export async function analyzeImageForItem(imageUri: string): Promise<AIImageAnal
           content: [
             {
               type: 'text',
-              text: 'Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Entre 3 y 5 etiquetas (tags) relevantes en español para facilitar búsquedas futuras\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "tags": ["tag1", "tag2", "tag3"]}\n\nIMPORTANTE:\n- La respuesta debe ser en español\n- Las etiquetas deben ser palabras clave simples y útiles para búsquedas\n- Las etiquetas NO deben repetir palabras que ya están en el nombre\n- Las etiquetas deben ampliar las posibilidades de búsqueda con términos relacionados, categorías, colores, materiales, usos, etc.'
+              text: `Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Entre 3 y 5 etiquetas (tags) relevantes en español para facilitar búsquedas futuras\n\nInformación adicional del usuario sobre el objeto:\n${extraInfo}\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "tags": ["tag1", "tag2", "tag3"]}\n\nIMPORTANTE:\n- La respuesta debe ser en español\n- Utiliza la información adicional proporcionada para generar un nombre más preciso y etiquetas más relevantes\n- Las etiquetas deben ser palabras clave simples y útiles para búsquedas\n- Las etiquetas NO deben repetir palabras que ya están en el nombre\n- Las etiquetas deben ampliar las posibilidades de búsqueda con términos relacionados, categorías, colores, materiales, usos, etc.`
             },
             {
               type: 'image_url',
