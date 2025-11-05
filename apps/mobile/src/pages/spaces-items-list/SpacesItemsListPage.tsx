@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View, TouchableOpacity, Text, TextInput, ScrollView, FlatList } from 'react-native';
+import { useState, useRef } from 'react';
+import { View, TouchableOpacity, Text, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { observer } from '@legendapp/state/react';
 import { itemsStore$, StoredItem } from '../../features/items/itemsStore';
@@ -12,13 +12,15 @@ import { AddActionMenu } from '../../widgets/add-action-menu';
 import { ItemFormModal } from '../../widgets/item-form-modal';
 import { MoveItemModal, MoveSpaceModal } from '../../widgets/move-modal';
 import { FullScreenImageModal } from '../../widgets/image-preview-modal';
-import { useSpacesItemsFilter, useBreadcrumbNavigation, useItemFiltersAndOrdering } from '../../shared/hooks';
+import { useSpacesItemsFilter, useItemFiltersAndOrdering } from '../../shared/hooks';
 import { useItemForm, useSpaceForm, useItemActions, useSpaceActions } from '../../shared/hooks';
 import type { FilterType, OrderType } from '../../shared/hooks';
-import { SpaceFormModals, FilterBar } from './components';
+import { SpaceFormModals, FilterBar, NavigationSection, type NavigationSectionRef } from './components';
 import { styles } from './SpacesItemsListPage.styles';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
+  const navigationRef = useRef<NavigationSectionRef>(null);
+  const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [showActionMenu, setShowActionMenu] = useState(false);
   const [fullScreenImageUrl, setFullScreenImageUrl] = useState<string | null>(null);
@@ -36,15 +38,14 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   // Determine if we should show search (not shown when filter is active)
   const showSearch = filterType === 'all';
 
-  // Use breadcrumb navigation hook
-  const { currentSpaceId, breadcrumbs, navigateToSpace, navigateToBreadcrumb, resetToHome } = useBreadcrumbNavigation({
-    spaces,
-    isSearching: searchQuery.trim().length > 0 && showSearch,
-    onSearchClear: () => setSearchQuery(''),
-  });
+  // Handle navigation changes from NavigationSection
+  const handleNavigate = (spaceId: string | null, _searching: boolean, query: string) => {
+    setCurrentSpaceId(spaceId);
+    setSearchQuery(query);
+  };
 
   // Use filter hook for search and hierarchical navigation
-  const { isSearching, combinedData } = useSpacesItemsFilter({
+  const { combinedData } = useSpacesItemsFilter({
     searchQuery: showSearch ? searchQuery : '',
     currentSpaceId,
     items,
@@ -113,7 +114,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const renderSpace = (space: StoredSpace) => (
     <SpaceCard
       space={space}
-      onPress={navigateToSpace}
+      onPress={() => navigationRef.current?.navigateToSpace(space)}
       onLongPress={spaceActions.handleLongPress}
       onImagePress={(imageUrl) => setFullScreenImageUrl(imageUrl)}
     />
@@ -137,54 +138,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Breadcrumb Navigation - hidden when searching */}
-      {!isSearching && (
-        <View style={styles.breadcrumbContainer}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {breadcrumbs.map((crumb, index) => (
-              <View key={`${crumb.id}-${index}`} style={styles.breadcrumbItem}>
-                <TouchableOpacity onPress={() => navigateToBreadcrumb(index)}>
-                  <Text style={[
-                    styles.breadcrumbText,
-                    index === breadcrumbs.length - 1 && styles.breadcrumbTextActive
-                  ]}>
-                    {crumb.name}
-                  </Text>
-                </TouchableOpacity>
-                {index < breadcrumbs.length - 1 && (
-                  <Text style={styles.breadcrumbSeparator}> / </Text>
-                )}
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-      )}
-
-      {/* Search input - hidden when filter is active */}
-      {showSearch && (
-        <View style={styles.searchContainer}>
-          <TextInput
-            testID="search-input"
-            style={styles.searchInput}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            placeholder="Search..."
-            placeholderTextColor="#999"
-          />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity
-              style={styles.clearSearchButton}
-              onPress={() => {
-                setSearchQuery('');
-                // Return to root when clearing search
-                resetToHome();
-              }}
-            >
-              <Text style={styles.clearSearchText}>✕</Text>
-            </TouchableOpacity>
-          )}
-        </View>
-      )}
+      {/* Navigation Section - handles breadcrumbs and search */}
+      <NavigationSection
+        ref={navigationRef}
+        onNavigate={handleNavigate}
+        showSearch={showSearch}
+      />
 
       {/* Filter Bar */}
       <FilterBar
