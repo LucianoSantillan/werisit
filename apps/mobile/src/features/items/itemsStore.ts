@@ -9,6 +9,7 @@ import {
   scheduleItemExpirationNotification,
   cancelItemNotification,
 } from '../notifications';
+import { deleteImageFiles } from '../../shared/lib/image-operations';
 
 export interface StoredItem {
   id: string;
@@ -124,15 +125,31 @@ export const itemsStoreHelpers = {
       cancelItemNotification(id).catch((error) => {
         console.error('Failed to cancel notification:', error);
       });
+
+      // Clean up image files from filesystem
+      if (currentItem.images && currentItem.images.length > 0) {
+        deleteImageFiles(currentItem.images).catch((error) => {
+          console.error('Failed to delete item images:', error);
+        });
+      }
     }
   },
 
   // Remove an item (hard delete - use with caution)
   removeItem: (id: string) => {
+    const currentItem = itemsStore$.items[id].get();
+
     // Cancel notification before removing
     cancelItemNotification(id).catch((error) => {
       console.error('Failed to cancel notification:', error);
     });
+
+    // Clean up image files from filesystem
+    if (currentItem && currentItem.images && currentItem.images.length > 0) {
+      deleteImageFiles(currentItem.images).catch((error) => {
+        console.error('Failed to delete item images:', error);
+      });
+    }
 
     itemsStore$.items[id].delete();
   },

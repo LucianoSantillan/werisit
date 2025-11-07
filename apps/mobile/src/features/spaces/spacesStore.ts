@@ -5,6 +5,7 @@
 
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { deleteImageFile } from '../../shared/lib/image-operations';
 
 export interface StoredSpace {
   id: string;
@@ -84,11 +85,27 @@ export const spacesStoreHelpers = {
         ...currentSpace,
         deletedAt: new Date().toISOString(),
       });
+
+      // Clean up image file from filesystem
+      if (currentSpace.image) {
+        deleteImageFile(currentSpace.image).catch((error) => {
+          console.error('Failed to delete space image:', error);
+        });
+      }
     }
   },
 
   // Remove a space (hard delete - use with caution)
   removeSpace: (id: string) => {
+    const currentSpace = spacesStore$.spaces[id].get();
+
+    // Clean up image file from filesystem
+    if (currentSpace && currentSpace.image) {
+      deleteImageFile(currentSpace.image).catch((error) => {
+        console.error('Failed to delete space image:', error);
+      });
+    }
+
     spacesStore$.spaces[id].delete();
   },
 

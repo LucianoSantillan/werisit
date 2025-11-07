@@ -140,3 +140,46 @@ export const showImagePickerOptions = (onImageSelected: (uri: string) => void): 
     ]
   );
 };
+
+/**
+ * Delete an image file from permanent storage
+ * Call this when removing/clearing images to prevent storage leaks
+ * @param imageUri The URI of the image to delete
+ */
+export const deleteImageFile = async (imageUri: string): Promise<void> => {
+  try {
+    if (!imageUri) return;
+
+    console.log('[deleteImageFile] Deleting image:', imageUri);
+
+    const imageFile = new File(imageUri);
+
+    // Only delete if it's in our app's document directory (check with uri string)
+    // Don't delete external images or images from other sources
+    if (imageUri.includes(Paths.document.uri)) {
+      if (imageFile.exists) {
+        imageFile.delete();
+        console.log('[deleteImageFile] Image deleted successfully');
+      } else {
+        console.log('[deleteImageFile] Image file does not exist');
+      }
+    } else {
+      console.log('[deleteImageFile] Skipping deletion - not in app storage');
+    }
+  } catch (error) {
+    console.error('[deleteImageFile] Error deleting image:', error);
+    // Don't throw - deletion failure shouldn't break the app
+  }
+};
+
+/**
+ * Delete multiple image files from permanent storage
+ * @param imageUris Array of image URIs to delete
+ */
+export const deleteImageFiles = async (imageUris: string[]): Promise<void> => {
+  if (!imageUris || imageUris.length === 0) return;
+
+  console.log('[deleteImageFiles] Deleting', imageUris.length, 'images');
+
+  await Promise.all(imageUris.map(uri => deleteImageFile(uri)));
+};
