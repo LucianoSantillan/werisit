@@ -1,10 +1,12 @@
 import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
+import { Directory, File, Paths } from 'expo-file-system';
 
 /**
  * Compress and resize image for storage and AI analysis
  * Reduces storage space and OpenAI API costs
+ * Saves to permanent app-private storage to survive app rebuilds
  */
 export const compressImage = async (uri: string): Promise<string> => {
   try {
@@ -20,13 +22,31 @@ export const compressImage = async (uri: string): Promise<string> => {
       }
     );
 
-    console.log('[compressImage] Compressed image:', {
+    console.log('[compressImage] Compressed image (temp):', {
       uri: result.uri,
       width: result.width,
       height: result.height,
     });
 
-    return result.uri;
+    // Copy to permanent storage to survive app rebuilds
+    // Paths.document persists across app rebuilds and is private to the app
+    const filename = `${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`;
+
+    // Ensure images directory exists
+    const imagesDir = new Directory(Paths.document, 'images');
+    if (!imagesDir.exists) {
+      imagesDir.create();
+    }
+
+    // Copy compressed image from temp cache to permanent storage
+    const tempFile = new File(result.uri);
+    const permanentFile = new File(imagesDir, filename);
+    tempFile.copy(permanentFile);
+
+    const permanentUri = permanentFile.uri;
+    console.log('[compressImage] Saved to permanent storage:', permanentUri);
+
+    return permanentUri;
   } catch (error) {
     console.error('[compressImage] Error compressing image:', error);
     // If compression fails, return original URI
