@@ -59,13 +59,18 @@ itemsStore$.onChange(() => {
 export const itemsStoreHelpers = {
   // Add a new item to the store
   addItem: (item: StoredItem) => {
-    itemsStore$.items[item.id].set(item);
+    try {
+      itemsStore$.items[item.id].set(item);
 
-    // Schedule notification if item has deletableDate
-    if (item.deletableDate) {
-      scheduleItemExpirationNotification(item.id, item.name, item.deletableDate).catch((error) => {
-        console.error('Failed to schedule notification:', error);
-      });
+      // Schedule notification if item has deletableDate
+      if (item.deletableDate) {
+        scheduleItemExpirationNotification(item.id, item.name, item.deletableDate).catch((error) => {
+          console.error('Failed to schedule notification:', error);
+        });
+      }
+    } catch (error) {
+      console.error('Failed to add item to store:', error);
+      throw error;
     }
   },
 

@@ -2,22 +2,23 @@ import { useState, useRef } from 'react';
 import { View, TouchableOpacity, Text, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { observer } from '@legendapp/state/react';
+import { useRouter } from 'expo-router';
 import { itemsStore$, StoredItem } from '../../features/items/itemsStore';
 import { spacesStore$, StoredSpace } from '../../features/spaces/spacesStore';
 import { ItemCard } from '../../widgets/item-card';
 import { SpaceCard } from '../../widgets/space-card';
 import { ItemActionsMenu } from '../../widgets/item-actions-menu';
 import { SpaceActionsMenu } from '../../widgets/space-actions-menu';
-import { ItemFormModal } from '../../widgets/item-form-modal';
 import { MoveItemModal, MoveSpaceModal } from '../../widgets/move-modal';
 import { FullScreenImageModal } from '../../widgets/image-preview-modal';
 import { useSpacesItemsFilter, useItemFiltersAndOrdering } from '../../shared/hooks';
-import { useItemForm, useSpaceForm, useItemActions, useSpaceActions } from '../../shared/hooks';
+import { useSpaceForm, useItemActions, useSpaceActions } from '../../shared/hooks';
 import type { FilterType, OrderType } from '../../shared/hooks';
 import { SpaceFormModals, FilterBar, NavigationSection, type NavigationSectionRef } from './components';
 import { styles } from './SpacesItemsListPage.styles';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
+  const router = useRouter();
   const navigationRef = useRef<NavigationSectionRef>(null);
   const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -57,15 +58,17 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     orderType,
   });
 
-  // Use item form hook
-  const itemForm = useItemForm({ currentSpaceId });
-
   // Use space form hook
   const spaceForm = useSpaceForm({ currentSpaceId });
 
   // Use item actions hook
   const itemActions = useItemActions({
-    onEdit: itemForm.openEditModal,
+    onEdit: (item: StoredItem) => {
+      router.push({
+        pathname: '/item-form',
+        params: { itemId: item.id, mode: 'edit' },
+      });
+    },
     onMove: (item) => {
       setItemToMove(item);
       setMoveItemModalVisible(true);
@@ -84,7 +87,10 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   });
 
   const handleAddItem = () => {
-    itemForm.openCreateModal();
+    router.push({
+      pathname: '/item-form',
+      params: { spaceId: currentSpaceId || '', mode: 'create' },
+    });
   };
 
   const handleAddSpace = () => {
@@ -115,7 +121,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const renderItem = ({ item }: { item: any }) => (
     <ItemCard
       item={item}
-      onPress={itemForm.openEditModal}
+      onPress={(item: StoredItem) => {
+        router.push({
+          pathname: '/item-form',
+          params: { itemId: item.id, mode: 'edit' },
+        });
+      }}
       onLongPress={itemActions.handleLongPress}
       onImagePress={(imageUrl) => setFullScreenImageUrl(imageUrl)}
     />
@@ -180,58 +191,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           <Text style={styles.buttonText}>+</Text>
         </TouchableOpacity>
       </View>
-
-      {/* Create Item Modal */}
-      <ItemFormModal
-        visible={itemForm.modalVisible}
-        mode="create"
-        name={itemForm.name}
-        description={itemForm.description}
-        imageUrl={itemForm.imageUrl}
-        tags={itemForm.tags}
-        tagInput={itemForm.tagInput}
-        retired={itemForm.retired}
-        deletableDate={itemForm.deletableDate}
-        isAnalyzingImage={itemForm.isAnalyzingImage}
-        onNameChange={itemForm.setName}
-        onDescriptionChange={itemForm.setDescription}
-        onTagInputChange={itemForm.setTagInput}
-        onRetiredChange={itemForm.setRetired}
-        onDeletableDateChange={itemForm.setDeletableDate}
-        onPickImage={itemForm.handlePickImage}
-        onClearImage={itemForm.clearImage}
-        onAddTag={itemForm.handleAddTag}
-        onRemoveTag={itemForm.handleRemoveTag}
-        onAIHelper={itemForm.handleAIHelper}
-        onCancel={itemForm.handleCancel}
-        onSave={itemForm.handleSave}
-      />
-
-      {/* Edit Item Modal */}
-      <ItemFormModal
-        visible={itemForm.editModalVisible}
-        mode="edit"
-        name={itemForm.name}
-        description={itemForm.description}
-        imageUrl={itemForm.imageUrl}
-        tags={itemForm.tags}
-        tagInput={itemForm.tagInput}
-        retired={itemForm.retired}
-        deletableDate={itemForm.deletableDate}
-        isAnalyzingImage={itemForm.isAnalyzingImage}
-        onNameChange={itemForm.setName}
-        onDescriptionChange={itemForm.setDescription}
-        onTagInputChange={itemForm.setTagInput}
-        onRetiredChange={itemForm.setRetired}
-        onDeletableDateChange={itemForm.setDeletableDate}
-        onPickImage={itemForm.handlePickImage}
-        onClearImage={itemForm.clearImage}
-        onAddTag={itemForm.handleAddTag}
-        onRemoveTag={itemForm.handleRemoveTag}
-        onAIHelper={itemForm.handleAIHelper}
-        onCancel={itemForm.handleEditCancel}
-        onSave={itemForm.handleUpdate}
-      />
 
       {/* Space Form Modals */}
       <SpaceFormModals

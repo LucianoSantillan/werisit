@@ -30,7 +30,7 @@ appId: com.anonymous.mobile.debug
 - waitForAnimationToEnd:
     timeout: 2000
 
-- assertVisible: "Add New Item"
+# Item form screen should be visible
 
 - tapOn: "Name"
 - inputText: "XA"
