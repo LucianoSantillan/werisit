@@ -13,12 +13,14 @@ interface ItemFormModalProps {
   tagInput: string;
   retired: boolean;
   deletableDate: string;
+  quantity: number;
   isAnalyzingImage: boolean;
   onNameChange: (text: string) => void;
   onDescriptionChange: (text: string) => void;
   onTagInputChange: (text: string) => void;
   onRetiredChange: (value: boolean) => void;
   onDeletableDateChange: (text: string) => void;
+  onQuantityChange: (quantity: number) => void;
   onPickImage: () => void;
   onClearImage: () => void;
   onAddTag: () => void;
@@ -38,12 +40,14 @@ export function ItemFormModal({
   tagInput,
   retired,
   deletableDate,
+  quantity,
   isAnalyzingImage,
   onNameChange,
   onDescriptionChange,
   onTagInputChange,
   onRetiredChange,
   onDeletableDateChange,
+  onQuantityChange,
   onPickImage,
   onClearImage,
   onAddTag,
@@ -115,6 +119,33 @@ export function ItemFormModal({
                 numberOfLines={3}
                 textAlignVertical="top"
               />
+            </View>
+
+            <View style={styles.inputContainer}>
+              <Text style={styles.label}>Quantity</Text>
+              <View style={styles.quantityRow}>
+                <TouchableOpacity
+                  style={styles.quantityButton}
+                  onPress={() => onQuantityChange(Math.max(0, quantity - 1))}
+                >
+                  <Text style={styles.quantityButtonText}>-</Text>
+                </TouchableOpacity>
+                <TextInput
+                  style={styles.quantityInput}
+                  value={quantity.toString()}
+                  onChangeText={(text) => {
+                    const num = parseInt(text) || 0;
+                    onQuantityChange(Math.max(0, num));
+                  }}
+                  keyboardType="numeric"
+                />
+                <TouchableOpacity
+                  style={styles.quantityButton}
+                  onPress={() => onQuantityChange(quantity + 1)}
+                >
+                  <Text style={styles.quantityButtonText}>+</Text>
+                </TouchableOpacity>
+              </View>
             </View>
 
             <View style={styles.inputContainer}>
@@ -446,5 +477,35 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#fff',
+  },
+  quantityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  quantityButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    backgroundColor: '#2196F3',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quantityButtonText: {
+    fontSize: 24,
+    color: '#fff',
+    fontWeight: '600',
+  },
+  quantityInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 18,
+    color: '#333',
+    backgroundColor: '#fff',
+    textAlign: 'center',
+    fontWeight: '600',
   },
 });

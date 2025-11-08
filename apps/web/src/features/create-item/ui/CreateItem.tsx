@@ -30,6 +30,20 @@ const CreateItem: FC = () => {
                     />
                 )}
             />
+            <InputLabel sx={{ mt: 2 }}>Quantity</InputLabel>
+            <Controller
+                name="quantity"
+                control={control}
+                render={({ field }) => (
+                    <TextField
+                        {...field}
+                        type="number"
+                        variant="outlined"
+                        autoComplete="off"
+                        inputProps={{ min: 0 }}
+                    />
+                )}
+            />
             <SaveButton
                 onClick={saveItem}
                 disabled={false}

@@ -4,6 +4,7 @@ export interface Item {
     description?: string; // Optional description for the item
     spaceId?: string; // Reference to the space this item belongs to (null if free item)
     image?: { url: string }; // Optional image for the item
+    quantity?: number; // Quantity of the item
 }
 
 export interface Pagination<Content> {

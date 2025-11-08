@@ -1,6 +1,6 @@
 import { FlatList, View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { StoredItem } from '../../../features/items/itemsStore';
+import { StoredItem, itemsStoreHelpers } from '../../../features/items/itemsStore';
 import { ItemCard } from '../../../widgets/item-card';
 import { SpaceCard } from '../../../widgets/space-card';
 import { NavigationSectionRef } from './NavigationSection';
@@ -52,6 +52,8 @@ export function SpacesItemsList({
         }}
         onLongPress={(item) => itemActionsMenuRef.current?.showActions(item)}
         onImagePress={(imageUrl) => fullScreenImageRef.current?.showImage(imageUrl)}
+        onQuantityIncrement={(item) => itemsStoreHelpers.incrementQuantity(item.id)}
+        onQuantityDecrement={(item) => itemsStoreHelpers.decrementQuantity(item.id)}
       />
     );
   };

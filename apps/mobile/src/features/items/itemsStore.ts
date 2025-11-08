@@ -23,6 +23,7 @@ export interface StoredItem {
   retired?: boolean;
   createdAt: string;
   deletedAt?: string;
+  quantity: number;
 }
 
 interface ItemsState {
@@ -37,12 +38,28 @@ export const itemsStore$ = observable<ItemsState>({
   items: {},
 });
 
+// Migration helper to add default quantity to existing items
+const migrateItems = (items: Record<string, any>): Record<string, StoredItem> => {
+  const migrated: Record<string, StoredItem> = {};
+  for (const [id, item] of Object.entries(items)) {
+    migrated[id] = {
+      ...item,
+      quantity: item.quantity ?? 1, // Default to 1 if not present
+    };
+  }
+  return migrated;
+};
+
 // Load from AsyncStorage on initialization
 AsyncStorage.getItem(STORAGE_KEY).then((data) => {
   if (data) {
     try {
       const parsed = JSON.parse(data);
-      itemsStore$.set(parsed);
+      // Apply migration to ensure all items have quantity field
+      const migratedData = {
+        items: migrateItems(parsed.items || {}),
+      };
+      itemsStore$.set(migratedData);
     } catch (error) {
       logStorageError(error, 'load', 'items', {
         context: { storageKey: STORAGE_KEY },
@@ -192,6 +209,39 @@ export const itemsStoreHelpers = {
       itemsStore$.items[id].set({
         ...currentItem,
         retired: !currentItem.retired,
+      });
+    }
+  },
+
+  // Increment item quantity
+  incrementQuantity: (id: string) => {
+    const currentItem = itemsStore$.items[id].get();
+    if (currentItem) {
+      itemsStore$.items[id].set({
+        ...currentItem,
+        quantity: currentItem.quantity + 1,
+      });
+    }
+  },
+
+  // Decrement item quantity (minimum 0)
+  decrementQuantity: (id: string) => {
+    const currentItem = itemsStore$.items[id].get();
+    if (currentItem && currentItem.quantity > 0) {
+      itemsStore$.items[id].set({
+        ...currentItem,
+        quantity: currentItem.quantity - 1,
+      });
+    }
+  },
+
+  // Set specific quantity
+  setQuantity: (id: string, quantity: number) => {
+    const currentItem = itemsStore$.items[id].get();
+    if (currentItem) {
+      itemsStore$.items[id].set({
+        ...currentItem,
+        quantity: Math.max(0, quantity), // Ensure non-negative
       });
     }
   },

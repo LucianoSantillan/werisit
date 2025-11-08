@@ -6,9 +6,11 @@ interface ItemCardProps {
   onPress: (item: StoredItem) => void;
   onLongPress: (item: StoredItem) => void;
   onImagePress: (imageUrl: string) => void;
+  onQuantityIncrement?: (item: StoredItem) => void;
+  onQuantityDecrement?: (item: StoredItem) => void;
 }
 
-export function ItemCard({ item, onPress, onLongPress, onImagePress }: ItemCardProps) {
+export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityIncrement, onQuantityDecrement }: ItemCardProps) {
   // Format deletableDate to dd/mm/yy
   const formatDeletableDate = (date: string | Date | undefined): string | null => {
     if (!date) return null;
@@ -24,6 +26,11 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress }: ItemCardP
   };
 
   const formattedDeletableDate = formatDeletableDate(item.deletableDate);
+
+  // Determine quantity badge style
+  const quantity = item.quantity ?? 0;
+  const isOutOfStock = quantity === 0;
+  const isLowStock = quantity > 0 && quantity <= 5;
 
   return (
     <View style={styles.itemCard}>
@@ -47,6 +54,15 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress }: ItemCardP
           <View style={styles.cardContentRight}>
             <View style={styles.itemHeader}>
               <Text style={[styles.itemName, item.retired && styles.itemNameRetired]}>{item.name}</Text>
+              <View style={[
+                styles.quantityBadge,
+                isOutOfStock && styles.quantityBadgeOutOfStock,
+                isLowStock && styles.quantityBadgeLowStock,
+              ]}>
+                <Text style={styles.quantityBadgeText}>
+                  {isOutOfStock ? 'Out of Stock' : `Qty: ${quantity}`}
+                </Text>
+              </View>
               <Text style={styles.editIcon}>✎</Text>
             </View>
             {item.description && (
@@ -68,6 +84,29 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress }: ItemCardP
               <Text style={styles.itemDeletableDate}>
                 Deletable: {formattedDeletableDate}
               </Text>
+            )}
+            {onQuantityIncrement && onQuantityDecrement && (
+              <View style={styles.quantityControls}>
+                <TouchableOpacity
+                  style={styles.quantityControlButton}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    onQuantityDecrement(item);
+                  }}
+                >
+                  <Text style={styles.quantityControlButtonText}>-</Text>
+                </TouchableOpacity>
+                <Text style={styles.quantityValue}>{quantity}</Text>
+                <TouchableOpacity
+                  style={styles.quantityControlButton}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    onQuantityIncrement(item);
+                  }}
+                >
+                  <Text style={styles.quantityControlButtonText}>+</Text>
+                </TouchableOpacity>
+              </View>
             )}
           </View>
         </View>
@@ -172,5 +211,53 @@ const styles = StyleSheet.create({
   },
   cardContentRight: {
     flex: 1,
+  },
+  quantityBadge: {
+    backgroundColor: '#4CAF50',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    marginHorizontal: 8,
+  },
+  quantityBadgeLowStock: {
+    backgroundColor: '#FF9800',
+  },
+  quantityBadgeOutOfStock: {
+    backgroundColor: '#f44336',
+  },
+  quantityBadgeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  quantityControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#f0f0f0',
+  },
+  quantityControlButton: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#2196F3',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quantityControlButtonText: {
+    fontSize: 20,
+    color: '#fff',
+    fontWeight: '600',
+    lineHeight: 20,
+  },
+  quantityValue: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#333',
+    minWidth: 30,
+    textAlign: 'center',
   },
 });

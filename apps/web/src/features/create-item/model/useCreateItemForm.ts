@@ -7,6 +7,7 @@ const empty: CreateItemForm = {
     name: '',
     description: '',
     imageUrl: '',
+    quantity: 1,
 };
 
 export const useCreateItemForm = () => {

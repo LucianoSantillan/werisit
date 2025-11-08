@@ -21,6 +21,7 @@ export default function ItemFormScreen() {
   const [tagInput, setTagInput] = useState('');
   const [retired, setRetired] = useState(false);
   const [deletableDate, setDeletableDate] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
   const [showAIExtraInfoModal, setShowAIExtraInfoModal] = useState(false);
 
@@ -38,6 +39,7 @@ export default function ItemFormScreen() {
         setTags(item.tags || []);
         setRetired(item.retired || false);
         setDeletableDate(formatDateToString(item.deletableDate));
+        setQuantity(item.quantity || 1);
       }
     }
   }, [isEditMode, params.itemId]);
@@ -66,12 +68,10 @@ export default function ItemFormScreen() {
       if (result.tags && result.tags.length > 0) {
         setTags(result.tags);
       }
+      if (result.quantity !== undefined) {
+        setQuantity(result.quantity);
+      }
 
-      Alert.alert(
-        'AI Suggestions Ready',
-        'The name and tags have been filled with AI suggestions. You can edit them before saving.',
-        [{ text: 'OK' }]
-      );
     } catch (error) {
       console.error('AI analysis error:', error);
       Alert.alert(
@@ -115,6 +115,7 @@ export default function ItemFormScreen() {
       images,
       tags: tags.length > 0 ? tags : undefined,
       deletableDate: parsedDate,
+      quantity,
     };
 
     console.log('[handleSave] Validating item with params:', itemParams);
@@ -139,6 +140,7 @@ export default function ItemFormScreen() {
           tags: tags.length > 0 ? tags : undefined,
           deletableDate: parsedDate?.toISOString(),
           retired,
+          quantity,
         };
         itemsStoreHelpers.updateItem(params.itemId, updates);
       } else {
@@ -228,6 +230,33 @@ export default function ItemFormScreen() {
               numberOfLines={3}
               textAlignVertical="top"
             />
+          </View>
+
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>Quantity</Text>
+            <View style={styles.quantityRow}>
+              <TouchableOpacity
+                style={styles.quantityButton}
+                onPress={() => setQuantity(Math.max(0, quantity - 1))}
+              >
+                <Text style={styles.quantityButtonText}>-</Text>
+              </TouchableOpacity>
+              <TextInput
+                style={styles.quantityInput}
+                value={quantity.toString()}
+                onChangeText={(text) => {
+                  const num = parseInt(text) || 0;
+                  setQuantity(Math.max(0, num));
+                }}
+                keyboardType="numeric"
+              />
+              <TouchableOpacity
+                style={styles.quantityButton}
+                onPress={() => setQuantity(quantity + 1)}
+              >
+                <Text style={styles.quantityButtonText}>+</Text>
+              </TouchableOpacity>
+            </View>
           </View>
 
           <View style={styles.inputContainer}>
@@ -545,5 +574,35 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#fff',
+  },
+  quantityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  quantityButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    backgroundColor: '#2196F3',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quantityButtonText: {
+    fontSize: 24,
+    color: '#fff',
+    fontWeight: '600',
+  },
+  quantityInput: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    padding: 12,
+    fontSize: 18,
+    color: '#333',
+    backgroundColor: '#fff',
+    textAlign: 'center',
+    fontWeight: '600',
   },
 });

@@ -38,7 +38,7 @@ export function AIExtraInfoModal({
           <Text style={styles.modalTitle}>AI Image Analysis</Text>
           <Text style={styles.modalDescription}>
             Provide additional context about the item to help the AI generate better suggestions.
-            This information is not visible in the image (e.g., brand, model, material, condition, etc.)
+            You can include quantity, brand, model, material, condition, or any other details not visible in the image.
           </Text>
 
           <View style={styles.inputContainer}>
@@ -47,7 +47,7 @@ export function AIExtraInfoModal({
               style={[styles.input, styles.textArea]}
               value={extraInfo}
               onChangeText={setExtraInfo}
-              placeholder="Example: Brand: Samsung, Model: Galaxy S23, Condition: New"
+              placeholder="Example: 3 batteries, Brand: Duracell, Condition: New"
               placeholderTextColor="#999"
               multiline
               numberOfLines={4}

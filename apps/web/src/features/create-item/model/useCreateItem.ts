@@ -37,10 +37,11 @@ export const useCreateItem = () => {
         console.log("Saving item with global Replicache...");
 
         try {
-            // Prepare item data with image if available
-            const itemData: { id: string; name: string; image?: { url: string } } = {
+            // Prepare item data with image and quantity if available
+            const itemData: { id: string; name: string; image?: { url: string }; quantity?: number } = {
                 id,
-                name: values.name
+                name: values.name,
+                quantity: values.quantity || 1
             };
 
             if (values.imageUrl) {

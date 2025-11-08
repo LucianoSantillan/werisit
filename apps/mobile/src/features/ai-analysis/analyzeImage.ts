@@ -5,6 +5,7 @@ import { logAIError, logImageError } from '../../shared/lib/error-logging';
 export interface AIImageAnalysisResult {
   name: string;
   tags?: string[];
+  quantity?: number;
 }
 
 /**
@@ -69,7 +70,7 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
           content: [
             {
               type: 'text',
-              text: `Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Entre 3 y 5 etiquetas (tags) relevantes en español para facilitar búsquedas futuras\n\nInformación adicional del usuario sobre el objeto:\n${extraInfo}\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "tags": ["tag1", "tag2", "tag3"]}\n\nIMPORTANTE:\n- La respuesta debe ser en español\n- Utiliza la información adicional proporcionada para generar un nombre más preciso y etiquetas más relevantes\n- Las etiquetas deben ser palabras clave simples y útiles para búsquedas\n- Las etiquetas NO deben repetir palabras que ya están en el nombre\n- Las etiquetas deben ampliar las posibilidades de búsqueda con términos relacionados, categorías, colores, materiales, usos, etc.`
+              text: `Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Entre 3 y 5 etiquetas (tags) relevantes en español para facilitar búsquedas futuras\n3. La cantidad de objetos visibles en la imagen\n\nInformación adicional del usuario sobre el objeto:\n${extraInfo}\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "tags": ["tag1", "tag2", "tag3"], "quantity": 1}\n\nIMPORTANTE:\n- La respuesta debe ser en español\n- Utiliza la información adicional proporcionada para generar un nombre más preciso y etiquetas más relevantes\n- Las etiquetas deben ser palabras clave simples y útiles para búsquedas\n- Las etiquetas NO deben repetir palabras que ya están en el nombre\n- Las etiquetas deben ampliar las posibilidades de búsqueda con términos relacionados, categorías, colores, materiales, usos, etc.\n- Para la cantidad (quantity): cuenta cuántos objetos del mismo tipo hay en la imagen\n- Si el usuario menciona una cantidad en la información adicional (ej: "tres palillos", "3 baterías", "cinco cables"), usa ese número\n- Si no puedes determinar la cantidad con certeza, usa 1 como valor predeterminado\n- La cantidad debe ser un número entero positivo`
             },
             {
               type: 'image_url',
@@ -146,6 +147,7 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
     const finalResult = {
       name: result.name || 'Unnamed Item',
       tags: result.tags || [],
+      quantity: result.quantity && result.quantity > 0 ? result.quantity : 1,
     };
 
     console.log('[analyzeImageForItem] Returning final result:', finalResult);

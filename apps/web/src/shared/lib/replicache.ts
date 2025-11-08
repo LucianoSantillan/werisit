@@ -4,13 +4,13 @@ import { Replicache, WriteTransaction } from 'replicache';
 import { v4 as uuidv4 } from 'uuid';
 
 export type Mutators = {
-    upsertItem: (tx: WriteTransaction, args: { id: string; name: string; image?: { url: string }; updatedAt?: number }) => Promise<void>;
+    upsertItem: (tx: WriteTransaction, args: { id: string; name: string; image?: { url: string }; quantity?: number; updatedAt?: number }) => Promise<void>;
     deleteItem: (tx: WriteTransaction, args: { id: string }) => Promise<void>;
     upsertSpace: (tx: WriteTransaction, args: { id: string; name: string; parentSpaceId?: string | null; updatedAt?: number }) => Promise<void>;
     deleteSpace: (tx: WriteTransaction, args: { id: string }) => Promise<void>;
 };
 
-export type Item = { id: string; name: string; image?: { url: string }; updatedAt: number };
+export type Item = { id: string; name: string; image?: { url: string }; quantity?: number; updatedAt: number };
 export type Space = { id: string; name: string; parentSpaceId?: string | null; updatedAt: number };
 
 export interface ReplicacheContextValue {

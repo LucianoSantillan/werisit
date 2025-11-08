@@ -1,5 +1,6 @@
 export interface CreateItemDTO {
     name: string;
+    quantity?: number;
 }
 
 export interface DeleteItemDTO {
@@ -9,6 +10,7 @@ export interface DeleteItemDTO {
 export interface EditItemDTO {
     id: string;
     name: string;
+    quantity?: number;
 };
 
 export interface GetItemByIdDTO   

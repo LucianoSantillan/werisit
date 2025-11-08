@@ -21,6 +21,7 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
   const [tagInput, setTagInput] = useState('');
   const [retired, setRetired] = useState(false);
   const [deletableDate, setDeletableDate] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [editingItem, setEditingItem] = useState<StoredItem | null>(null);
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
 
@@ -32,6 +33,7 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
     setTagInput('');
     setRetired(false);
     setDeletableDate('');
+    setQuantity(1);
   };
 
   const openCreateModal = () => {
@@ -47,6 +49,7 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
     setTags(item.tags || []);
     setRetired(item.retired || false);
     setDeletableDate(formatDateToString(item.deletableDate));
+    setQuantity(item.quantity || 1);
     setEditModalVisible(true);
   };
 
@@ -62,6 +65,7 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
       images,
       tags: tags.length > 0 ? tags : undefined,
       deletableDate: parsedDate,
+      quantity,
     };
 
     console.log('[handleSave] Validating item with params:', itemParams);
@@ -122,6 +126,7 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
       images,
       tags: tags.length > 0 ? tags : undefined,
       deletableDate: parsedDate,
+      quantity,
     });
 
     if (!validationResult.success && validationResult.errors) {
@@ -140,6 +145,7 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
         tags: tags.length > 0 ? tags : undefined,
         deletableDate: parsedDate?.toISOString(),
         retired,
+        quantity,
       };
       console.log('[handleUpdate] Update payload:', updates);
 
@@ -182,10 +188,13 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
       if (result.tags && result.tags.length > 0) {
         setTags(result.tags);
       }
+      if (result.quantity !== undefined) {
+        setQuantity(result.quantity);
+      }
 
       Alert.alert(
         'AI Suggestions Ready',
-        'The name and tags have been filled with AI suggestions. You can edit them before saving.',
+        'The name, tags, and quantity have been filled with AI suggestions. You can edit them before saving.',
         [{ text: 'OK' }]
       );
     } catch (error) {
@@ -243,6 +252,8 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
     setRetired,
     deletableDate,
     setDeletableDate,
+    quantity,
+    setQuantity,
     isAnalyzingImage,
 
     // Image picker

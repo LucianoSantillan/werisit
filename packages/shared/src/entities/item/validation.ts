@@ -24,6 +24,10 @@ export const createItemSchema = yup.object({
   deletableDate: yup.date()
     .optional()
     .nullable(),
+  quantity: yup.number()
+    .integer('Quantity must be a whole number')
+    .min(0, 'Quantity cannot be negative')
+    .default(1),
 });
 
 export type CreateItemInput = yup.InferType<typeof createItemSchema>;

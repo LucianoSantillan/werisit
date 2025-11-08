@@ -14,6 +14,7 @@ export class Item {
   readonly images?: string[];
   readonly tags?: string[];
   readonly deletableDate?: Date;
+  readonly quantity: number;
 
   private constructor(
     id: string,
@@ -21,7 +22,8 @@ export class Item {
     description?: string,
     images?: string[],
     tags?: string[],
-    deletableDate?: Date
+    deletableDate?: Date,
+    quantity: number = 1
   ) {
     this.id = id;
     this.name = name;
@@ -29,6 +31,7 @@ export class Item {
     this.images = images;
     this.tags = tags;
     this.deletableDate = deletableDate;
+    this.quantity = quantity;
   }
 
   /**
@@ -42,6 +45,7 @@ export class Item {
     images?: string[];
     tags?: string[];
     deletableDate?: Date;
+    quantity?: number;
   }): Promise<Item> {
     // Validate input using Yup schema
     await createItemSchema.validate(params, { abortEarly: false });
@@ -60,7 +64,8 @@ export class Item {
       params.description,
       params.images,
       params.tags,
-      params.deletableDate
+      params.deletableDate,
+      params.quantity ?? 1
     );
   }
 
@@ -73,6 +78,7 @@ export class Item {
     images?: string[];
     tags?: string[];
     deletableDate?: Date;
+    quantity?: number;
   }): Promise<ValidationResult> {
     try {
       await createItemSchema.validate(params, { abortEarly: false });
@@ -105,6 +111,7 @@ export class Item {
       images: this.images,
       tags: this.tags,
       deletableDate: this.deletableDate,
+      quantity: this.quantity,
     };
   }
 }
