@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { showImagePickerOptions, deleteImageFile } from '../lib/image-operations';
+import { logImageError } from '../lib/error-logging';
 
 /**
  * Hook for managing image selection state
@@ -13,7 +14,9 @@ export const useImagePicker = (initialImage?: string) => {
       // Delete old image before setting new one to prevent storage leak
       if (imageUrl) {
         deleteImageFile(imageUrl).catch(err =>
-          console.error('[useImagePicker] Failed to delete old image:', err)
+          logImageError(err, 'delete', {
+            context: { imageUrl, reason: 'replacing with new image' },
+          })
         );
       }
       setImageUrl(newUri);
@@ -24,7 +27,9 @@ export const useImagePicker = (initialImage?: string) => {
     // Delete the image file when clearing
     if (imageUrl) {
       deleteImageFile(imageUrl).catch(err =>
-        console.error('[useImagePicker] Failed to delete image:', err)
+        logImageError(err, 'delete', {
+          context: { imageUrl, reason: 'clearing image' },
+        })
       );
     }
     setImageUrl('');

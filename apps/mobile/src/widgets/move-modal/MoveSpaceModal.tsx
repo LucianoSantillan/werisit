@@ -1,14 +1,13 @@
 import { JSX, useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
-import { spacesStoreHelpers, StoredSpace } from '../../features/spaces/spacesStore';
+import { spacesStoreHelpers, StoredSpace, spacesStore$ } from '../../features/spaces/spacesStore';
 import { styles } from './MoveItemModal.styles';
 
 export interface MoveSpaceModalProps {
   space: StoredSpace | null;
-  spaces: Record<string, StoredSpace>;
 }
 
-export function MoveSpaceModal({ space, spaces }: MoveSpaceModalProps) {
+export function MoveSpaceModal({ space }: MoveSpaceModalProps) {
   const [visible, setVisible] = useState(false);
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
 
@@ -32,6 +31,9 @@ export function MoveSpaceModal({ space, spaces }: MoveSpaceModalProps) {
   };
 
   const isDescendantOf = (childId: string, potentialAncestorId: string): boolean => {
+    // Get spaces from store
+    const spaces = spacesStore$.spaces.get();
+
     let currentId: string | undefined = childId;
 
     while (currentId) {
@@ -79,6 +81,9 @@ export function MoveSpaceModal({ space, spaces }: MoveSpaceModalProps) {
   };
 
   const buildSpaceTree = () => {
+    // Get spaces from store
+    const spaces = spacesStore$.spaces.get();
+
     // Get root spaces (no parent)
     const rootSpaces = Object.values(spaces).filter(
       s => !s.deletedAt && !s.parentSpaceId
@@ -88,6 +93,9 @@ export function MoveSpaceModal({ space, spaces }: MoveSpaceModalProps) {
   };
 
   const getChildSpaces = (parentId: string): StoredSpace[] => {
+    // Get spaces from store
+    const spaces = spacesStore$.spaces.get();
+
     return Object.values(spaces).filter(
       s => !s.deletedAt && s.parentSpaceId === parentId
     );

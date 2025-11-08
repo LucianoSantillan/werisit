@@ -6,6 +6,7 @@
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { deleteImageFile } from '../../shared/lib/image-operations';
+import { logStorageError, logImageError } from '../../shared/lib/error-logging';
 
 export interface StoredSpace {
   id: string;
@@ -36,7 +37,9 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
       const parsed = JSON.parse(data);
       spacesStore$.set(parsed);
     } catch (error) {
-      console.error('Failed to load spaces from storage:', error);
+      logStorageError(error, 'load', 'spaces', {
+        context: { storageKey: STORAGE_KEY },
+      });
     }
   }
 });
@@ -45,7 +48,9 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
 spacesStore$.onChange(() => {
   const data = spacesStore$.get();
   AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch((error) => {
-    console.error('Failed to save spaces to storage:', error);
+    logStorageError(error, 'save', 'spaces', {
+      context: { storageKey: STORAGE_KEY, spaceCount: Object.keys(data.spaces).length },
+    });
   });
 });
 
@@ -89,7 +94,9 @@ export const spacesStoreHelpers = {
       // Clean up image file from filesystem
       if (currentSpace.image) {
         deleteImageFile(currentSpace.image).catch((error) => {
-          console.error('Failed to delete space image:', error);
+          logImageError(error, 'delete', {
+            context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete' },
+          });
         });
       }
     }
@@ -102,7 +109,9 @@ export const spacesStoreHelpers = {
     // Clean up image file from filesystem
     if (currentSpace && currentSpace.image) {
       deleteImageFile(currentSpace.image).catch((error) => {
-        console.error('Failed to delete space image:', error);
+        logImageError(error, 'delete', {
+          context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete' },
+        });
       });
     }
 

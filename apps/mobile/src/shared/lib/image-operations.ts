@@ -2,6 +2,7 @@ import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { Directory, File, Paths } from 'expo-file-system';
+import { logImageError, logImageInfo } from './error-logging';
 
 /**
  * Compress and resize image for storage and AI analysis
@@ -46,9 +47,22 @@ export const compressImage = async (uri: string): Promise<string> => {
     const permanentUri = permanentFile.uri;
     console.log('[compressImage] Saved to permanent storage:', permanentUri);
 
+    // Get file size and log image info to Sentry (monitoring if images are too big)
+    const fileSize = permanentFile.size; // in bytes
+    const sizeKB = Math.round(fileSize / 1024);
+
+    logImageInfo('compressed', {
+      width: result.width,
+      height: result.height,
+      sizeKB,
+      uri: permanentUri,
+    });
+
     return permanentUri;
   } catch (error) {
-    console.error('[compressImage] Error compressing image:', error);
+    logImageError(error, 'compress', {
+      context: { originalUri: uri },
+    });
     // If compression fails, return original URI
     return uri;
   }
@@ -167,7 +181,9 @@ export const deleteImageFile = async (imageUri: string): Promise<void> => {
       console.log('[deleteImageFile] Skipping deletion - not in app storage');
     }
   } catch (error) {
-    console.error('[deleteImageFile] Error deleting image:', error);
+    logImageError(error, 'delete', {
+      context: { imageUri },
+    });
     // Don't throw - deletion failure shouldn't break the app
   }
 };

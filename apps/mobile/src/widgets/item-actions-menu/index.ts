@@ -1,1 +1,1 @@
-export { ItemActionsMenu } from './ItemActionsMenu';
+export { ItemActionsMenu, type ItemActionsMenuRef } from './ItemActionsMenu';

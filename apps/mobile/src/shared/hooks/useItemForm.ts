@@ -5,6 +5,7 @@ import { itemsStoreHelpers, StoredItem } from '../../features/items/itemsStore';
 import { useImagePicker } from './useImagePicker';
 import { analyzeImageForItem } from '../../features/ai-analysis/analyzeImage';
 import { parseDateString, formatDateToString } from '../utils/dateFormatting';
+import { logFormError, logAIError } from '../lib/error-logging';
 
 export interface UseItemFormProps {
   currentSpaceId: string | null;
@@ -97,8 +98,10 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
       setModalVisible(false);
       resetForm();
     } catch (error) {
+      logFormError(error, 'create', 'item', {
+        context: { name, hasImage: !!imageUrl, spaceId: currentSpaceId },
+      });
       Alert.alert('Error', 'Failed to create item');
-      console.error('Error creating item:', error);
     }
   };
 
@@ -148,8 +151,10 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
       // Reset form and close modal
       handleEditCancel();
     } catch (error) {
+      logFormError(error, 'update', 'item', {
+        context: { itemId: editingItem.id, name, hasImage: !!imageUrl },
+      });
       Alert.alert('Error', 'Failed to update item');
-      console.error('Error updating item:', error);
     }
   };
 
@@ -184,7 +189,9 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
         [{ text: 'OK' }]
       );
     } catch (error) {
-      console.error('AI analysis error:', error);
+      logAIError(error, 'analyze', {
+        context: { hasImage: !!imageUrl, operation: 'item analysis' },
+      });
       Alert.alert(
         'AI Helper Failed',
         error instanceof Error ? error.message : 'Could not analyze the image. Please try again or fill manually.'

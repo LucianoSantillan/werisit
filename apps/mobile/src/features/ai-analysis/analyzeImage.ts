@@ -1,5 +1,6 @@
 import { OPENAI_API_KEY } from '@env';
 import * as ImageManipulator from 'expo-image-manipulator';
+import { logAIError, logImageError } from '../../shared/lib/error-logging';
 
 export interface AIImageAnalysisResult {
   name: string;
@@ -35,13 +36,9 @@ async function imageUriToBase64(uri: string): Promise<string> {
 
     return manipResult.base64;
   } catch (error) {
-    console.error('[imageUriToBase64] Error converting image to base64:', error);
-    if (error instanceof Error) {
-      console.error('[imageUriToBase64] Error details:', {
-        message: error.message,
-        stack: error.stack,
-      });
-    }
+    logImageError(error, 'convert', {
+      context: { uri, operation: 'base64 conversion' },
+    });
     throw new Error('Failed to process image');
   }
 }
@@ -105,9 +102,13 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('[analyzeImageForItem] OpenAI API error response:', errorText);
-      console.error('[analyzeImageForItem] Response status:', response.status);
-      console.error('[analyzeImageForItem] Response headers:', JSON.stringify(Object.fromEntries(response.headers.entries())));
+      logAIError(new Error(`OpenAI API request failed with status ${response.status}`), 'analyze', {
+        context: {
+          responseStatus: response.status,
+          responseText: errorText.substring(0, 500), // Limit error text length
+          apiEndpoint: 'chat/completions',
+        },
+      });
       throw new Error(`OpenAI API request failed with status ${response.status}: ${errorText}`);
     }
 
@@ -117,7 +118,12 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
     const content = data.choices?.[0]?.message?.content;
 
     if (!content) {
-      console.error('[analyzeImageForItem] No content in response:', data);
+      logAIError(new Error('No content in OpenAI response'), 'parse', {
+        context: {
+          response: JSON.stringify(data).substring(0, 500),
+          apiEndpoint: 'chat/completions',
+        },
+      });
       throw new Error('No response from OpenAI');
     }
 
@@ -145,13 +151,17 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
     console.log('[analyzeImageForItem] Returning final result:', finalResult);
     return finalResult;
   } catch (error) {
-    console.error('[analyzeImageForItem] Error analyzing image:', error);
-    if (error instanceof Error) {
-      console.error('[analyzeImageForItem] Error details:', {
-        message: error.message,
-        stack: error.stack,
-        name: error.name,
+    // Only log to Sentry if it's not already logged (avoid double logging)
+    if (error instanceof Error && !error.message.includes('OpenAI API request failed')) {
+      logAIError(error, 'analyze', {
+        context: {
+          imageUri,
+          hasExtraInfo: !!extraInfo,
+        },
       });
+    }
+
+    if (error instanceof Error) {
       throw error;
     }
     throw new Error('Failed to analyze image. Please try again.');

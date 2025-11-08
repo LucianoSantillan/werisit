@@ -10,6 +10,7 @@ import {
   cancelItemNotification,
 } from '../notifications';
 import { deleteImageFiles } from '../../shared/lib/image-operations';
+import { logStorageError, logNotificationError, logImageError } from '../../shared/lib/error-logging';
 
 export interface StoredItem {
   id: string;
@@ -43,7 +44,9 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
       const parsed = JSON.parse(data);
       itemsStore$.set(parsed);
     } catch (error) {
-      console.error('Failed to load items from storage:', error);
+      logStorageError(error, 'load', 'items', {
+        context: { storageKey: STORAGE_KEY },
+      });
     }
   }
 });
@@ -52,7 +55,9 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
 itemsStore$.onChange(() => {
   const data = itemsStore$.get();
   AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch((error) => {
-    console.error('Failed to save items to storage:', error);
+    logStorageError(error, 'save', 'items', {
+      context: { storageKey: STORAGE_KEY, itemCount: Object.keys(data.items).length },
+    });
   });
 });
 
@@ -66,11 +71,15 @@ export const itemsStoreHelpers = {
       // Schedule notification if item has deletableDate
       if (item.deletableDate) {
         scheduleItemExpirationNotification(item.id, item.name, item.deletableDate).catch((error) => {
-          console.error('Failed to schedule notification:', error);
+          logNotificationError(error, 'schedule', {
+            context: { itemId: item.id, itemName: item.name, deletableDate: item.deletableDate },
+          });
         });
       }
     } catch (error) {
-      console.error('Failed to add item to store:', error);
+      logStorageError(error, 'save', 'item', {
+        context: { itemId: item.id, itemName: item.name },
+      });
       throw error;
     }
   },
@@ -100,12 +109,16 @@ export const itemsStoreHelpers = {
         if (updates.deletableDate) {
           // Schedule/reschedule notification with new date
           scheduleItemExpirationNotification(id, updatedItem.name, updates.deletableDate).catch((error) => {
-            console.error('Failed to schedule notification:', error);
+            logNotificationError(error, 'schedule', {
+              context: { itemId: id, itemName: updatedItem.name, deletableDate: updates.deletableDate },
+            });
           });
         } else {
           // Cancel notification if deletableDate was removed
           cancelItemNotification(id).catch((error) => {
-            console.error('Failed to cancel notification:', error);
+            logNotificationError(error, 'cancel', {
+              context: { itemId: id, reason: 'deletableDate removed' },
+            });
           });
         }
       }
@@ -123,13 +136,17 @@ export const itemsStoreHelpers = {
 
       // Cancel notification for deleted item
       cancelItemNotification(id).catch((error) => {
-        console.error('Failed to cancel notification:', error);
+        logNotificationError(error, 'cancel', {
+          context: { itemId: id, reason: 'item deleted' },
+        });
       });
 
       // Clean up image files from filesystem
       if (currentItem.images && currentItem.images.length > 0) {
         deleteImageFiles(currentItem.images).catch((error) => {
-          console.error('Failed to delete item images:', error);
+          logImageError(error, 'delete', {
+            context: { itemId: id, imageCount: currentItem.images?.length },
+          });
         });
       }
     }
@@ -141,13 +158,17 @@ export const itemsStoreHelpers = {
 
     // Cancel notification before removing
     cancelItemNotification(id).catch((error) => {
-      console.error('Failed to cancel notification:', error);
+      logNotificationError(error, 'cancel', {
+        context: { itemId: id, reason: 'item removed (hard delete)' },
+      });
     });
 
     // Clean up image files from filesystem
     if (currentItem && currentItem.images && currentItem.images.length > 0) {
       deleteImageFiles(currentItem.images).catch((error) => {
-        console.error('Failed to delete item images:', error);
+        logImageError(error, 'delete', {
+          context: { itemId: id, imageCount: currentItem.images?.length, operation: 'hard delete' },
+        });
       });
     }
 

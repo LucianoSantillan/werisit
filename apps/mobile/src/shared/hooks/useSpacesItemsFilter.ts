@@ -1,19 +1,18 @@
-import type { StoredItem } from '../../features/items/itemsStore';
-import type { StoredSpace } from '../../features/spaces/spacesStore';
+import { itemsStore$ } from '../../features/items/itemsStore';
+import { spacesStore$ } from '../../features/spaces/spacesStore';
 
 interface UseSpacesItemsFilterParams {
   searchQuery: string;
   currentSpaceId: string | null;
-  items: Record<string, StoredItem>;
-  spaces: Record<string, StoredSpace>;
 }
 
 export const useSpacesItemsFilter = ({
   searchQuery,
   currentSpaceId,
-  items,
-  spaces,
 }: UseSpacesItemsFilterParams) => {
+  // Get items and spaces from store
+  const items = itemsStore$.items.get();
+  const spaces = spacesStore$.spaces.get();
   const isSearching = searchQuery.trim().length > 0;
 
   // Filter spaces - global search when searching, hierarchical when not

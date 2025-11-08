@@ -6,6 +6,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { logNotificationError, logStorageError } from '../../shared/lib/error-logging';
 
 // Storage key for notification IDs
 const NOTIFICATION_IDS_KEY = 'itemNotificationIds';
@@ -49,7 +50,9 @@ export async function requestNotificationPermissions(): Promise<boolean> {
 
     return true;
   } catch (error) {
-    console.error('Error requesting notification permissions:', error);
+    logNotificationError(error, 'permission', {
+      context: { platform: Platform.OS },
+    });
     return false;
   }
 }
@@ -91,7 +94,9 @@ export async function scheduleItemExpirationNotification(
 
     const dateObj = typeof deletableDate === 'string' ? new Date(deletableDate) : deletableDate;
     if (isNaN(dateObj.getTime())) {
-      console.error('Invalid deletableDate:', deletableDate);
+      logNotificationError(new Error('Invalid deletableDate'), 'schedule', {
+        context: { itemId, deletableDate: String(deletableDate) },
+      });
       return null;
     }
 
@@ -124,7 +129,9 @@ export async function scheduleItemExpirationNotification(
     console.log(`Scheduled notification ${notificationId} for item ${itemId} at ${triggerTime.toISOString()}`);
     return notificationId;
   } catch (error) {
-    console.error('Error scheduling notification:', error);
+    logNotificationError(error, 'schedule', {
+      context: { itemId, itemName },
+    });
     return null;
   }
 }
@@ -141,7 +148,9 @@ export async function cancelItemNotification(itemId: string): Promise<void> {
       console.log(`Cancelled notification ${notificationId} for item ${itemId}`);
     }
   } catch (error) {
-    console.error('Error cancelling notification:', error);
+    logNotificationError(error, 'cancel', {
+      context: { itemId },
+    });
   }
 }
 
@@ -154,7 +163,9 @@ export async function cancelAllNotifications(): Promise<void> {
     await AsyncStorage.removeItem(NOTIFICATION_IDS_KEY);
     console.log('Cancelled all notifications');
   } catch (error) {
-    console.error('Error cancelling all notifications:', error);
+    logNotificationError(error, 'cancel', {
+      context: { operation: 'cancel all' },
+    });
   }
 }
 
@@ -168,7 +179,9 @@ async function storeNotificationId(itemId: string, notificationId: string): Prom
     notificationIds[itemId] = notificationId;
     await AsyncStorage.setItem(NOTIFICATION_IDS_KEY, JSON.stringify(notificationIds));
   } catch (error) {
-    console.error('Error storing notification ID:', error);
+    logStorageError(error, 'save', 'notification ID', {
+      context: { itemId, notificationId },
+    });
   }
 }
 
@@ -184,7 +197,9 @@ async function getNotificationId(itemId: string): Promise<string | null> {
     }
     return null;
   } catch (error) {
-    console.error('Error getting notification ID:', error);
+    logStorageError(error, 'load', 'notification ID', {
+      context: { itemId },
+    });
     return null;
   }
 }
@@ -201,7 +216,9 @@ async function removeNotificationId(itemId: string): Promise<void> {
       await AsyncStorage.setItem(NOTIFICATION_IDS_KEY, JSON.stringify(notificationIds));
     }
   } catch (error) {
-    console.error('Error removing notification ID:', error);
+    logStorageError(error, 'delete', 'notification ID', {
+      context: { itemId },
+    });
   }
 }
 
@@ -214,7 +231,9 @@ export async function getAllScheduledNotifications() {
     console.log('Scheduled notifications:', notifications);
     return notifications;
   } catch (error) {
-    console.error('Error getting scheduled notifications:', error);
+    logNotificationError(error, 'schedule', {
+      context: { operation: 'get all scheduled' },
+    });
     return [];
   }
 }

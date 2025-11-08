@@ -1,86 +1,132 @@
-import { Modal, TouchableOpacity, View, Text, StyleSheet } from 'react-native';
-import { StoredItem } from '../../features/items/itemsStore';
+import { forwardRef, useImperativeHandle, useState } from 'react';
+import { Modal, TouchableOpacity, View, Text, StyleSheet, Alert } from 'react-native';
+import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
+
+export interface ItemActionsMenuRef {
+  showActions: (item: StoredItem) => void;
+}
 
 interface ItemActionsMenuProps {
-  visible: boolean;
-  item: StoredItem | null;
-  onClose: () => void;
-  onEdit: () => void;
-  onMove: () => void;
-  onToggleRetired: () => void;
-  onDelete: () => void;
+  onEdit: (item: StoredItem) => void;
+  onMove: (item: StoredItem) => void;
 }
 
-export function ItemActionsMenu({
-  visible,
-  item,
-  onClose,
-  onEdit,
-  onMove,
-  onToggleRetired,
-  onDelete,
-}: ItemActionsMenuProps) {
-  return (
-    <Modal
-      visible={visible}
-      transparent={true}
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <TouchableOpacity
-        style={styles.itemActionsOverlay}
-        activeOpacity={1}
-        onPress={onClose}
+export const ItemActionsMenu = forwardRef<ItemActionsMenuRef, ItemActionsMenuProps>(
+  function ItemActionsMenu({ onEdit, onMove }, ref) {
+    const [modalVisible, setModalVisible] = useState(false);
+    const [selectedItem, setSelectedItem] = useState<StoredItem | null>(null);
+
+    useImperativeHandle(ref, () => ({
+      showActions: (item: StoredItem) => {
+        setSelectedItem(item);
+        setModalVisible(true);
+      },
+    }));
+
+    const handleAction = (action: 'edit' | 'move' | 'retire' | 'delete') => {
+      if (!selectedItem) return;
+
+      setModalVisible(false);
+
+      if (action === 'edit') {
+        onEdit(selectedItem);
+      } else if (action === 'move') {
+        onMove(selectedItem);
+      } else if (action === 'retire') {
+        itemsStoreHelpers.toggleRetired(selectedItem.id);
+      } else if (action === 'delete') {
+        handleDelete(selectedItem);
+      }
+
+      setSelectedItem(null);
+    };
+
+    const handleDelete = (item: StoredItem) => {
+      Alert.alert(
+        'Delete Item',
+        `Are you sure you want to delete "${item.name}"?`,
+        [
+          {
+            text: 'Cancel',
+            style: 'cancel',
+          },
+          {
+            text: 'Delete',
+            style: 'destructive',
+            onPress: () => {
+              itemsStoreHelpers.markAsDeleted(item.id);
+            },
+          },
+        ]
+      );
+    };
+
+    const closeModal = () => {
+      setModalVisible(false);
+      setSelectedItem(null);
+    };
+    return (
+      <Modal
+        visible={modalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={closeModal}
       >
-        <View style={styles.itemActionsMenu}>
-          <TouchableOpacity
-            style={styles.itemActionButton}
-            onPress={onEdit}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.itemActionIcon}>✎</Text>
-            <Text style={styles.itemActionText}>Edit</Text>
-          </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.itemActionsOverlay}
+          activeOpacity={1}
+          onPress={closeModal}
+        >
+          <View style={styles.itemActionsMenu}>
+            <TouchableOpacity
+              style={styles.itemActionButton}
+              onPress={() => handleAction('edit')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIcon}>✎</Text>
+              <Text style={styles.itemActionText}>Edit</Text>
+            </TouchableOpacity>
 
-          <View style={styles.itemActionDivider} />
+            <View style={styles.itemActionDivider} />
 
-          <TouchableOpacity
-            style={styles.itemActionButton}
-            onPress={onMove}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.itemActionIcon}>📁</Text>
-            <Text style={styles.itemActionText}>Move to Space</Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.itemActionButton}
+              onPress={() => handleAction('move')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIcon}>📁</Text>
+              <Text style={styles.itemActionText}>Move to Space</Text>
+            </TouchableOpacity>
 
-          <View style={styles.itemActionDivider} />
+            <View style={styles.itemActionDivider} />
 
-          <TouchableOpacity
-            style={styles.itemActionButton}
-            onPress={onToggleRetired}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.itemActionIcon}>{item?.retired ? '↩' : '📤'}</Text>
-            <Text style={styles.itemActionText}>
-              {item?.retired ? 'Mark as Active' : 'Mark as Retired'}
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.itemActionButton}
+              onPress={() => handleAction('retire')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIcon}>{selectedItem?.retired ? '↩' : '📤'}</Text>
+              <Text style={styles.itemActionText}>
+                {selectedItem?.retired ? 'Mark as Active' : 'Mark as Retired'}
+              </Text>
+            </TouchableOpacity>
 
-          <View style={styles.itemActionDivider} />
+            <View style={styles.itemActionDivider} />
 
-          <TouchableOpacity
-            style={[styles.itemActionButton, styles.itemActionButtonDanger]}
-            onPress={onDelete}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.itemActionIconDanger}>🗑</Text>
-            <Text style={styles.itemActionTextDanger}>Delete</Text>
-          </TouchableOpacity>
-        </View>
-      </TouchableOpacity>
-    </Modal>
-  );
-}
+            <TouchableOpacity
+              style={[styles.itemActionButton, styles.itemActionButtonDanger]}
+              onPress={() => handleAction('delete')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.itemActionIconDanger}>🗑</Text>
+              <Text style={styles.itemActionTextDanger}>Delete</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+    );
+  }
+);
 
 const styles = StyleSheet.create({
   itemActionsOverlay: {

@@ -4,6 +4,7 @@ import { Space } from '@fordevreason/shared';
 import { StoredSpace } from '../../features/spaces/spacesStore';
 import { createAndPersistSpace, updateAndPersistSpace } from '../../features/spaces/spacesPersistenceService';
 import { useImagePicker } from './useImagePicker';
+import { logFormError } from '../lib/error-logging';
 
 export interface UseSpaceFormProps {
   currentSpaceId: string | null;
@@ -56,9 +57,12 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
       });
 
       // Reset form and close modal
-          setModalVisible(false);
-resetForm();
+      setModalVisible(false);
+      resetForm();
     } catch (error) {
+      logFormError(error, 'create', 'space', {
+        context: { name, hasImage: !!imageUrl, parentSpaceId: currentSpaceId },
+      });
       Alert.alert('Error', `Failed to create space: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
@@ -93,6 +97,9 @@ resetForm();
       // Reset form and close modal
       handleEditCancel();
     } catch (error) {
+      logFormError(error, 'update', 'space', {
+        context: { spaceId: editingSpace.id, name, hasImage: !!imageUrl },
+      });
       Alert.alert('Error', 'Failed to update space');
     }
   };
