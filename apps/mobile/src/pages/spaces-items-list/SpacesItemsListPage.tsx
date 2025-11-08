@@ -10,22 +10,20 @@ import { SpaceCard } from '../../widgets/space-card';
 import { ItemActionsMenu } from '../../widgets/item-actions-menu';
 import { SpaceActionsMenu } from '../../widgets/space-actions-menu';
 import { MoveItemModal, MoveSpaceModal } from '../../widgets/move-modal';
-import { FullScreenImageModal } from '../../widgets/image-preview-modal';
 import { useSpacesItemsFilter, useItemFiltersAndOrdering } from '../../shared/hooks';
-import { useSpaceForm, useItemActions, useSpaceActions } from '../../shared/hooks';
+import { useItemActions, useSpaceActions } from '../../shared/hooks';
 import type { FilterType, OrderType } from '../../shared/hooks';
-import { SpaceFormModals, FilterBar, NavigationSection, type NavigationSectionRef } from './components';
+import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef } from './components';
 import { styles } from './SpacesItemsListPage.styles';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const router = useRouter();
   const navigationRef = useRef<NavigationSectionRef>(null);
+  const fullScreenImageRef = useRef<FullScreenImageHandlerRef>(null);
+  const spaceFormRef = useRef<SpaceFormModalsRef>(null);
   const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [fullScreenImageUrl, setFullScreenImageUrl] = useState<string | null>(null);
-  const [moveItemModalVisible, setMoveItemModalVisible] = useState(false);
   const [itemToMove, setItemToMove] = useState<StoredItem | null>(null);
-  const [moveSpaceModalVisible, setMoveSpaceModalVisible] = useState(false);
   const [spaceToMove, setSpaceToMove] = useState<StoredSpace | null>(null);
   const [filterType, setFilterType] = useState<FilterType>('all');
   const [orderType, setOrderType] = useState<OrderType>('none');
@@ -58,9 +56,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     orderType,
   });
 
-  // Use space form hook
-  const spaceForm = useSpaceForm({ currentSpaceId });
-
   // Use item actions hook
   const itemActions = useItemActions({
     onEdit: (item: StoredItem) => {
@@ -71,16 +66,14 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     },
     onMove: (item) => {
       setItemToMove(item);
-      setMoveItemModalVisible(true);
     },
   });
 
   // Use space actions hook
   const spaceActions = useSpaceActions({
-    onEdit: spaceForm.openEditModal,
+    onEdit: (space) => spaceFormRef.current?.openEditModal(space),
     onMove: (space) => {
       setSpaceToMove(space);
-      setMoveSpaceModalVisible(true);
     },
     items,
     spaces,
@@ -94,7 +87,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   };
 
   const handleAddSpace = () => {
-    spaceForm.openCreateModal();
+    spaceFormRef.current?.openCreateModal();
   };
 
   const handleFilterChange = (filter: FilterType) => {
@@ -114,7 +107,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       space={space}
       onPress={() => navigationRef.current?.navigateToSpace(space)}
       onLongPress={spaceActions.handleLongPress}
-      onImagePress={(imageUrl) => setFullScreenImageUrl(imageUrl)}
+      onImagePress={(imageUrl) => fullScreenImageRef.current?.showImage(imageUrl)}
     />
   );
 
@@ -128,7 +121,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         });
       }}
       onLongPress={itemActions.handleLongPress}
-      onImagePress={(imageUrl) => setFullScreenImageUrl(imageUrl)}
+      onImagePress={(imageUrl) => fullScreenImageRef.current?.showImage(imageUrl)}
     />
   );
 
@@ -194,25 +187,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
       {/* Space Form Modals */}
       <SpaceFormModals
-        createModalVisible={spaceForm.modalVisible}
-        editModalVisible={spaceForm.editModalVisible}
-        name={spaceForm.name}
-        imageUrl={spaceForm.imageUrl}
-        onNameChange={spaceForm.setName}
-        onPickImage={spaceForm.handlePickImage}
-        onClearImage={spaceForm.clearImage}
-        onCreateCancel={spaceForm.handleCancel}
-        onCreateSave={spaceForm.handleSave}
-        onEditCancel={spaceForm.handleEditCancel}
-        onEditSave={spaceForm.handleUpdate}
+        ref={spaceFormRef}
+        currentSpaceId={currentSpaceId}
       />
 
       {/* Full Screen Image Modal */}
-      <FullScreenImageModal
-        visible={fullScreenImageUrl !== null}
-        imageUrl={fullScreenImageUrl}
-        onClose={() => setFullScreenImageUrl(null)}
-      />
+      <FullScreenImageHandler ref={fullScreenImageRef} />
 
       {/* Item Actions Menu */}
       <ItemActionsMenu
@@ -236,24 +216,14 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
       {/* Move Item Modal */}
       <MoveItemModal
-        visible={moveItemModalVisible}
         item={itemToMove}
         spaces={spaces}
-        onClose={() => {
-          setMoveItemModalVisible(false);
-          setItemToMove(null);
-        }}
       />
 
       {/* Move Space Modal */}
       <MoveSpaceModal
-        visible={moveSpaceModalVisible}
         space={spaceToMove}
         spaces={spaces}
-        onClose={() => {
-          setMoveSpaceModalVisible(false);
-          setSpaceToMove(null);
-        }}
       />
     </SafeAreaView>
   );

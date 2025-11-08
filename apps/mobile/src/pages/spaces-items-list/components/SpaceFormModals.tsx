@@ -1,3 +1,4 @@
+import { forwardRef, useImperativeHandle } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -9,44 +10,32 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import { useSpaceForm } from '../../../shared/hooks/useSpaceForm';
+import type { StoredSpace } from '../../../features/spaces/spacesStore';
 import { styles } from '../SpacesItemsListPage.styles';
 
-export interface SpaceFormModalsProps {
-  // Create modal
-  createModalVisible: boolean;
-  // Edit modal
-  editModalVisible: boolean;
-  // Form state
-  name: string;
-  imageUrl: string;
-  // Handlers
-  onNameChange: (name: string) => void;
-  onPickImage: () => void;
-  onClearImage: () => void;
-  onCreateCancel: () => void;
-  onCreateSave: () => void;
-  onEditCancel: () => void;
-  onEditSave: () => void;
+export interface SpaceFormModalsRef {
+  openCreateModal: () => void;
+  openEditModal: (space: StoredSpace) => void;
 }
 
-export function SpaceFormModals({
-  createModalVisible,
-  editModalVisible,
-  name,
-  imageUrl,
-  onNameChange,
-  onPickImage,
-  onClearImage,
-  onCreateCancel,
-  onCreateSave,
-  onEditCancel,
-  onEditSave,
-}: SpaceFormModalsProps) {
+export interface SpaceFormModalsProps {
+  currentSpaceId: string | null;
+}
+
+export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsProps>(
+  function SpaceFormModals({ currentSpaceId }, ref) {
+    const spaceForm = useSpaceForm({ currentSpaceId });
+
+    useImperativeHandle(ref, () => ({
+      openCreateModal: spaceForm.openCreateModal,
+      openEditModal: spaceForm.openEditModal,
+    }));
   return (
     <>
       {/* Create Space Modal */}
       <Modal
-        visible={createModalVisible}
+        visible={spaceForm.modalVisible}
         transparent={true}
         animationType="fade"
         onRequestClose={() => {}}
@@ -63,8 +52,8 @@ export function SpaceFormModals({
                 <Text style={styles.label}>Name</Text>
                 <TextInput
                   style={styles.input}
-                  value={name}
-                  onChangeText={onNameChange}
+                  value={spaceForm.name}
+                  onChangeText={spaceForm.setName}
                   placeholder="Enter space name"
                   placeholderTextColor="#999"
                 />
@@ -72,12 +61,12 @@ export function SpaceFormModals({
 
               <View style={styles.inputContainer}>
                 <Text style={styles.label}>Image (Optional)</Text>
-                {imageUrl ? (
+                {spaceForm.imageUrl ? (
                   <View>
-                    <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
+                    <Image source={{ uri: spaceForm.imageUrl }} style={styles.imagePreview} />
                     <TouchableOpacity
                       style={styles.clearImageButton}
-                      onPress={onClearImage}
+                      onPress={spaceForm.clearImage}
                     >
                       <Text style={styles.clearImageText}>✕ Clear Image</Text>
                     </TouchableOpacity>
@@ -85,7 +74,7 @@ export function SpaceFormModals({
                 ) : (
                   <TouchableOpacity
                     style={styles.photoButton}
-                    onPress={onPickImage}
+                    onPress={spaceForm.handlePickImage}
                   >
                     <Text style={styles.photoButtonText}>+ Add Image</Text>
                   </TouchableOpacity>
@@ -96,14 +85,14 @@ export function SpaceFormModals({
             <View style={styles.buttonContainer}>
               <TouchableOpacity
                 style={[styles.button, styles.cancelButton]}
-                onPress={onCreateCancel}
+                onPress={spaceForm.handleCancel}
               >
                 <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={[styles.button, styles.saveButton]}
-                onPress={onCreateSave}
+                onPress={spaceForm.handleSave}
               >
                 <Text style={styles.saveButtonText}>Create</Text>
               </TouchableOpacity>
@@ -114,7 +103,7 @@ export function SpaceFormModals({
 
       {/* Edit Space Modal */}
       <Modal
-        visible={editModalVisible}
+        visible={spaceForm.editModalVisible}
         transparent={true}
         animationType="fade"
         onRequestClose={() => {}}
@@ -131,8 +120,8 @@ export function SpaceFormModals({
                 <Text style={styles.label}>Name</Text>
                 <TextInput
                   style={styles.input}
-                  value={name}
-                  onChangeText={onNameChange}
+                  value={spaceForm.name}
+                  onChangeText={spaceForm.setName}
                   placeholder="Enter space name"
                   placeholderTextColor="#999"
                 />
@@ -140,12 +129,12 @@ export function SpaceFormModals({
 
               <View style={styles.inputContainer}>
                 <Text style={styles.label}>Image (Optional)</Text>
-                {imageUrl ? (
+                {spaceForm.imageUrl ? (
                   <View>
-                    <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
+                    <Image source={{ uri: spaceForm.imageUrl }} style={styles.imagePreview} />
                     <TouchableOpacity
                       style={styles.clearImageButton}
-                      onPress={onClearImage}
+                      onPress={spaceForm.clearImage}
                     >
                       <Text style={styles.clearImageText}>✕ Clear Image</Text>
                     </TouchableOpacity>
@@ -153,7 +142,7 @@ export function SpaceFormModals({
                 ) : (
                   <TouchableOpacity
                     style={styles.photoButton}
-                    onPress={onPickImage}
+                    onPress={spaceForm.handlePickImage}
                   >
                     <Text style={styles.photoButtonText}>+ Add Image</Text>
                   </TouchableOpacity>
@@ -164,14 +153,14 @@ export function SpaceFormModals({
             <View style={styles.buttonContainer}>
               <TouchableOpacity
                 style={[styles.button, styles.cancelButton]}
-                onPress={onEditCancel}
+                onPress={spaceForm.handleEditCancel}
               >
                 <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={[styles.button, styles.saveButton]}
-                onPress={onEditSave}
+                onPress={spaceForm.handleUpdate}
               >
                 <Text style={styles.saveButtonText}>Update</Text>
               </TouchableOpacity>
@@ -181,4 +170,5 @@ export function SpaceFormModals({
       </Modal>
     </>
   );
-}
+});
+

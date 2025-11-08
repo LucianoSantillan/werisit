@@ -1,17 +1,23 @@
-import { JSX, useState } from 'react';
+import { JSX, useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
 import { spacesStoreHelpers, StoredSpace } from '../../features/spaces/spacesStore';
 import { styles } from './MoveItemModal.styles';
 
 export interface MoveSpaceModalProps {
-  visible: boolean;
   space: StoredSpace | null;
   spaces: Record<string, StoredSpace>;
-  onClose: () => void;
 }
 
-export function MoveSpaceModal({ visible, space, spaces, onClose }: MoveSpaceModalProps) {
+export function MoveSpaceModal({ space, spaces }: MoveSpaceModalProps) {
+  const [visible, setVisible] = useState(false);
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
+
+  // Show modal when space is set
+  useEffect(() => {
+    if (space) {
+      setVisible(true);
+    }
+  }, [space]);
 
   const toggleSpaceExpansion = (spaceId: string) => {
     setExpandedSpaces(prev => {
@@ -36,6 +42,11 @@ export function MoveSpaceModal({ visible, space, spaces, onClose }: MoveSpaceMod
     }
 
     return false;
+  };
+
+  const handleClose = () => {
+    setVisible(false);
+    setExpandedSpaces(new Set());
   };
 
   const handleMoveSpace = (targetSpaceId: string | null) => {
@@ -64,7 +75,7 @@ export function MoveSpaceModal({ visible, space, spaces, onClose }: MoveSpaceMod
       parentSpaceId: targetSpaceId || undefined,
     });
 
-    onClose();
+    handleClose();
   };
 
   const buildSpaceTree = () => {
@@ -137,13 +148,13 @@ export function MoveSpaceModal({ visible, space, spaces, onClose }: MoveSpaceMod
       visible={visible}
       transparent={true}
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
       <View style={styles.modalOverlay}>
         <View style={styles.spaceTreeModal}>
           <View style={styles.spaceTreeHeader}>
             <Text style={styles.spaceTreeTitle}>Move Space</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={handleClose}>
               <Text style={styles.spaceTreeCloseButton}>✕</Text>
             </TouchableOpacity>
           </View>

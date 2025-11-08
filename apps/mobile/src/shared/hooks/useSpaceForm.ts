@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { Space } from '@fordevreason/shared';
-import { spacesStoreHelpers, StoredSpace } from '../../features/spaces/spacesStore';
+import { StoredSpace } from '../../features/spaces/spacesStore';
+import { createAndPersistSpace, updateAndPersistSpace } from '../../features/spaces/spacesPersistenceService';
 import { useImagePicker } from './useImagePicker';
 
 export interface UseSpaceFormProps {
@@ -34,55 +35,30 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
 
   const handleSave = async () => {
     try {
-      console.log('handleSaveSpace called with name:', name, 'imageUrl:', imageUrl, 'currentSpaceId:', currentSpaceId);
-
       // Validate space before saving
-      console.log('About to validate space...');
       const validationResult = await Space.validate({
         name,
         image: imageUrl || undefined,
         parentSpaceId: currentSpaceId || undefined,
       });
 
-      console.log('Validation result:', validationResult);
-
       if (!validationResult.success && validationResult.errors) {
-        // Show validation errors
-        const errorMessages = validationResult.errors.map((err: { message: string }) => err.message);
-        console.log('Validation errors:', errorMessages);
-        Alert.alert('Validation Error', errorMessages.join('\n'));
+        const errorMessages = validationResult.errors.map((err: { message: string }) => err.message).join('\n');
+        Alert.alert('Validation Error', errorMessages);
         return;
       }
 
-      // Create the space using the aggregate
-      console.log('Creating space with params:', { name, image: imageUrl || undefined, parentSpaceId: currentSpaceId || undefined });
-
-      const space = await Space.create({
+      // Create and persist space
+      await createAndPersistSpace({
         name,
         image: imageUrl || undefined,
         parentSpaceId: currentSpaceId || undefined,
       });
 
-      console.log('Space created successfully:', space.toJSON());
-
-      // Generate visible ID for the space
-      const visibleId = spacesStoreHelpers.generateNextVisibleId();
-      console.log('Generated visible ID:', visibleId);
-
-      // Save to Legend store (offline-first local storage)
-      spacesStoreHelpers.addSpace({
-        ...space.toJSON(),
-        visibleId,
-        createdAt: new Date().toISOString(),
-      });
-
-      console.log('Space saved to store with visible ID:', visibleId);
-
       // Reset form and close modal
-      handleCancel();
+          setModalVisible(false);
+resetForm();
     } catch (error) {
-      console.error('Error in handleSaveSpace:', error);
-      console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
       Alert.alert('Error', `Failed to create space: ${error instanceof Error ? error.message : String(error)}`);
     }
   };
@@ -95,22 +71,21 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
   const handleUpdate = async () => {
     if (!editingSpace) return;
 
-    // Validate space before updating
-    const validationResult = await Space.validate({
-      name,
-      image: imageUrl || undefined,
-    });
-
-    if (!validationResult.success && validationResult.errors) {
-      // Show validation errors
-      const errorMessages = validationResult.errors.map((err: { message: string }) => err.message);
-      Alert.alert('Validation Error', errorMessages.join('\n'));
-      return;
-    }
-
     try {
-      // Update the space in the store
-      spacesStoreHelpers.updateSpace(editingSpace.id, {
+      // Validate space before updating
+      const validationResult = await Space.validate({
+        name,
+        image: imageUrl || undefined,
+      });
+
+      if (!validationResult.success && validationResult.errors) {
+        const errorMessages = validationResult.errors.map((err: { message: string }) => err.message).join('\n');
+        Alert.alert('Validation Error', errorMessages);
+        return;
+      }
+
+      // Update and persist space
+      await updateAndPersistSpace(editingSpace.id, {
         name,
         image: imageUrl || undefined,
       });
@@ -119,7 +94,6 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
       handleEditCancel();
     } catch (error) {
       Alert.alert('Error', 'Failed to update space');
-      console.error('Error updating space:', error);
     }
   };
 
