@@ -62,10 +62,19 @@ export const useSpacesItemsFilter = ({
     }
   });
 
+  // Sort spaces and items by createdAt in descending order (most recent first)
+  const sortedSpaces = [...filteredSpaces].sort((a, b) => {
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+
+  const sortedItems = [...filteredItems].sort((a, b) => {
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+
   // Combine spaces and items for display (spaces first, then items)
   const combinedData = [
-    ...filteredSpaces.map(space => ({ type: 'space' as const, data: space })),
-    ...filteredItems.map(item => ({ type: 'item' as const, data: item })),
+    ...sortedSpaces.map(space => ({ type: 'space' as const, data: space })),
+    ...sortedItems.map(item => ({ type: 'item' as const, data: item })),
   ];
 
   return {
