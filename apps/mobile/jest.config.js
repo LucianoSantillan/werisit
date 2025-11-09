@@ -1,0 +1,26 @@
+module.exports = {
+  preset: 'react-native',
+  rootDir: __dirname,
+  resolver: '<rootDir>/jest-resolver.js',
+  transformIgnorePatterns: [
+    'node_modules/(?!(react-native|@react-native|@react-native-community|expo|@expo|expo-.*|@legendapp/state)/)',
+  ],
+  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+  },
+  setupFiles: ['<rootDir>/jest-setup-before-env.js'],
+  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
+  testEnvironment: 'node',
+  testMatch: ['**/__tests__/**/*.test.[jt]s?(x)'],
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/*.d.ts',
+    '!src/**/*.styles.ts',
+    '!src/**/*.types.ts',
+    '!src/**/__tests__/**',
+  ],
+  transform: {
+    '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest',
+  },
+};
