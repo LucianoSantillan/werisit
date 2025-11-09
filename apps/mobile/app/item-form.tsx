@@ -72,6 +72,11 @@ export default function ItemFormScreen() {
         setQuantity(result.quantity);
       }
 
+      // Set the extra info as the description
+      if (extraInfo.trim()) {
+        setDescription(extraInfo.trim());
+      }
+
     } catch (error) {
       console.error('AI analysis error:', error);
       Alert.alert(

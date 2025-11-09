@@ -233,6 +233,11 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
       const quantityToSet = result.quantity !== undefined ? result.quantity : 1;
       setQuantity(quantityToSet);
 
+      // Set the extra info as the description
+      if (extraInfo.trim()) {
+        setDescription(extraInfo.trim());
+      }
+
       // Log what was actually set in the form
       Sentry.captureMessage('AI Helper - Values Set in Form', {
         level: 'info',
