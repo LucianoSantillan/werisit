@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
+import * as Sentry from '@sentry/react-native';
 import { Item } from '@fordevreason/shared';
 import { itemsStoreHelpers, StoredItem } from '../../features/items/itemsStore';
 import { useImagePicker } from './useImagePicker';
@@ -59,7 +60,14 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
     // Validate item before saving
     const images = imageUrl ? [imageUrl] : undefined;
     const parsedDate = parseDateString(deletableDate);
-    const itemParams = {
+    const itemParams: {
+      name: string;
+      description?: string;
+      images?: string[];
+      tags?: string[];
+      deletableDate?: Date;
+      quantity?: number;
+    } = {
       name,
       description: description || undefined,
       images,
@@ -86,8 +94,14 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
 
       console.log('[handleSave] Item created:', item.toJSON());
 
-      const itemToSave = {
-        ...item.toJSON(),
+      const itemJson = item.toJSON();
+      const itemToSave: StoredItem = {
+        id: itemJson.id,
+        name: itemJson.name,
+        description: itemJson.description,
+        images: itemJson.images,
+        tags: itemJson.tags,
+        quantity: itemJson.quantity,
         spaceId: currentSpaceId || undefined,
         createdAt: new Date().toISOString(),
         deletableDate: parsedDate?.toISOString(),
@@ -120,14 +134,22 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
     // Validate item before updating
     const images = imageUrl ? [imageUrl] : undefined;
     const parsedDate = parseDateString(deletableDate);
-    const validationResult = await Item.validate({
+    const updateParams: {
+      name: string;
+      description?: string;
+      images?: string[];
+      tags?: string[];
+      deletableDate?: Date;
+      quantity?: number;
+    } = {
       name,
       description: description || undefined,
       images,
       tags: tags.length > 0 ? tags : undefined,
       deletableDate: parsedDate,
       quantity,
-    });
+    };
+    const validationResult = await Item.validate(updateParams);
 
     if (!validationResult.success && validationResult.errors) {
       // Show validation errors
@@ -183,18 +205,54 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
 
       console.log('AI analysis complete:', result);
 
+      // Log the received result to Sentry
+      Sentry.captureMessage('AI Helper - Result Received in Form', {
+        level: 'info',
+        contexts: {
+          ai_result_received: {
+            result_quantity: result.quantity,
+            result_quantity_type: typeof result.quantity,
+            result_quantity_undefined: result.quantity === undefined,
+            result_name: result.name,
+            result_tags_count: result.tags?.length || 0,
+            full_result: JSON.stringify(result),
+          },
+        },
+        tags: {
+          feature: 'form',
+          action: 'ai_result_received',
+        },
+      });
+
       // Pre-fill the form with AI suggestions
       setName(result.name);
       if (result.tags && result.tags.length > 0) {
         setTags(result.tags);
       }
-      if (result.quantity !== undefined) {
-        setQuantity(result.quantity);
-      }
 
+      const quantityToSet = result.quantity !== undefined ? result.quantity : 1;
+      setQuantity(quantityToSet);
+
+      // Log what was actually set in the form
+      Sentry.captureMessage('AI Helper - Values Set in Form', {
+        level: 'info',
+        contexts: {
+          form_values_set: {
+            quantity_set: quantityToSet,
+            quantity_was_undefined: result.quantity === undefined,
+            original_quantity: result.quantity,
+          },
+        },
+        tags: {
+          feature: 'form',
+          action: 'ai_values_set',
+        },
+      });
+
+      // Debug alert to see what AI returned
       Alert.alert(
-        'AI Suggestions Ready',
-        'The name, tags, and quantity have been filled with AI suggestions. You can edit them before saving.',
+        'AI Analysis Debug',
+        `Name: ${result.name}\n\nQuantity from AI: ${result.quantity}\nQuantity set: ${quantityToSet}\nQuantity undefined?: ${result.quantity === undefined}\n\nTags: ${result.tags?.join(', ') || 'none'}\n\nFull result: ${JSON.stringify(result, null, 2)}`,
         [{ text: 'OK' }]
       );
     } catch (error) {

@@ -1,5 +1,6 @@
 import { OPENAI_API_KEY } from '@env';
 import * as ImageManipulator from 'expo-image-manipulator';
+import * as Sentry from '@sentry/react-native';
 import { logAIError, logImageError } from '../../shared/lib/error-logging';
 
 export interface AIImageAnalysisResult {
@@ -144,11 +145,45 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
     const result = JSON.parse(jsonString) as AIImageAnalysisResult;
     console.log('[analyzeImageForItem] Parsed result:', result);
 
+    // Log quantity information to Sentry for debugging
+    Sentry.captureMessage('AI Image Analysis - Quantity Debug', {
+      level: 'info',
+      contexts: {
+        ai_response: {
+          raw_quantity: result.quantity,
+          quantity_type: typeof result.quantity,
+          quantity_present: result.quantity !== undefined,
+          quantity_value: result.quantity,
+          full_result: JSON.stringify(result),
+        },
+      },
+      tags: {
+        feature: 'ai',
+        action: 'quantity_tracking',
+      },
+    });
+
     const finalResult = {
       name: result.name || 'Unnamed Item',
       tags: result.tags || [],
       quantity: result.quantity && result.quantity > 0 ? result.quantity : 1,
     };
+
+    // Log final quantity after validation
+    Sentry.captureMessage('AI Image Analysis - Final Quantity', {
+      level: 'info',
+      contexts: {
+        final_result: {
+          final_quantity: finalResult.quantity,
+          was_defaulted: !result.quantity || result.quantity <= 0,
+          original_quantity: result.quantity,
+        },
+      },
+      tags: {
+        feature: 'ai',
+        action: 'quantity_final',
+      },
+    });
 
     console.log('[analyzeImageForItem] Returning final result:', finalResult);
     return finalResult;

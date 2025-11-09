@@ -103,7 +103,15 @@ export class Item {
   /**
    * Convert to plain object for storage/serialization
    */
-  toJSON() {
+  toJSON(): {
+    id: string;
+    name: string;
+    description?: string;
+    images?: string[];
+    tags?: string[];
+    deletableDate?: Date;
+    quantity: number;
+  } {
     return {
       id: this.id,
       name: this.name,
