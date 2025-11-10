@@ -9,6 +9,7 @@ import { useImagePicker } from '../src/shared/hooks/useImagePicker';
 import { analyzeImageForItem } from '../src/features/ai-analysis/analyzeImage';
 import { parseDateString, formatDateToString, formatDateInput } from '../src/shared/utils/dateFormatting';
 import { AIExtraInfoModal } from '../src/widgets/item-form-modal/AIExtraInfoModal';
+import { logAIError } from '../src/shared/lib/error-logging';
 
 export default function ItemFormScreen() {
   const router = useRouter();
@@ -79,6 +80,16 @@ export default function ItemFormScreen() {
 
     } catch (error) {
       console.error('AI analysis error:', error);
+      logAIError(error, 'analyze', {
+        context: {
+          hasImage: !!imageUrl,
+          operation: 'item analysis',
+          extraInfoProvided: !!extraInfo
+        },
+        tags: {
+          screen: 'item-form'
+        }
+      });
       Alert.alert(
         'AI Helper Failed',
         error instanceof Error ? error.message : 'Could not analyze the image. Please try again or fill manually.'
