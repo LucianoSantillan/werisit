@@ -40,6 +40,7 @@ export default function RootLayout({
     register('createSpace', CreateSpace);
   }, [register]);
 
+
   return (
     <html lang="en">
       <body>

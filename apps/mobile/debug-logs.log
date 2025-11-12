@@ -1,0 +1,37 @@
+[2025-11-11T22:19:24.149Z] [INFO] [analyzeImageForItem] Starting AI image analysis [
+  {
+    "imageUri": "file:///data/user/0/com.anonymous.mobile.debug/files/images/1762899525534_fc0lph.jpg",
+    "hasExtraInfo": false,
+    "extraInfoLength": 0
+  }
+]
+[2025-11-11T22:19:24.158Z] [INFO] [imageUriToBase64] Starting conversion [
+  {
+    "uri": "file:///data/user/0/com.anonymous.mobile.debug/files/images/1762899525534_fc0lph.jpg"
+  }
+]
+[2025-11-11T22:19:24.210Z] [INFO] [analyzeImageForItem] Sending request to OpenAI API [
+  {
+    "model": "gpt-4o",
+    "maxTokens": 350,
+    "endpoint": "chat/completions"
+  }
+]
+[2025-11-11T22:19:28.549Z] [INFO] [analyzeImageForItem] Response received [
+  {
+    "status": 200,
+    "ok": true,
+    "statusText": ""
+  }
+]
+[2025-11-11T22:19:28.579Z] [INFO] [analyzeImageForItem] Analysis complete, returning final result [
+  {
+    "finalName": "Imagen borrosa marrón",
+    "finalTags": [
+      "oscuro",
+      "difuso",
+      "textura"
+    ],
+    "finalQuantity": 1
+  }
+]

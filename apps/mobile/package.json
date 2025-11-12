@@ -34,7 +34,12 @@
     "test:e2e:single": "./run-tests.sh --test",
     "test:e2e:skip-build": "./run-tests.sh --skip-build",
     "lint": "eslint src --ext .ts,.tsx",
-    "lint:fix": "eslint src --ext .ts,.tsx --fix"
+    "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "logs:pull": "adb exec-out run-as com.anonymous.mobile.debug cat files/logs/app.log > debug-logs.log",
+    "logs:view": "adb exec-out run-as com.anonymous.mobile.debug cat files/logs/app.log",
+    "logs:clear": "adb shell run-as com.anonymous.mobile.debug rm -rf files/logs/*.log",
+    "logs:list": "adb shell run-as com.anonymous.mobile.debug ls -lh files/logs/",
+    "logs:tail": "adb shell run-as com.anonymous.mobile.debug tail -f files/logs/app.log"
   },
   "dependencies": {
     "@fordevreason/shared": "*",
@@ -49,6 +54,7 @@
     "expo-linking": "^8.0.8",
     "expo-notifications": "^0.32.12",
     "expo-router": "^6.0.14",
+    "expo-sharing": "^14.0.7",
     "expo-status-bar": "~3.0.8",
     "openai": "^6.5.0",
     "react": "19.1.0",

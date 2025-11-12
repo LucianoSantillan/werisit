@@ -2,6 +2,7 @@ import { OPENAI_API_KEY } from '@env';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as Sentry from '@sentry/react-native';
 import { logAIError, logImageError } from '../../shared/lib/error-logging';
+import { logger } from '../../shared/lib/file-logger';
 
 export interface AIImageAnalysisResult {
   name: string;
@@ -16,7 +17,7 @@ export interface AIImageAnalysisResult {
  */
 async function imageUriToBase64(uri: string): Promise<string> {
   try {
-    console.log('[imageUriToBase64] Starting conversion for URI:', uri);
+    logger.info('[imageUriToBase64] Starting conversion', { uri });
 
     // Image is already compressed to 512px by the UI (see compressImage in SpacesItemsListPage)
     // Just convert to base64 here
@@ -27,17 +28,21 @@ async function imageUriToBase64(uri: string): Promise<string> {
     );
 
     if (!manipResult.base64) {
-      console.error('[imageUriToBase64] No base64 data in result:', manipResult);
+      logger.error('[imageUriToBase64] No base64 data in result', { manipResult });
       throw new Error('Failed to convert image to base64');
     }
 
     const sizeKB = Math.round(manipResult.base64.length / 1024);
-    console.log('[imageUriToBase64] Successfully converted to base64');
-    console.log(`[imageUriToBase64] Size: ${sizeKB}KB (${manipResult.width}x${manipResult.height}px)`);
-    console.log(`[imageUriToBase64] Estimated cost: ~$0.0025 per analysis`);
+    logger.info('[imageUriToBase64] Successfully converted to base64', {
+      sizeKB,
+      width: manipResult.width,
+      height: manipResult.height,
+      estimatedCost: '$0.0025',
+    });
 
     return manipResult.base64;
   } catch (error) {
+    logger.error('[imageUriToBase64] Image conversion failed', { uri, error });
     logImageError(error, 'convert', {
       context: { uri, operation: 'base64 conversion' },
     });
@@ -53,14 +58,20 @@ async function imageUriToBase64(uri: string): Promise<string> {
  */
 export async function analyzeImageForItem(imageUri: string, extraInfo: string): Promise<AIImageAnalysisResult> {
   try {
-    console.log('[analyzeImageForItem] Starting analysis for image:', imageUri);
-    console.log('[analyzeImageForItem] API Key present:', !!OPENAI_API_KEY);
-    console.log('[analyzeImageForItem] API Key prefix:', OPENAI_API_KEY?.substring(0, 10));
+    logger.info('[analyzeImageForItem] Starting AI image analysis', {
+      imageUri,
+      hasExtraInfo: !!extraInfo,
+      extraInfoLength: extraInfo?.length || 0,
+    });
+    logger.debug('[analyzeImageForItem] API Key check', {
+      apiKeyPresent: !!OPENAI_API_KEY,
+      apiKeyPrefix: OPENAI_API_KEY?.substring(0, 10),
+    });
 
     // Convert image to base64
-    console.log('[analyzeImageForItem] Converting image to base64...');
+    logger.info('[analyzeImageForItem] Converting image to base64...');
     const base64Image = await imageUriToBase64(imageUri);
-    console.log('[analyzeImageForItem] Image converted, base64 length:', base64Image.length);
+    logger.info('[analyzeImageForItem] Image converted', { base64Length: base64Image.length });
 
     // Prepare request payload
     const requestPayload = {
@@ -85,9 +96,11 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
       max_tokens: 350,
     };
 
-    console.log('[analyzeImageForItem] Sending request to OpenAI API...');
-    console.log('[analyzeImageForItem] Request model:', requestPayload.model);
-    console.log('[analyzeImageForItem] Request max_tokens:', requestPayload.max_tokens);
+    logger.info('[analyzeImageForItem] Sending request to OpenAI API', {
+      model: requestPayload.model,
+      maxTokens: requestPayload.max_tokens,
+      endpoint: 'chat/completions',
+    });
 
     // Call OpenAI API using fetch
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -99,11 +112,19 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
       body: JSON.stringify(requestPayload),
     });
 
-    console.log('[analyzeImageForItem] Response received, status:', response.status);
-    console.log('[analyzeImageForItem] Response ok:', response.ok);
+    logger.info('[analyzeImageForItem] Response received', {
+      status: response.status,
+      ok: response.ok,
+      statusText: response.statusText,
+    });
 
     if (!response.ok) {
       const errorText = await response.text();
+      logger.error('[analyzeImageForItem] OpenAI API request failed', {
+        status: response.status,
+        statusText: response.statusText,
+        errorText: errorText.substring(0, 500),
+      });
       logAIError(new Error(`OpenAI API request failed with status ${response.status}`), 'analyze', {
         context: {
           responseStatus: response.status,
@@ -115,11 +136,19 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
     }
 
     const data = await response.json();
-    console.log('[analyzeImageForItem] Response data:', JSON.stringify(data, null, 2));
+    logger.debug('[analyzeImageForItem] Response data received', {
+      hasChoices: !!data.choices,
+      choicesLength: data.choices?.length,
+      model: data.model,
+      usage: data.usage,
+    });
 
     const content = data.choices?.[0]?.message?.content;
 
     if (!content) {
+      logger.error('[analyzeImageForItem] No content in OpenAI response', {
+        data: JSON.stringify(data).substring(0, 500),
+      });
       logAIError(new Error('No content in OpenAI response'), 'parse', {
         context: {
           response: JSON.stringify(data).substring(0, 500),
@@ -129,21 +158,30 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
       throw new Error('No response from OpenAI');
     }
 
-    console.log('[analyzeImageForItem] OpenAI response content:', content);
+    logger.info('[analyzeImageForItem] OpenAI response content received', {
+      contentLength: content.length,
+      contentPreview: content.substring(0, 100),
+    });
 
     // Parse JSON response - strip markdown code blocks if present
-    console.log('[analyzeImageForItem] Parsing JSON response...');
+    logger.debug('[analyzeImageForItem] Parsing JSON response...');
     let jsonString = content.trim();
 
     // Remove markdown code blocks (```json ... ``` or ``` ... ```)
     if (jsonString.startsWith('```')) {
-      console.log('[analyzeImageForItem] Detected markdown code block, stripping...');
+      logger.debug('[analyzeImageForItem] Detected markdown code block, stripping...');
       jsonString = jsonString.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
-      console.log('[analyzeImageForItem] Cleaned JSON string:', jsonString);
+      logger.debug('[analyzeImageForItem] Cleaned JSON string', {
+        cleanedLength: jsonString.length,
+      });
     }
 
     const result = JSON.parse(jsonString) as AIImageAnalysisResult;
-    console.log('[analyzeImageForItem] Parsed result:', result);
+    logger.info('[analyzeImageForItem] Parsed AI result', {
+      name: result.name,
+      tagsCount: result.tags?.length || 0,
+      quantity: result.quantity,
+    });
 
     // Log quantity information to Sentry for debugging
     Sentry.captureMessage('AI Image Analysis - Quantity Debug', {
@@ -185,9 +223,20 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
       },
     });
 
-    console.log('[analyzeImageForItem] Returning final result:', finalResult);
+    logger.info('[analyzeImageForItem] Analysis complete, returning final result', {
+      finalName: finalResult.name,
+      finalTags: finalResult.tags,
+      finalQuantity: finalResult.quantity,
+    });
     return finalResult;
   } catch (error) {
+    logger.error('[analyzeImageForItem] AI analysis failed', {
+      error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
+      imageUri,
+      hasExtraInfo: !!extraInfo,
+    });
+
     // Only log to Sentry if it's not already logged (avoid double logging)
     if (error instanceof Error && !error.message.includes('OpenAI API request failed')) {
       logAIError(error, 'analyze', {
