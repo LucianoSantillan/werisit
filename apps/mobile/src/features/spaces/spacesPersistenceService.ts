@@ -1,5 +1,6 @@
 import { Space } from '@fordevreason/shared';
 import { spacesStoreHelpers, StoredSpace } from './spacesStore';
+import { logger } from '../../shared/lib/file-logger';
 
 export interface CreateSpaceInput {
   name: string;
@@ -17,6 +18,13 @@ export interface UpdateSpaceInput {
  * Handles ID generation and data enrichment
  */
 export async function createAndPersistSpace(input: CreateSpaceInput): Promise<StoredSpace> {
+  logger.info('[createAndPersistSpace] Creating space', {
+    name: input.name,
+    hasImage: !!input.image,
+    imageUri: input.image,
+    parentSpaceId: input.parentSpaceId,
+  });
+
   // Create domain aggregate
   const space = await Space.create({
     name: input.name,
@@ -34,7 +42,21 @@ export async function createAndPersistSpace(input: CreateSpaceInput): Promise<St
     createdAt: new Date().toISOString(),
   };
 
+  logger.info('[createAndPersistSpace] Persisting space to store', {
+    spaceId: storedSpace.id,
+    visibleId: storedSpace.visibleId,
+    name: storedSpace.name,
+    hasImage: !!storedSpace.image,
+    imageUri: storedSpace.image,
+  });
+
   spacesStoreHelpers.addSpace(storedSpace);
+
+  logger.info('[createAndPersistSpace] Space created successfully', {
+    spaceId: storedSpace.id,
+    visibleId: storedSpace.visibleId,
+  });
+
   return storedSpace;
 }
 

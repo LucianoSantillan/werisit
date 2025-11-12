@@ -5,6 +5,7 @@ import { StoredSpace } from '../../features/spaces/spacesStore';
 import { createAndPersistSpace, updateAndPersistSpace } from '../../features/spaces/spacesPersistenceService';
 import { useImagePicker } from './useImagePicker';
 import { logFormError } from '../lib/error-logging';
+import { logger } from '../lib/file-logger';
 
 export interface UseSpaceFormProps {
   currentSpaceId: string | null;
@@ -17,9 +18,15 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
   const { imageUrl, setImageUrl, handlePickImage, clearImage } = useImagePicker();
   const [editingSpace, setEditingSpace] = useState<StoredSpace | null>(null);
 
-  const resetForm = () => {
+  const resetForm = (shouldDeleteImage = false) => {
     setName('');
-    clearImage();
+    if (shouldDeleteImage) {
+      clearImage();
+    } else {
+      // Just clear the state without deleting the file
+      // The file is now owned by the saved space
+      setImageUrl('');
+    }
   };
 
   const openCreateModal = () => {
@@ -36,6 +43,13 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
 
   const handleSave = async () => {
     try {
+      logger.info('[useSpaceForm.handleSave] Starting save', {
+        name,
+        hasImage: !!imageUrl,
+        imageUrl,
+        parentSpaceId: currentSpaceId,
+      });
+
       // Validate space before saving
       const validationResult = await Space.validate({
         name,
@@ -50,16 +64,28 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
       }
 
       // Create and persist space
+      logger.info('[useSpaceForm.handleSave] Creating space with image', {
+        imageUrl,
+      });
+
       await createAndPersistSpace({
         name,
         image: imageUrl || undefined,
         parentSpaceId: currentSpaceId || undefined,
       });
 
+      logger.info('[useSpaceForm.handleSave] Space created successfully');
+
       // Reset form and close modal
       setModalVisible(false);
-      resetForm();
+      // Don't delete the image - it now belongs to the saved space
+      resetForm(false);
     } catch (error) {
+      logger.error('[useSpaceForm.handleSave] Failed to create space', {
+        error,
+        name,
+        imageUrl,
+      });
       logFormError(error, 'create', 'space', {
         context: { name, hasImage: !!imageUrl, parentSpaceId: currentSpaceId },
       });
@@ -69,7 +95,8 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
 
   const handleCancel = () => {
     setModalVisible(false);
-    resetForm();
+    // Delete the image when cancelling since it wasn't saved
+    resetForm(true);
   };
 
   const handleUpdate = async () => {
@@ -95,7 +122,10 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
       });
 
       // Reset form and close modal
-      handleEditCancel();
+      // Don't delete the image - it now belongs to the updated space
+      setEditModalVisible(false);
+      setEditingSpace(null);
+      resetForm(false);
     } catch (error) {
       logFormError(error, 'update', 'space', {
         context: { spaceId: editingSpace.id, name, hasImage: !!imageUrl },
@@ -107,7 +137,8 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
   const handleEditCancel = () => {
     setEditModalVisible(false);
     setEditingSpace(null);
-    resetForm();
+    // Delete the image when cancelling since changes weren't saved
+    resetForm(true);
   };
 
   return {

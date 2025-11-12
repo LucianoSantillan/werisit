@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { Directory, File, Paths } from 'expo-file-system';
 import { logImageError, logImageInfo } from './error-logging';
+import { logger } from '../../shared/lib/file-logger';
 
 /**
  * Compress and resize image for storage and AI analysis
@@ -60,6 +61,7 @@ export const compressImage = async (uri: string): Promise<string> => {
 
     return permanentUri;
   } catch (error) {
+    logger.error('Image compression failed', { error, originalUri: uri });
     logImageError(error, 'compress', {
       context: { originalUri: uri },
     });
@@ -73,27 +75,33 @@ export const compressImage = async (uri: string): Promise<string> => {
  * @returns The compressed image URI, or null if cancelled
  */
 export const pickImageFromLibrary = async (): Promise<string | null> => {
-  const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  try {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-  if (permissionResult.granted === false) {
-    Alert.alert('Permission Required', 'Permission to access camera roll is required!');
+    if (permissionResult.granted === false) {
+      logger.warn('Media library permission denied');
+      Alert.alert('Permission Required', 'Permission to access camera roll is required!');
+      return null;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      // Compress image to reduce storage and AI costs
+      const compressedImage = await compressImage(result.assets[0].uri);
+      return compressedImage;
+    }
+
+    return null;
+  } catch (error) {
+    logger.error('Failed to pick image from library', { error });
     return null;
   }
-
-  const result = await ImagePicker.launchImageLibraryAsync({
-    mediaTypes: ImagePicker.MediaTypeOptions.Images,
-    allowsEditing: true,
-    aspect: [1, 1],
-    quality: 1,
-  });
-
-  if (!result.canceled) {
-    // Compress image to reduce storage and AI costs
-    const compressedImage = await compressImage(result.assets[0].uri);
-    return compressedImage;
-  }
-
-  return null;
 };
 
 /**
@@ -101,26 +109,32 @@ export const pickImageFromLibrary = async (): Promise<string | null> => {
  * @returns The compressed image URI, or null if cancelled
  */
 export const takePhotoWithCamera = async (): Promise<string | null> => {
-  const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
+  try {
+    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
 
-  if (permissionResult.granted === false) {
-    Alert.alert('Permission Required', 'Permission to access camera is required!');
+    if (permissionResult.granted === false) {
+      logger.warn('Camera permission denied');
+      Alert.alert('Permission Required', 'Permission to access camera is required!');
+      return null;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      // Compress image to reduce storage and AI costs
+      const compressedImage = await compressImage(result.assets[0].uri);
+      return compressedImage;
+    }
+
+    return null;
+  } catch (error) {
+    logger.error('Failed to take photo with camera', { error });
     return null;
   }
-
-  const result = await ImagePicker.launchCameraAsync({
-    allowsEditing: true,
-    aspect: [1, 1],
-    quality: 1,
-  });
-
-  if (!result.canceled) {
-    // Compress image to reduce storage and AI costs
-    const compressedImage = await compressImage(result.assets[0].uri);
-    return compressedImage;
-  }
-
-  return null;
 };
 
 /**
@@ -135,18 +149,26 @@ export const showImagePickerOptions = (onImageSelected: (uri: string) => void): 
       {
         text: 'Take Photo',
         onPress: async () => {
-          const uri = await takePhotoWithCamera();
-          if (uri) {
-            onImageSelected(uri);
+          try {
+            const uri = await takePhotoWithCamera();
+            if (uri) {
+              onImageSelected(uri);
+            }
+          } catch (error) {
+            logger.error('Error in image picker - take photo', { error });
           }
         },
       },
       {
         text: 'Choose from Library',
         onPress: async () => {
-          const uri = await pickImageFromLibrary();
-          if (uri) {
-            onImageSelected(uri);
+          try {
+            const uri = await pickImageFromLibrary();
+            if (uri) {
+              onImageSelected(uri);
+            }
+          } catch (error) {
+            logger.error('Error in image picker - choose from library', { error });
           }
         },
       },
@@ -181,6 +203,7 @@ export const deleteImageFile = async (imageUri: string): Promise<void> => {
       console.log('[deleteImageFile] Skipping deletion - not in app storage');
     }
   } catch (error) {
+    logger.error('Failed to delete image file', { error, imageUri });
     logImageError(error, 'delete', {
       context: { imageUri },
     });
@@ -193,9 +216,14 @@ export const deleteImageFile = async (imageUri: string): Promise<void> => {
  * @param imageUris Array of image URIs to delete
  */
 export const deleteImageFiles = async (imageUris: string[]): Promise<void> => {
-  if (!imageUris || imageUris.length === 0) return;
+  try {
+    if (!imageUris || imageUris.length === 0) return;
 
-  console.log('[deleteImageFiles] Deleting', imageUris.length, 'images');
+    console.log('[deleteImageFiles] Deleting', imageUris.length, 'images');
 
-  await Promise.all(imageUris.map(uri => deleteImageFile(uri)));
+    await Promise.all(imageUris.map(uri => deleteImageFile(uri)));
+  } catch (error) {
+    logger.error('Failed to delete multiple image files', { error, imageCount: imageUris?.length });
+    // Don't throw - deletion failure shouldn't break the app
+  }
 };

@@ -7,6 +7,7 @@ import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { deleteImageFile } from '../../shared/lib/image-operations';
 import { logStorageError, logImageError } from '../../shared/lib/error-logging';
+import { logger } from '../../shared/lib/file-logger';
 
 export interface StoredSpace {
   id: string;
@@ -32,24 +33,60 @@ export const spacesStore$ = observable<SpacesState>({
 
 // Load from AsyncStorage on initialization
 AsyncStorage.getItem(STORAGE_KEY).then((data) => {
+  logger.info('[spacesStore] Loading spaces from AsyncStorage');
+
   if (data) {
     try {
       const parsed = JSON.parse(data);
+      const spaceCount = Object.keys(parsed.spaces || {}).length;
+      const spacesWithImages = Object.values(parsed.spaces || {}).filter((s: any) => s.image).length;
+
+      logger.info('[spacesStore] Loaded spaces from AsyncStorage', {
+        totalSpaces: spaceCount,
+        spacesWithImages,
+        spaces: Object.values(parsed.spaces || {}).map((s: any) => ({
+          id: s.id,
+          visibleId: s.visibleId,
+          name: s.name,
+          hasImage: !!s.image,
+          imageUri: s.image,
+        })),
+      });
+
       spacesStore$.set(parsed);
     } catch (error) {
+      logger.error('[spacesStore] Failed to parse spaces from AsyncStorage', { error });
       logStorageError(error, 'load', 'spaces', {
         context: { storageKey: STORAGE_KEY },
       });
     }
+  } else {
+    logger.info('[spacesStore] No spaces data found in AsyncStorage');
   }
 });
 
 // Auto-save to AsyncStorage when store changes
 spacesStore$.onChange(() => {
   const data = spacesStore$.get();
+  const spaceCount = Object.keys(data.spaces).length;
+  const spacesWithImages = Object.values(data.spaces).filter(s => s.image).length;
+
+  logger.info('[spacesStore] Saving spaces to AsyncStorage', {
+    totalSpaces: spaceCount,
+    spacesWithImages,
+    spaces: Object.values(data.spaces).map(s => ({
+      id: s.id,
+      visibleId: s.visibleId,
+      name: s.name,
+      hasImage: !!s.image,
+      imageUri: s.image,
+    })),
+  });
+
   AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch((error) => {
+    logger.error('[spacesStore] Failed to save spaces to AsyncStorage', { error, spaceCount });
     logStorageError(error, 'save', 'spaces', {
-      context: { storageKey: STORAGE_KEY, spaceCount: Object.keys(data.spaces).length },
+      context: { storageKey: STORAGE_KEY, spaceCount },
     });
   });
 });

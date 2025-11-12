@@ -1,5 +1,7 @@
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
 import { StoredSpace } from '../../features/spaces/spacesStore';
+import { logger } from '../../shared/lib/file-logger';
+import { useEffect } from 'react';
 
 interface SpaceCardProps {
   space: StoredSpace;
@@ -9,6 +11,16 @@ interface SpaceCardProps {
 }
 
 export function SpaceCard({ space, onPress, onLongPress, onImagePress }: SpaceCardProps) {
+  useEffect(() => {
+    logger.info('[SpaceCard] Rendering space card', {
+      spaceId: space.id,
+      visibleId: space.visibleId,
+      name: space.name,
+      hasImage: !!space.image,
+      imageUri: space.image,
+    });
+  }, [space.id, space.image]);
+
   return (
     <View style={styles.spaceCard}>
       <TouchableOpacity
@@ -20,7 +32,25 @@ export function SpaceCard({ space, onPress, onLongPress, onImagePress }: SpaceCa
         <View style={styles.cardRow}>
           {space.image && (
             <TouchableOpacity onPress={() => onImagePress(space.image!)}>
-              <Image source={{ uri: space.image }} style={styles.circleImage} />
+              <Image
+                source={{ uri: space.image }}
+                style={styles.circleImage}
+                onError={(error) => {
+                  logger.error('[SpaceCard] Image failed to load', {
+                    spaceId: space.id,
+                    visibleId: space.visibleId,
+                    imageUri: space.image,
+                    error: error.nativeEvent.error,
+                  });
+                }}
+                onLoad={() => {
+                  logger.info('[SpaceCard] Image loaded successfully', {
+                    spaceId: space.id,
+                    visibleId: space.visibleId,
+                    imageUri: space.image,
+                  });
+                }}
+              />
             </TouchableOpacity>
           )}
           <View style={styles.cardContentRight}>
