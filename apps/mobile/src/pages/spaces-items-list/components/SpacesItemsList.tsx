@@ -1,12 +1,14 @@
 import { FlatList, View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StoredItem, itemsStoreHelpers } from '../../../features/items/itemsStore';
+import { spacesStore$ } from '../../../features/spaces/spacesStore';
 import { ItemCard } from '../../../widgets/item-card';
 import { SpaceCard } from '../../../widgets/space-card';
 import { NavigationSectionRef } from './NavigationSection';
 import { FullScreenImageHandlerRef } from './FullScreenImageHandler';
 import { SpaceActionsMenuRef } from './SpaceActionsMenu';
 import { ItemActionsMenuRef } from '../../../widgets/item-actions-menu';
+import { getItemSpaceBreadcrumb } from '../../../shared/utils/breadcrumbHelpers';
 import { styles } from '../SpacesItemsListPage.styles';
 
 interface SpacesItemsListProps {
@@ -29,6 +31,9 @@ export function SpacesItemsList({
   itemActionsMenuRef,
 }: SpacesItemsListProps) {
   const router = useRouter();
+  const spaces = spacesStore$.spaces.get();
+  const isSearchMode = searchQuery.trim().length > 0;
+
   const renderCombinedItem = ({ item }: { item: { type: 'space' | 'item'; data: any } }) => {
     if (item.type === 'space') {
       return (
@@ -40,6 +45,10 @@ export function SpacesItemsList({
         />
       );
     }
+
+    const spaceBreadcrumb = isSearchMode
+      ? getItemSpaceBreadcrumb(item.data.spaceId, spaces)
+      : undefined;
 
     return (
       <ItemCard
@@ -54,6 +63,7 @@ export function SpacesItemsList({
         onImagePress={(imageUrl) => fullScreenImageRef.current?.showImage(imageUrl)}
         onQuantityIncrement={(item) => itemsStoreHelpers.incrementQuantity(item.id)}
         onQuantityDecrement={(item) => itemsStoreHelpers.decrementQuantity(item.id)}
+        spaceBreadcrumb={spaceBreadcrumb}
       />
     );
   };

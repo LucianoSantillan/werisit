@@ -1,5 +1,6 @@
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
-import { StoredItem } from '../../features/items/itemsStore';
+import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
+import { logger } from '../../shared/lib/file-logger';
 
 interface ItemCardProps {
   item: StoredItem;
@@ -8,9 +9,10 @@ interface ItemCardProps {
   onImagePress: (imageUrl: string) => void;
   onQuantityIncrement?: (item: StoredItem) => void;
   onQuantityDecrement?: (item: StoredItem) => void;
+  spaceBreadcrumb?: string;
 }
 
-export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityIncrement, onQuantityDecrement }: ItemCardProps) {
+export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb }: ItemCardProps) {
   // Format deletableDate to dd/mm/yy
   const formatDeletableDate = (date: string | Date | undefined): string | null => {
     if (!date) return null;
@@ -48,7 +50,36 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityI
         <View style={styles.cardRow}>
           {item.images && item.images.length > 0 && (
             <TouchableOpacity onPress={() => onImagePress(item.images![0])}>
-              <Image source={{ uri: item.images[0] }} style={styles.circleImage} />
+              <Image
+                source={{ uri: item.images[0] }}
+                style={styles.circleImage}
+                onError={(error) => {
+                  const errorMessage = error.nativeEvent.error?.toString() || '';
+                  const isFileNotFound = errorMessage.includes('ENOENT') || errorMessage.includes('No such file or directory');
+
+                  logger.error('[ItemCard] Image failed to load', {
+                    itemId: item.id,
+                    itemName: item.name,
+                    imageUri: item.images![0],
+                    error: errorMessage,
+                    isFileNotFound,
+                  });
+
+                  // Only remove the image if the file doesn't exist (not for temporary errors)
+                  if (isFileNotFound) {
+                    logger.info('[ItemCard] Removing missing image from database', {
+                      itemId: item.id,
+                      itemName: item.name,
+                    });
+
+                    // Remove the broken image from the images array
+                    const updatedImages = item.images!.filter((_, index) => index !== 0);
+                    itemsStoreHelpers.updateItem(item.id, {
+                      images: updatedImages.length > 0 ? updatedImages : undefined,
+                    });
+                  }
+                }}
+              />
             </TouchableOpacity>
           )}
           <View style={styles.cardContentRight}>
@@ -65,6 +96,12 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityI
               </View>
               <Text style={styles.editIcon}>✎</Text>
             </View>
+            {spaceBreadcrumb && (
+              <View style={styles.breadcrumbContainer}>
+                <Text style={styles.breadcrumbIcon}>📁</Text>
+                <Text style={styles.breadcrumbText}>{spaceBreadcrumb}</Text>
+              </View>
+            )}
             {item.description && (
               <Text style={styles.itemDescription}>{item.description}</Text>
             )}
@@ -152,6 +189,21 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: '#2196F3',
     marginLeft: 8,
+  },
+  breadcrumbContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+    marginBottom: 6,
+  },
+  breadcrumbIcon: {
+    fontSize: 12,
+    marginRight: 4,
+  },
+  breadcrumbText: {
+    fontSize: 12,
+    color: '#666',
+    fontStyle: 'italic',
   },
   retiredBadge: {
     position: 'absolute',
