@@ -151,6 +151,13 @@ export const styles = StyleSheet.create({
     color: '#333',
     marginBottom: 8,
   },
+  labelSubtext: {
+    fontSize: 12,
+    color: '#666',
+    marginTop: -4,
+    marginBottom: 8,
+    fontStyle: 'italic',
+  },
   input: {
     borderWidth: 1,
     borderColor: '#ddd',

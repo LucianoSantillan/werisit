@@ -10,10 +10,12 @@ import { analyzeImageForItem } from '../src/features/ai-analysis/analyzeImage';
 import { parseDateString, formatDateToString, formatDateInput } from '../src/shared/utils/dateFormatting';
 import { AIExtraInfoModal } from '../src/widgets/item-form-modal/AIExtraInfoModal';
 import { logAIError } from '../src/shared/lib/error-logging';
+import { useAlert } from '../src/shared/contexts/AlertContext';
 
 export default function ItemFormScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ itemId?: string; spaceId?: string; mode: 'create' | 'edit' }>();
+  const { queueAlert } = useAlert();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -177,9 +179,18 @@ export default function ItemFormScreen() {
 
         // Save to Legend store (offline-first local storage)
         itemsStoreHelpers.addItem(itemToSave);
+
+        // Queue alert to update space status if item was created in a space
+        if (params.spaceId) {
+          queueAlert({
+            message: 'Item added! Update space status?',
+            actionText: 'Update Status',
+            data: { spaceId: params.spaceId },
+          });
+        }
       }
 
-      // Navigate back
+      // Navigate back (stays in current space)
       router.back();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';

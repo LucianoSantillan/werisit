@@ -11,6 +11,8 @@ export const createSpaceSchema = yup.object({
     .trim(),
   image: yup.string()
     .optional(),
+  statusImage: yup.string()
+    .optional(),
   parentSpaceId: yup.string()
     .optional(),
 });

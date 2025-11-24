@@ -4,6 +4,7 @@ import { Space } from '@fordevreason/shared';
 import { StoredSpace } from '../../features/spaces/spacesStore';
 import { createAndPersistSpace, updateAndPersistSpace } from '../../features/spaces/spacesPersistenceService';
 import { useImagePicker } from './useImagePicker';
+import { deleteImageFile } from '../lib/image-operations';
 import { logFormError } from '../lib/error-logging';
 import { logger } from '../lib/file-logger';
 
@@ -16,16 +17,29 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [name, setName] = useState('');
   const { imageUrl, setImageUrl, handlePickImage, clearImage } = useImagePicker();
+  const {
+    imageUrl: statusImageUrl,
+    setImageUrl: setStatusImageUrl,
+    handlePickImage: handlePickStatusImage,
+    clearImage: clearStatusImage,
+  } = useImagePicker();
   const [editingSpace, setEditingSpace] = useState<StoredSpace | null>(null);
+  // Track original images when editing to handle image replacement cancellation
+  const [originalImages, setOriginalImages] = useState<{
+    thumbnail?: string;
+    status?: string;
+  }>({});
 
   const resetForm = (shouldDeleteImage = false) => {
     setName('');
     if (shouldDeleteImage) {
       clearImage();
+      clearStatusImage();
     } else {
       // Just clear the state without deleting the file
       // The file is now owned by the saved space
       setImageUrl('');
+      setStatusImageUrl('');
     }
   };
 
@@ -38,6 +52,12 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
     setEditingSpace(space);
     setName(space.name);
     setImageUrl(space.image || '');
+    setStatusImageUrl(space.statusImage || '');
+    // Track original images to handle cancellation correctly
+    setOriginalImages({
+      thumbnail: space.image,
+      status: space.statusImage,
+    });
     setEditModalVisible(true);
   };
 
@@ -47,6 +67,8 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
         name,
         hasImage: !!imageUrl,
         imageUrl,
+        hasStatusImage: !!statusImageUrl,
+        statusImageUrl,
         parentSpaceId: currentSpaceId,
       });
 
@@ -54,6 +76,7 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
       const validationResult = await Space.validate({
         name,
         image: imageUrl || undefined,
+        statusImage: statusImageUrl || undefined,
         parentSpaceId: currentSpaceId || undefined,
       });
 
@@ -64,13 +87,15 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
       }
 
       // Create and persist space
-      logger.info('[useSpaceForm.handleSave] Creating space with image', {
+      logger.info('[useSpaceForm.handleSave] Creating space with images', {
         imageUrl,
+        statusImageUrl,
       });
 
       await createAndPersistSpace({
         name,
         image: imageUrl || undefined,
+        statusImage: statusImageUrl || undefined,
         parentSpaceId: currentSpaceId || undefined,
       });
 
@@ -78,16 +103,17 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
 
       // Reset form and close modal
       setModalVisible(false);
-      // Don't delete the image - it now belongs to the saved space
+      // Don't delete the images - they now belong to the saved space
       resetForm(false);
     } catch (error) {
       logger.error('[useSpaceForm.handleSave] Failed to create space', {
         error,
         name,
         imageUrl,
+        statusImageUrl,
       });
       logFormError(error, 'create', 'space', {
-        context: { name, hasImage: !!imageUrl, parentSpaceId: currentSpaceId },
+        context: { name, hasImage: !!imageUrl, hasStatusImage: !!statusImageUrl, parentSpaceId: currentSpaceId },
       });
       Alert.alert('Error', `Failed to create space: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -107,6 +133,7 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
       const validationResult = await Space.validate({
         name,
         image: imageUrl || undefined,
+        statusImage: statusImageUrl || undefined,
       });
 
       if (!validationResult.success && validationResult.errors) {
@@ -119,26 +146,55 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
       await updateAndPersistSpace(editingSpace.id, {
         name,
         image: imageUrl || undefined,
+        statusImage: statusImageUrl || undefined,
       });
 
       // Reset form and close modal
-      // Don't delete the image - it now belongs to the updated space
+      // Don't delete the images - they now belong to the updated space
       setEditModalVisible(false);
       setEditingSpace(null);
       resetForm(false);
+      setOriginalImages({});
     } catch (error) {
       logFormError(error, 'update', 'space', {
-        context: { spaceId: editingSpace.id, name, hasImage: !!imageUrl },
+        context: { spaceId: editingSpace.id, name, hasImage: !!imageUrl, hasStatusImage: !!statusImageUrl },
       });
       Alert.alert('Error', 'Failed to update space');
     }
   };
 
   const handleEditCancel = () => {
+    // If user changed images during edit, delete only the NEW ones (not the originals)
+    if (imageUrl && imageUrl !== originalImages.thumbnail) {
+      logger.info('[useSpaceForm.handleEditCancel] Deleting temporary new thumbnail', {
+        newImage: imageUrl,
+        originalImage: originalImages.thumbnail,
+      });
+      deleteImageFile(imageUrl).catch((error) => {
+        logger.error('[useSpaceForm.handleEditCancel] Failed to delete temporary thumbnail', {
+          error,
+          imageUrl,
+        });
+      });
+    }
+    if (statusImageUrl && statusImageUrl !== originalImages.status) {
+      logger.info('[useSpaceForm.handleEditCancel] Deleting temporary new status image', {
+        newImage: statusImageUrl,
+        originalImage: originalImages.status,
+      });
+      deleteImageFile(statusImageUrl).catch((error) => {
+        logger.error('[useSpaceForm.handleEditCancel] Failed to delete temporary status image', {
+          error,
+          statusImageUrl,
+        });
+      });
+    }
+
     setEditModalVisible(false);
     setEditingSpace(null);
-    // Delete the image when cancelling since changes weren't saved
-    resetForm(true);
+    // Don't delete original images - they already belong to the saved space
+    resetForm(false);
+    setOriginalImages({});
   };
 
   return {
@@ -154,10 +210,13 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
     name,
     setName,
     imageUrl,
+    statusImageUrl,
 
-    // Image picker
+    // Image pickers
     handlePickImage,
     clearImage,
+    handlePickStatusImage,
+    clearStatusImage,
 
     // Form actions
     handleSave,

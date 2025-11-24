@@ -1,19 +1,22 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { View, TouchableOpacity, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { observer } from '@legendapp/state/react';
 import { useRouter } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import { StoredItem } from '../../features/items/itemsStore';
 import { StoredSpace } from '../../features/spaces/spacesStore';
 import { ItemActionsMenu, type ItemActionsMenuRef } from '../../widgets/item-actions-menu';
 import { MoveItemModal, MoveSpaceModal } from '../../widgets/move-modal';
 import { useSpacesItemsFilter, useItemFiltersAndOrdering } from '../../shared/hooks';
 import type { FilterType, OrderType } from '../../shared/hooks';
+import { useAlert } from '../../shared/contexts/AlertContext';
 import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef, SpaceActionsMenu, type SpaceActionsMenuRef, SpacesItemsList } from './components';
 import { styles } from './SpacesItemsListPage.styles';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const router = useRouter();
+  const { showAlert, getQueuedAlert, clearQueuedAlert } = useAlert();
   const navigationRef = useRef<NavigationSectionRef>(null);
   const fullScreenImageRef = useRef<FullScreenImageHandlerRef>(null);
   const spaceFormRef = useRef<SpaceFormModalsRef>(null);
@@ -28,6 +31,27 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   // Determine if we should show search (not shown when filter is active)
   const showSearch = filterType === 'all';
+
+  // Show queued alert when page is focused
+  useFocusEffect(() => {
+    const queuedAlert = getQueuedAlert();
+    if (queuedAlert && queuedAlert.data?.spaceId) {
+      const spaceId = queuedAlert.data.spaceId;
+
+      // Clear the queued alert
+      clearQueuedAlert();
+
+      // Show the alert with the action to open space edit modal
+      showAlert({
+        message: queuedAlert.message,
+        actionText: queuedAlert.actionText,
+        onAction: () => {
+          // Open the space edit modal
+          spaceFormRef.current?.openEditModalForSpaceId(spaceId);
+        },
+      });
+    }
+  });
 
   // Handle navigation changes from NavigationSection
   const handleNavigate = (spaceId: string | null, _searching: boolean, query: string) => {

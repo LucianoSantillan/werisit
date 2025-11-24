@@ -5,12 +5,14 @@ import { logger } from '../../shared/lib/file-logger';
 export interface CreateSpaceInput {
   name: string;
   image?: string;
+  statusImage?: string;
   parentSpaceId?: string;
 }
 
 export interface UpdateSpaceInput {
   name: string;
   image?: string;
+  statusImage?: string;
 }
 
 /**
@@ -22,6 +24,8 @@ export async function createAndPersistSpace(input: CreateSpaceInput): Promise<St
     name: input.name,
     hasImage: !!input.image,
     imageUri: input.image,
+    hasStatusImage: !!input.statusImage,
+    statusImageUri: input.statusImage,
     parentSpaceId: input.parentSpaceId,
   });
 
@@ -29,6 +33,7 @@ export async function createAndPersistSpace(input: CreateSpaceInput): Promise<St
   const space = await Space.create({
     name: input.name,
     image: input.image,
+    statusImage: input.statusImage,
     parentSpaceId: input.parentSpaceId,
   });
 
@@ -48,6 +53,8 @@ export async function createAndPersistSpace(input: CreateSpaceInput): Promise<St
     name: storedSpace.name,
     hasImage: !!storedSpace.image,
     imageUri: storedSpace.image,
+    hasStatusImage: !!storedSpace.statusImage,
+    statusImageUri: storedSpace.statusImage,
   });
 
   spacesStoreHelpers.addSpace(storedSpace);
@@ -70,5 +77,6 @@ export async function updateAndPersistSpace(
   spacesStoreHelpers.updateSpace(spaceId, {
     name: input.name,
     image: input.image,
+    statusImage: input.statusImage,
   });
 }

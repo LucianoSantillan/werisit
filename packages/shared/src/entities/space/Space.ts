@@ -15,17 +15,20 @@ export class Space {
   readonly id: string;
   readonly name: string;
   readonly image?: string;
+  readonly statusImage?: string;
   readonly parentSpaceId?: string;
 
   private constructor(
     id: string,
     name: string,
     image?: string,
+    statusImage?: string,
     parentSpaceId?: string
   ) {
     this.id = id;
     this.name = name;
     this.image = image;
+    this.statusImage = statusImage;
     this.parentSpaceId = parentSpaceId;
   }
 
@@ -37,6 +40,7 @@ export class Space {
   static async create(params: {
     name: string;
     image?: string;
+    statusImage?: string;
     parentSpaceId?: string;
   }): Promise<Space> {
     // Validate input using Yup schema
@@ -54,6 +58,7 @@ export class Space {
       id,
       params.name,
       params.image,
+      params.statusImage,
       params.parentSpaceId
     );
   }
@@ -64,6 +69,7 @@ export class Space {
   static async validate(params: {
     name: string;
     image?: string;
+    statusImage?: string;
     parentSpaceId?: string;
   }): Promise<ValidationResult> {
     try {
@@ -94,6 +100,7 @@ export class Space {
       id: this.id,
       name: this.name,
       image: this.image,
+      statusImage: this.statusImage,
       parentSpaceId: this.parentSpaceId,
     };
   }

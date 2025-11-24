@@ -11,12 +11,13 @@ import {
   Image,
 } from 'react-native';
 import { useSpaceForm } from '../../../shared/hooks/useSpaceForm';
-import type { StoredSpace } from '../../../features/spaces/spacesStore';
+import { spacesStoreHelpers, type StoredSpace } from '../../../features/spaces/spacesStore';
 import { styles } from '../SpacesItemsListPage.styles';
 
 export interface SpaceFormModalsRef {
   openCreateModal: () => void;
   openEditModal: (space: StoredSpace) => void;
+  openEditModalForSpaceId: (spaceId: string) => void;
 }
 
 export interface SpaceFormModalsProps {
@@ -30,6 +31,12 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
     useImperativeHandle(ref, () => ({
       openCreateModal: spaceForm.openCreateModal,
       openEditModal: spaceForm.openEditModal,
+      openEditModalForSpaceId: (spaceId: string) => {
+        const space = spacesStoreHelpers.getSpace(spaceId);
+        if (space) {
+          spaceForm.openEditModal(space);
+        }
+      },
     }));
   return (
     <>
@@ -77,6 +84,29 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                     onPress={spaceForm.handlePickImage}
                   >
                     <Text style={styles.photoButtonText}>+ Add Image</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Status Image (Optional)</Text>
+                <Text style={styles.labelSubtext}>Shows how full the space is</Text>
+                {spaceForm.statusImageUrl ? (
+                  <View>
+                    <Image source={{ uri: spaceForm.statusImageUrl }} style={styles.imagePreview} />
+                    <TouchableOpacity
+                      style={styles.clearImageButton}
+                      onPress={spaceForm.clearStatusImage}
+                    >
+                      <Text style={styles.clearImageText}>✕ Clear Status Image</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.photoButton}
+                    onPress={spaceForm.handlePickStatusImage}
+                  >
+                    <Text style={styles.photoButtonText}>+ Add Status Image</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -145,6 +175,29 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                     onPress={spaceForm.handlePickImage}
                   >
                     <Text style={styles.photoButtonText}>+ Add Image</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              <View style={styles.inputContainer}>
+                <Text style={styles.label}>Status Image (Optional)</Text>
+                <Text style={styles.labelSubtext}>Shows how full the space is</Text>
+                {spaceForm.statusImageUrl ? (
+                  <View>
+                    <Image source={{ uri: spaceForm.statusImageUrl }} style={styles.imagePreview} />
+                    <TouchableOpacity
+                      style={styles.clearImageButton}
+                      onPress={spaceForm.clearStatusImage}
+                    >
+                      <Text style={styles.clearImageText}>✕ Clear Status Image</Text>
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    style={styles.photoButton}
+                    onPress={spaceForm.handlePickStatusImage}
+                  >
+                    <Text style={styles.photoButtonText}>+ Add Status Image</Text>
                   </TouchableOpacity>
                 )}
               </View>

@@ -14,6 +14,7 @@ export interface StoredSpace {
   visibleId: string; // Human-readable ID for physical tagging (e.g., "1", "2", "3")
   name: string;
   image?: string;
+  statusImage?: string; // Image showing how full/occupied the space is
   parentSpaceId?: string;
   createdAt: string;
   deletedAt?: string;
@@ -128,11 +129,18 @@ export const spacesStoreHelpers = {
         deletedAt: new Date().toISOString(),
       });
 
-      // Clean up image file from filesystem
+      // Clean up image files from filesystem
       if (currentSpace.image) {
         deleteImageFile(currentSpace.image).catch((error) => {
           logImageError(error, 'delete', {
-            context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete' },
+            context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete', imageType: 'thumbnail' },
+          });
+        });
+      }
+      if (currentSpace.statusImage) {
+        deleteImageFile(currentSpace.statusImage).catch((error) => {
+          logImageError(error, 'delete', {
+            context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete', imageType: 'status' },
           });
         });
       }
@@ -143,13 +151,22 @@ export const spacesStoreHelpers = {
   removeSpace: (id: string) => {
     const currentSpace = spacesStore$.spaces[id].get();
 
-    // Clean up image file from filesystem
-    if (currentSpace && currentSpace.image) {
-      deleteImageFile(currentSpace.image).catch((error) => {
-        logImageError(error, 'delete', {
-          context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete' },
+    // Clean up image files from filesystem
+    if (currentSpace) {
+      if (currentSpace.image) {
+        deleteImageFile(currentSpace.image).catch((error) => {
+          logImageError(error, 'delete', {
+            context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete', imageType: 'thumbnail' },
+          });
         });
-      });
+      }
+      if (currentSpace.statusImage) {
+        deleteImageFile(currentSpace.statusImage).catch((error) => {
+          logImageError(error, 'delete', {
+            context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete', imageType: 'status' },
+          });
+        });
+      }
     }
 
     spacesStore$.spaces[id].delete();
