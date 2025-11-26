@@ -15,6 +15,11 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     flexWrap: 'wrap',
   },
+  scopeSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+  },
   orderSection: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -44,6 +49,27 @@ export const styles = StyleSheet.create({
     color: '#666',
   },
   filterButtonTextActive: {
+    color: '#fff',
+  },
+  scopeButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    marginRight: 8,
+    backgroundColor: '#f0f0f0',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  scopeButtonActive: {
+    backgroundColor: '#2196F3',
+    borderColor: '#2196F3',
+  },
+  scopeButtonText: {
+    fontSize: 13,
+    fontWeight: '500',
+    color: '#666',
+  },
+  scopeButtonTextActive: {
     color: '#fff',
   },
   orderButton: {

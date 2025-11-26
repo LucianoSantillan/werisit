@@ -1,26 +1,35 @@
-import { useState } from 'react';
-import type { StoredSpace } from '../../features/spaces/spacesStore';
+import { useState, useImperativeHandle, useEffect } from 'react';
+import type { Ref } from 'react';
+import { spacesStore$, type StoredSpace } from '../../features/spaces/spacesStore';
 
 interface Breadcrumb {
   id: string | null;
   name: string;
 }
 
+export interface BreadcrumbNavigationRef {
+  navigateToSpace: (space: StoredSpace) => void;
+}
+
 interface UseBreadcrumbNavigationParams {
-  spaces: Record<string, StoredSpace>;
   isSearching: boolean;
   onSearchClear?: () => void;
+  onSpaceIdChange: (spaceId: string | null) => void;
+  currentSpaceId: string | null;
+  ref?: Ref<BreadcrumbNavigationRef>;
 }
 
 export const useBreadcrumbNavigation = ({
-  spaces,
   isSearching,
   onSearchClear,
+  onSpaceIdChange,
+  currentSpaceId,
+  ref,
 }: UseBreadcrumbNavigationParams) => {
-  const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
   const [breadcrumbs, setBreadcrumbs] = useState<Breadcrumb[]>([
     { id: null, name: 'Home' }
   ]);
+  const spaces = spacesStore$.spaces.get();
 
   const buildBreadcrumbPath = (spaceId: string): Breadcrumb[] => {
     const currentSpace = spaces[spaceId];
@@ -41,31 +50,46 @@ export const useBreadcrumbNavigation = ({
     if (isSearching) {
       const path = buildBreadcrumbPath(space.id);
       setBreadcrumbs([{ id: null, name: 'Home' }, ...path]);
-      setCurrentSpaceId(space.id);
+      onSpaceIdChange(space.id);
       onSearchClear?.(); // Clear search when navigating
     } else {
       // Normal navigation - just add to current breadcrumbs
-      setCurrentSpaceId(space.id);
+      onSpaceIdChange(space.id);
       setBreadcrumbs([...breadcrumbs, { id: space.id, name: space.name }]);
     }
   };
 
   const navigateToBreadcrumb = (index: number) => {
     const crumb = breadcrumbs[index];
-    setCurrentSpaceId(crumb.id);
+    onSpaceIdChange(crumb.id);
     setBreadcrumbs(breadcrumbs.slice(0, index + 1));
   };
 
-  const resetToHome = () => {
-    setCurrentSpaceId(null);
+  const resetBreadcrumbs = () => {
     setBreadcrumbs([{ id: null, name: 'Home' }]);
   };
 
+  // Restore breadcrumb path when component mounts with a non-null currentSpaceId
+  // This fixes the issue where breadcrumbs are lost when switching filter scopes
+  useEffect(() => {
+    if (currentSpaceId && breadcrumbs.length === 1 && breadcrumbs[0].id === null) {
+      // Only restore if we're at Home and currentSpaceId is set
+      const path = buildBreadcrumbPath(currentSpaceId);
+      if (path.length > 0) {
+        setBreadcrumbs([{ id: null, name: 'Home' }, ...path]);
+      }
+    }
+  }, [currentSpaceId]);
+
+  // Expose navigation methods via ref
+  useImperativeHandle(ref, () => ({
+    navigateToSpace,
+  }));
+
   return {
-    currentSpaceId,
     breadcrumbs,
     navigateToSpace,
     navigateToBreadcrumb,
-    resetToHome,
+    resetBreadcrumbs,
   };
 };

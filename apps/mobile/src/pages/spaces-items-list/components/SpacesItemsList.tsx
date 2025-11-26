@@ -9,12 +9,14 @@ import { FullScreenImageHandlerRef } from './FullScreenImageHandler';
 import { SpaceActionsMenuRef } from './SpaceActionsMenu';
 import { ItemActionsMenuRef } from '../../../widgets/item-actions-menu';
 import { getItemSpaceBreadcrumb } from '../../../shared/utils/breadcrumbHelpers';
+import type { FilterScope } from '../../../shared/hooks';
 import { styles } from '../SpacesItemsListPage.styles';
 
 interface SpacesItemsListProps {
   data: Array<{ type: 'space' | 'item'; data: any }>;
   searchQuery: string;
   filterType: string;
+  filterScope: FilterScope;
   navigationRef: React.RefObject<NavigationSectionRef | null>;
   fullScreenImageRef: React.RefObject<FullScreenImageHandlerRef | null>;
   spaceActionsMenuRef: React.RefObject<SpaceActionsMenuRef | null>;
@@ -25,6 +27,7 @@ export function SpacesItemsList({
   data,
   searchQuery,
   filterType,
+  filterScope,
   navigationRef,
   fullScreenImageRef,
   spaceActionsMenuRef,
@@ -32,7 +35,7 @@ export function SpacesItemsList({
 }: SpacesItemsListProps) {
   const router = useRouter();
   const spaces = spacesStore$.spaces.get();
-  const isSearchMode = searchQuery.trim().length > 0;
+  const isSearchMode = searchQuery.trim().length > 0 || (filterType !== 'all' && filterScope === 'everywhere');
 
   const renderCombinedItem = ({ item }: { item: { type: 'space' | 'item'; data: any } }) => {
     if (item.type === 'space') {

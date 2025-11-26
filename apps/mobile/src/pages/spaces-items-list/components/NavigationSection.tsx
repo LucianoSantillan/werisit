@@ -1,77 +1,94 @@
-import { useState, useImperativeHandle, forwardRef } from 'react';
+import { useState, forwardRef, useEffect, useImperativeHandle, useRef, useMemo } from 'react';
 import { observer } from '@legendapp/state/react';
-import { spacesStore$, StoredSpace } from '../../../features/spaces/spacesStore';
-import { useBreadcrumbNavigation } from '../../../shared/hooks';
-import { Breadcrumbs } from './Breadcrumbs';
+import type { BreadcrumbNavigationRef, FilterType, FilterScope } from '../../../shared/hooks';
+import { Breadcrumbs, type BreadcrumbsRef } from './Breadcrumbs';
 import { SearchBar } from './SearchBar';
+
+/**
+ * Custom hook to manage search query state and derived searching status
+ */
+function useSearchQuery() {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const isSearching = useMemo(
+    () => searchQuery.trim().length > 0,
+    [searchQuery]
+  );
+
+  return {
+    searchQuery,
+    setSearchQuery,
+    isSearching,
+  };
+}
 
 interface NavigationSectionProps {
   /**
-   * Callback invoked when navigation state changes (space navigation, search, or breadcrumb click)
+   * Callback invoked when the current space changes
    * @param spaceId - The ID of the space being navigated to, or null for root/home
-   * @param isSearching - Whether the user is currently searching (search query is active)
-   * @param searchQuery - The current search query text
    */
-  onNavigate: (spaceId: string | null, isSearching: boolean, searchQuery: string) => void;
+  onSpaceChange: (spaceId: string | null) => void;
+  /**
+   * Callback invoked when the search query changes
+   * @param query - The current search query text
+   */
+  onSearchQueryChange: (query: string) => void;
   /**
    * Whether to show the search bar (hidden when filters are active)
    */
   showSearch?: boolean;
+  /**
+   * The current filter type (all, retired, expired)
+   */
+  filterType: FilterType;
+  /**
+   * The current filter scope (current, everywhere)
+   */
+  filterScope: FilterScope;
 }
 
-export interface NavigationSectionRef {
-  navigateToSpace: (space: StoredSpace) => void;
-}
+export type NavigationSectionRef = BreadcrumbNavigationRef;
 
 const NavigationSectionComponent = forwardRef<NavigationSectionRef, NavigationSectionProps>(
-  function NavigationSection({ onNavigate, showSearch = true }, ref) {
-  // Component owns its state
-  const [searchQuery, setSearchQuery] = useState('');
+  function NavigationSection({ onSpaceChange, onSearchQueryChange, showSearch = true, filterType, filterScope }, ref) {
+  // Manage current space ID state
+  const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
 
-  // Get spaces from store reactively
-  const spaces = spacesStore$.spaces.get();
+  // Use search query hook to manage search state
+  const { searchQuery, setSearchQuery, isSearching } = useSearchQuery();
 
-  // Use breadcrumb navigation hook
-  const { currentSpaceId, breadcrumbs, navigateToSpace, navigateToBreadcrumb, resetToHome } = useBreadcrumbNavigation({
-    spaces,
-    isSearching: searchQuery.trim().length > 0,
-    onSearchClear: () => setSearchQuery(''),
-  });
+  // Ref to Breadcrumbs component
+  const breadcrumbsRef = useRef<BreadcrumbsRef>(null);
 
-  const isSearching = searchQuery.trim().length > 0;
+  // Sync internal state changes to parent component
+  useEffect(() => {
+    onSpaceChange(currentSpaceId);
+  }, [currentSpaceId, onSpaceChange]);
+
+  useEffect(() => {
+    onSearchQueryChange(searchQuery);
+  }, [searchQuery, onSearchQueryChange]);
 
   // Expose navigation methods to parent via ref
   useImperativeHandle(ref, () => ({
-    navigateToSpace: (space: StoredSpace) => {
-      navigateToSpace(space);
-      onNavigate(space.id, isSearching, searchQuery);
+    navigateToSpace: (space) => {
+      breadcrumbsRef.current?.navigateToSpace(space);
     },
   }));
 
-  const handleBreadcrumbClick = (index: number) => {
-    navigateToBreadcrumb(index);
-    const targetCrumb = breadcrumbs[index];
-    onNavigate(targetCrumb.id, isSearching, searchQuery);
-  };
-
-  const handleSearchChange = (query: string) => {
-    setSearchQuery(query);
-    onNavigate(currentSpaceId, query.trim().length > 0, query);
-  };
-
-  const handleClearSearch = () => {
-    setSearchQuery('');
-    resetToHome();
-    onNavigate(null, false, '');
-  };
+  // Determine if breadcrumbs should be hidden
+  const shouldHideBreadcrumbs = isSearching || (filterType !== 'all' && filterScope === 'everywhere');
 
   return (
     <>
-      {/* Breadcrumb Navigation - hidden when searching */}
-      {!isSearching && (
+      {/* Breadcrumb Navigation - hidden when searching or in everywhere filter mode */}
+      {!shouldHideBreadcrumbs && (
         <Breadcrumbs
-          breadcrumbs={breadcrumbs}
-          onBreadcrumbClick={handleBreadcrumbClick}
+          ref={breadcrumbsRef}
+          isSearching={isSearching}
+          onSearchClear={() => {}}
+          onSpaceIdChange={setCurrentSpaceId}
+          currentSpaceId={currentSpaceId}
         />
       )}
 
@@ -79,8 +96,11 @@ const NavigationSectionComponent = forwardRef<NavigationSectionRef, NavigationSe
       {showSearch && (
         <SearchBar
           searchQuery={searchQuery}
-          onSearchChange={handleSearchChange}
-          onClearSearch={handleClearSearch}
+          onSearchQueryChange={setSearchQuery}
+          onResetToHome={() => {
+    setCurrentSpaceId(null);
+    breadcrumbsRef.current?.resetBreadcrumbs();
+  }}
         />
       )}
     </>

@@ -1,22 +1,45 @@
+import { forwardRef, useImperativeHandle } from 'react';
 import { View, TouchableOpacity, Text, ScrollView, StyleSheet } from 'react-native';
-
-interface Breadcrumb {
-  id: string | null;
-  name: string;
-}
+import { useBreadcrumbNavigation, type BreadcrumbNavigationRef } from '../../../shared/hooks';
 
 interface BreadcrumbsProps {
-  breadcrumbs: Breadcrumb[];
-  onBreadcrumbClick: (index: number) => void;
+  isSearching: boolean;
+  onSearchClear: () => void;
+  onSpaceIdChange: (spaceId: string | null) => void;
+  currentSpaceId: string | null;
 }
 
-export function Breadcrumbs({ breadcrumbs, onBreadcrumbClick }: BreadcrumbsProps) {
+export interface BreadcrumbsRef extends BreadcrumbNavigationRef {
+  resetBreadcrumbs: () => void;
+}
+
+const BreadcrumbsComponent = forwardRef<BreadcrumbsRef, BreadcrumbsProps>(
+  function Breadcrumbs({ isSearching, onSearchClear, onSpaceIdChange, currentSpaceId }, ref) {
+  // Use breadcrumb navigation hook - moved from NavigationSection
+  const { breadcrumbs, navigateToSpace, navigateToBreadcrumb, resetBreadcrumbs } = useBreadcrumbNavigation({
+    isSearching,
+    onSearchClear,
+    onSpaceIdChange,
+    currentSpaceId,
+  });
+
+  // Expose methods to parent via ref
+  useImperativeHandle(ref, () => ({
+    navigateToSpace,
+    resetBreadcrumbs,
+  }));
+
+  // Handle breadcrumb click - moved from NavigationSection
+  const handleBreadcrumbClick = (index: number) => {
+    navigateToBreadcrumb(index);
+  };
+
   return (
     <View style={styles.breadcrumbContainer}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {breadcrumbs.map((crumb, index) => (
           <View key={`${crumb.id}-${index}`} style={styles.breadcrumbItem}>
-            <TouchableOpacity onPress={() => onBreadcrumbClick(index)}>
+            <TouchableOpacity onPress={() => handleBreadcrumbClick(index)}>
               <Text style={[
                 styles.breadcrumbText,
                 index === breadcrumbs.length - 1 && styles.breadcrumbTextActive
@@ -32,7 +55,9 @@ export function Breadcrumbs({ breadcrumbs, onBreadcrumbClick }: BreadcrumbsProps
       </ScrollView>
     </View>
   );
-}
+});
+
+export const Breadcrumbs = BreadcrumbsComponent;
 
 const styles = StyleSheet.create({
   breadcrumbContainer: {

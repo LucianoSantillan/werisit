@@ -1,41 +1,124 @@
-import { useMemo } from 'react';
+import { itemsStore$ } from '../../features/items/itemsStore';
+import { spacesStore$ } from '../../features/spaces/spacesStore';
 
 export type FilterType = 'all' | 'retired' | 'expired';
 export type OrderType = 'none' | 'deletableDate';
+export type FilterScope = 'current' | 'everywhere';
 
 export interface UseItemFiltersAndOrderingProps {
-  combinedData: Array<{ type: 'space' | 'item'; data: any }>;
+  searchQuery: string;
+  currentSpaceId: string | null;
   filterType: FilterType;
   orderType: OrderType;
+  filterScope: FilterScope;
 }
 
 export function useItemFiltersAndOrdering({
-  combinedData,
+  searchQuery,
+  currentSpaceId,
   filterType,
   orderType,
+  filterScope,
 }: UseItemFiltersAndOrderingProps) {
-  const filteredAndOrderedData = useMemo(() => {
-    // First, filter the data
+  // Get items and spaces from store - removed useMemo to fix reactivity
+  const items = itemsStore$.items.get();
+  const spaces = spacesStore$.spaces.get();
+
+  const isSearching = searchQuery.trim().length > 0;
+  const isGlobalView = isSearching || (filterType !== 'all' && filterScope === 'everywhere');
+
+    // Step 2: Filter spaces - global search when searching, hierarchical otherwise
+    // Note: Spaces are always hierarchical - only items are affected by filterScope
+    const filteredSpaces = Object.values(spaces).filter((space) => {
+      // Exclude deleted spaces
+      if (space.deletedAt) return false;
+
+      if (isSearching) {
+        // Global search - search all spaces regardless of hierarchy
+        const query = searchQuery.toLowerCase();
+        const nameMatch = space.name.toLowerCase().includes(query);
+        const idMatch = space.visibleId.toLowerCase().includes(query);
+        return nameMatch || idMatch;
+      } else {
+        // Hierarchical navigation - show only spaces in current location
+        if (currentSpaceId === null) {
+          // At root level, show only spaces without a parent
+          return !space.parentSpaceId;
+        } else {
+          // Inside a space, show only direct children
+          return space.parentSpaceId === currentSpaceId;
+        }
+      }
+    });
+
+    // Step 3: Filter items - global when searching OR when filterScope is 'everywhere'
+    const filteredItems = Object.values(items).filter((item) => {
+      // Exclude deleted items
+      if (item.deletedAt) return false;
+
+      if (isGlobalView) {
+        // Global view - search all items regardless of location
+        if (isSearching) {
+          const query = searchQuery.toLowerCase();
+          const nameMatch = item.name.toLowerCase().includes(query);
+          const descriptionMatch = item.description?.toLowerCase().includes(query) || false;
+          const tagsMatch = item.tags?.some(tag => tag.toLowerCase().includes(query)) || false;
+          return nameMatch || descriptionMatch || tagsMatch;
+        } else {
+          // Filter scope is 'everywhere' - show all items
+          return true;
+        }
+      } else {
+        // Hierarchical navigation - show only items in current space
+        if (currentSpaceId === null) {
+          // At root level, show only items without a space
+          return !item.spaceId;
+        } else {
+          // Inside a space, show only items in this space
+          return item.spaceId === currentSpaceId;
+        }
+      }
+    });
+
+    // Step 4: Sort spaces and items by createdAt in descending order (most recent first)
+    const sortedSpaces = [...filteredSpaces].sort((a, b) => {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
+    const sortedItems = [...filteredItems].sort((a, b) => {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+
+    // Step 5: Combine spaces and items for display (spaces first, then items)
+    const combinedData = [
+      ...sortedSpaces.map(space => ({ type: 'space' as const, data: space })),
+      ...sortedItems.map(item => ({ type: 'item' as const, data: item })),
+    ];
+
+    // Step 6: Apply additional filters (retired, expired)
     let filtered = combinedData;
 
     if (filterType !== 'all') {
       filtered = combinedData.filter(item => {
-        // Don't filter spaces, only items
+        // Filter out spaces when filter is active - only show items
         if (item.type === 'space') {
-          return true;
+          return false;
         }
 
+        const now = new Date();
+        const itemData = item.data;
+
         if (filterType === 'retired') {
-          return item.data.retired === true;
+          // Show items marked as retired
+          return itemData.retired === true;
         }
 
         if (filterType === 'expired') {
-          // Check if the item has a deletableDate and if it has expired
-          if (!item.data.deletableDate) {
+          // Show items that have a deletableDate and it has passed
+          if (!itemData.deletableDate) {
             return false;
           }
-          const deletableDate = new Date(item.data.deletableDate);
-          const now = new Date();
+          const deletableDate = new Date(itemData.deletableDate);
           return deletableDate <= now;
         }
 
@@ -57,13 +140,8 @@ export function useItemFiltersAndOrdering({
       });
 
       // Return spaces first, then sorted items
-      return [...spaces, ...sortedItems];
+      return { filteredAndOrderedData: [...spaces, ...sortedItems] };
     }
 
-    return filtered;
-  }, [combinedData, filterType, orderType]);
-
-  return {
-    filteredAndOrderedData,
-  };
+    return { filteredAndOrderedData: filtered };
 }

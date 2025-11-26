@@ -2,25 +2,31 @@ import { View, TouchableOpacity, Text, TextInput, StyleSheet } from 'react-nativ
 
 interface SearchBarProps {
   searchQuery: string;
-  onSearchChange: (query: string) => void;
-  onClearSearch: () => void;
+  onSearchQueryChange: (query: string) => void;
+  onResetToHome: () => void;
 }
 
-export function SearchBar({ searchQuery, onSearchChange, onClearSearch }: SearchBarProps) {
+export function SearchBar({ searchQuery, onSearchQueryChange, onResetToHome }: SearchBarProps) {
+  // Handle clear search
+  const handleClearSearch = () => {
+    onSearchQueryChange('');
+    onResetToHome();
+  };
+
   return (
     <View style={styles.searchContainer}>
       <TextInput
         testID="search-input"
         style={styles.searchInput}
         value={searchQuery}
-        onChangeText={onSearchChange}
+        onChangeText={onSearchQueryChange}
         placeholder="Search..."
         placeholderTextColor="#999"
       />
       {searchQuery.length > 0 && (
         <TouchableOpacity
           style={styles.clearSearchButton}
-          onPress={onClearSearch}
+          onPress={handleClearSearch}
         >
           <Text style={styles.clearSearchText}>✕</Text>
         </TouchableOpacity>

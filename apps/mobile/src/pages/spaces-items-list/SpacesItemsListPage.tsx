@@ -8,8 +8,8 @@ import { StoredItem } from '../../features/items/itemsStore';
 import { StoredSpace } from '../../features/spaces/spacesStore';
 import { ItemActionsMenu, type ItemActionsMenuRef } from '../../widgets/item-actions-menu';
 import { MoveItemModal, MoveSpaceModal } from '../../widgets/move-modal';
-import { useSpacesItemsFilter, useItemFiltersAndOrdering } from '../../shared/hooks';
-import type { FilterType, OrderType } from '../../shared/hooks';
+import { useItemFiltersAndOrdering } from '../../shared/hooks';
+import type { FilterType, OrderType, FilterScope } from '../../shared/hooks';
 import { useAlert } from '../../shared/contexts/AlertContext';
 import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef, SpaceActionsMenu, type SpaceActionsMenuRef, SpacesItemsList } from './components';
 import { styles } from './SpacesItemsListPage.styles';
@@ -28,6 +28,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [spaceToMove, setSpaceToMove] = useState<StoredSpace | null>(null);
   const [filterType, setFilterType] = useState<FilterType>('all');
   const [orderType, setOrderType] = useState<OrderType>('none');
+  const [filterScope, setFilterScope] = useState<FilterScope>('current');
 
   // Determine if we should show search (not shown when filter is active)
   const showSearch = filterType === 'all';
@@ -53,23 +54,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     }
   });
 
-  // Handle navigation changes from NavigationSection
-  const handleNavigate = (spaceId: string | null, _searching: boolean, query: string) => {
-    setCurrentSpaceId(spaceId);
-    setSearchQuery(query);
-  };
-
-  // Use filter hook for search and hierarchical navigation
-  const { combinedData } = useSpacesItemsFilter({
-    searchQuery: showSearch ? searchQuery : '',
-    currentSpaceId,
-  });
-
-  // Use filters and ordering hook
+  // Use filters and ordering hook (includes search and hierarchical navigation)
   const { filteredAndOrderedData } = useItemFiltersAndOrdering({
-    combinedData,
+    searchQuery: searchQuery || '',
+    currentSpaceId,
     filterType,
     orderType,
+    filterScope,
   });
 
 
@@ -78,30 +69,40 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       {/* Navigation Section - handles breadcrumbs and search */}
       <NavigationSection
         ref={navigationRef}
-        onNavigate={handleNavigate}
+        onSpaceChange={setCurrentSpaceId}
+        onSearchQueryChange={setSearchQuery}
         showSearch={showSearch}
+        filterType={filterType}
+        filterScope={filterScope}
       />
 
       {/* Filter Bar */}
       <FilterBar
         filterType={filterType}
         orderType={orderType}
+        filterScope={filterScope}
         onFilterChange={(filter: FilterType) => {
     setFilterType(filter);
     // Clear search when changing filter
     if (filter !== 'all') {
       setSearchQuery('');
     }
+    // Reset scope to 'current' when switching to 'all'
+    if (filter === 'all') {
+      setFilterScope('current');
+    }
   }}
         onOrderChange={(order: OrderType) => {
     setOrderType(order);
   }}
+        onScopeChange={setFilterScope}
       />
 
       <SpacesItemsList
         data={filteredAndOrderedData}
         searchQuery={searchQuery}
         filterType={filterType}
+        filterScope={filterScope}
         navigationRef={navigationRef}
         fullScreenImageRef={fullScreenImageRef}
         spaceActionsMenuRef={spaceActionsMenuRef}
