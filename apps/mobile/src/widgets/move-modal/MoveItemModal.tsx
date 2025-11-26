@@ -102,9 +102,12 @@ export function MoveItemModal({ item }: MoveItemModalProps) {
             )}
             {!hasChildren && <View style={styles.expandButtonPlaceholder} />}
             <Text style={styles.spaceTreeIcon}>📁</Text>
-            <Text style={[styles.spaceTreeName, isCurrentSpace && styles.spaceTreeNameCurrent]}>
-              {space.name}
-            </Text>
+            <View style={styles.spaceNameContainer}>
+              <Text style={[styles.spaceTreeName, isCurrentSpace && styles.spaceTreeNameCurrent]}>
+                {space.name}
+              </Text>
+              <Text style={styles.spaceTreeId}>({space.visibleId})</Text>
+            </View>
             {isCurrentSpace && <Text style={styles.currentBadge}>(current)</Text>}
           </View>
         </TouchableOpacity>

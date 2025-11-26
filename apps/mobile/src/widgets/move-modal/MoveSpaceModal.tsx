@@ -134,9 +134,12 @@ export function MoveSpaceModal({ space }: MoveSpaceModalProps) {
             )}
             {!hasChildren && <View style={styles.expandButtonPlaceholder} />}
             <Text style={styles.spaceTreeIcon}>📁</Text>
-            <Text style={[styles.spaceTreeName, (showAsCurrent || showAsInvalid) && styles.spaceTreeNameCurrent]}>
-              {spaceItem.name}
-            </Text>
+            <View style={styles.spaceNameContainer}>
+              <Text style={[styles.spaceTreeName, (showAsCurrent || showAsInvalid) && styles.spaceTreeNameCurrent]}>
+                {spaceItem.name}
+              </Text>
+              <Text style={styles.spaceTreeId}>({spaceItem.visibleId})</Text>
+            </View>
             {isCurrentSpace && <Text style={styles.currentBadge}>(current)</Text>}
             {isSpaceBeingMoved && <Text style={styles.currentBadge}>(this space)</Text>}
             {isDescendant && <Text style={styles.currentBadge}>(child)</Text>}

@@ -76,11 +76,21 @@ export const styles = StyleSheet.create({
     fontSize: 20,
     marginRight: 8,
   },
+  spaceNameContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+    gap: 6,
+  },
   spaceTreeName: {
     fontSize: 16,
     color: '#333',
     fontWeight: '500',
-    flex: 1,
+  },
+  spaceTreeId: {
+    fontSize: 13,
+    color: '#666',
+    fontWeight: '400',
   },
   spaceTreeNameCurrent: {
     color: '#999',
