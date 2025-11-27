@@ -21,6 +21,9 @@ interface SpacesItemsListProps {
   fullScreenImageRef: React.RefObject<FullScreenImageHandlerRef | null>;
   spaceActionsMenuRef: React.RefObject<SpaceActionsMenuRef | null>;
   itemActionsMenuRef: React.RefObject<ItemActionsMenuRef | null>;
+  selectionMode: boolean;
+  selectedItemIds: Set<string>;
+  onToggleItemSelection: (itemId: string) => void;
 }
 
 export function SpacesItemsList({
@@ -32,6 +35,9 @@ export function SpacesItemsList({
   fullScreenImageRef,
   spaceActionsMenuRef,
   itemActionsMenuRef,
+  selectionMode,
+  selectedItemIds,
+  onToggleItemSelection,
 }: SpacesItemsListProps) {
   const router = useRouter();
   const spaces = spacesStore$.spaces.get();
@@ -57,16 +63,23 @@ export function SpacesItemsList({
       <ItemCard
         item={item.data}
         onPress={(item: StoredItem) => {
-          router.push({
-            pathname: '/item-form',
-            params: { itemId: item.id, mode: 'edit' },
-          });
+          if (selectionMode) {
+            onToggleItemSelection(item.id);
+          } else {
+            router.push({
+              pathname: '/item-form',
+              params: { itemId: item.id, mode: 'edit' },
+            });
+          }
         }}
         onLongPress={(item) => itemActionsMenuRef.current?.showActions(item)}
         onImagePress={(imageUrl) => fullScreenImageRef.current?.showImage(imageUrl)}
         onQuantityIncrement={(item) => itemsStoreHelpers.incrementQuantity(item.id)}
         onQuantityDecrement={(item) => itemsStoreHelpers.decrementQuantity(item.id)}
         spaceBreadcrumb={spaceBreadcrumb}
+        selectionMode={selectionMode}
+        isSelected={selectedItemIds.has(item.data.id)}
+        onToggleSelection={() => onToggleItemSelection(item.data.id)}
       />
     );
   };

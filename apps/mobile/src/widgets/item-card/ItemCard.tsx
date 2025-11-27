@@ -10,9 +10,12 @@ interface ItemCardProps {
   onQuantityIncrement?: (item: StoredItem) => void;
   onQuantityDecrement?: (item: StoredItem) => void;
   spaceBreadcrumb?: string;
+  selectionMode?: boolean;
+  isSelected?: boolean;
+  onToggleSelection?: () => void;
 }
 
-export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb }: ItemCardProps) {
+export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb, selectionMode = false, isSelected = false, onToggleSelection }: ItemCardProps) {
   // Format deletableDate to dd/mm/yy
   const formatDeletableDate = (date: string | Date | undefined): string | null => {
     if (!date) return null;
@@ -35,7 +38,11 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityI
   const isLowStock = quantity > 0 && quantity <= 5;
 
   return (
-    <View style={styles.itemCard}>
+    <View style={[
+      styles.itemCard,
+      selectionMode && !isSelected && styles.itemCardUnselected,
+      isSelected && styles.itemCardSelected
+    ]}>
       {item.retired && (
         <View style={styles.retiredBadge}>
           <Text style={styles.retiredBadgeText}>📤</Text>
@@ -48,6 +55,19 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityI
         activeOpacity={0.7}
       >
         <View style={styles.cardRow}>
+          {selectionMode && (
+            <TouchableOpacity
+              style={styles.checkboxContainer}
+              onPress={(e) => {
+                e.stopPropagation();
+                onToggleSelection?.();
+              }}
+            >
+              <View style={[styles.checkbox, isSelected && styles.checkboxSelected]}>
+                {isSelected && <Text style={styles.checkboxIcon}>✓</Text>}
+              </View>
+            </TouchableOpacity>
+          )}
           {item.images && item.images.length > 0 && (
             <TouchableOpacity onPress={() => onImagePress(item.images![0])}>
               <Image
@@ -157,6 +177,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 12,
     marginBottom: 12,
+    borderWidth: 0,
+    borderColor: 'transparent',
     elevation: 2,
     shadowColor: '#000',
     shadowOffset: {
@@ -311,5 +333,38 @@ const styles = StyleSheet.create({
     color: '#333',
     minWidth: 30,
     textAlign: 'center',
+  },
+  itemCardSelected: {
+    borderWidth: 2,
+    borderColor: '#2196F3',
+    backgroundColor: '#E3F2FD',
+  },
+  itemCardUnselected: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  checkboxContainer: {
+    marginRight: 12,
+    padding: 4,
+  },
+  checkbox: {
+    width: 24,
+    height: 24,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: '#ccc',
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkboxSelected: {
+    backgroundColor: '#2196F3',
+    borderColor: '#2196F3',
+  },
+  checkboxIcon: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 });

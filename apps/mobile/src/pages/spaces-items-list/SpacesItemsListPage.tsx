@@ -7,7 +7,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { StoredItem } from '../../features/items/itemsStore';
 import { StoredSpace } from '../../features/spaces/spacesStore';
 import { ItemActionsMenu, type ItemActionsMenuRef } from '../../widgets/item-actions-menu';
-import { MoveItemModal, MoveSpaceModal } from '../../widgets/move-modal';
+import { MoveItemModal, MoveSpaceModal, BulkMoveItemsModal } from '../../widgets/move-modal';
 import { useItemFiltersAndOrdering } from '../../shared/hooks';
 import type { FilterType, OrderType, FilterScope } from '../../shared/hooks';
 import { useAlert } from '../../shared/contexts/AlertContext';
@@ -29,9 +29,47 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [filterType, setFilterType] = useState<FilterType>('all');
   const [orderType, setOrderType] = useState<OrderType>('none');
   const [filterScope, setFilterScope] = useState<FilterScope>('current');
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(new Set());
+  const [bulkMoveItemIds, setBulkMoveItemIds] = useState<string[]>([]);
 
   // Determine if we should show search (not shown when filter is active)
   const showSearch = filterType === 'all';
+
+  // Toggle selection mode
+  const toggleSelectionMode = () => {
+    setSelectionMode(!selectionMode);
+    if (selectionMode) {
+      // Clear selections when exiting selection mode
+      setSelectedItemIds(new Set());
+    }
+  };
+
+  // Toggle item selection
+  const toggleItemSelection = (itemId: string) => {
+    setSelectedItemIds(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(itemId)) {
+        newSet.delete(itemId);
+      } else {
+        newSet.add(itemId);
+      }
+      return newSet;
+    });
+  };
+
+  // Handle bulk move
+  const handleBulkMove = () => {
+    if (selectedItemIds.size === 0) return;
+    setBulkMoveItemIds(Array.from(selectedItemIds));
+  };
+
+  // Handle bulk move completion
+  const handleBulkMoveComplete = () => {
+    setBulkMoveItemIds([]);
+    setSelectedItemIds(new Set());
+    setSelectionMode(false);
+  };
 
   // Show queued alert when page is focused
   useFocusEffect(() => {
@@ -98,6 +136,34 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         onScopeChange={setFilterScope}
       />
 
+      {/* Selection Mode Header */}
+      <View style={styles.selectionHeader}>
+        <TouchableOpacity
+          style={[styles.selectionModeButton, selectionMode && styles.selectionModeButtonActive]}
+          onPress={toggleSelectionMode}
+        >
+          <Text style={styles.selectionModeButtonText}>
+            {selectionMode ? '✓ Selection Mode' : '☐ Select Items'}
+          </Text>
+        </TouchableOpacity>
+        {selectionMode && selectedItemIds.size > 0 && (
+          <Text style={styles.selectedCount}>{selectedItemIds.size} selected</Text>
+        )}
+      </View>
+
+      {/* Bulk Actions Menu - shown when items are selected */}
+      {selectionMode && selectedItemIds.size > 0 && (
+        <View style={styles.bulkActionsContainer}>
+          <TouchableOpacity
+            style={styles.bulkActionButton}
+            onPress={handleBulkMove}
+          >
+            <Text style={styles.bulkActionIcon}>📁</Text>
+            <Text style={styles.bulkActionText}>Move to Space</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
       <SpacesItemsList
         data={filteredAndOrderedData}
         searchQuery={searchQuery}
@@ -107,6 +173,9 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         fullScreenImageRef={fullScreenImageRef}
         spaceActionsMenuRef={spaceActionsMenuRef}
         itemActionsMenuRef={itemActionsMenuRef}
+        selectionMode={selectionMode}
+        selectedItemIds={selectedItemIds}
+        onToggleItemSelection={toggleItemSelection}
       />
 
       {/* Floating Action Buttons */}
@@ -171,6 +240,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       {/* Move Space Modal */}
       <MoveSpaceModal
         space={spaceToMove}
+      />
+
+      {/* Bulk Move Items Modal */}
+      <BulkMoveItemsModal
+        itemIds={bulkMoveItemIds}
+        onClose={handleBulkMoveComplete}
       />
     </SafeAreaView>
   );
