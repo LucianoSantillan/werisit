@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { showImagePickerOptions, deleteImageFile } from '../lib/image-operations';
+import { showImagePickerOptions, deleteImageFile, takePhotoWithCamera } from '../lib/image-operations';
 import { logImageError } from '../lib/error-logging';
 
 /**
@@ -23,6 +23,22 @@ export const useImagePicker = (initialImage?: string) => {
     });
   };
 
+  const handleTakePhoto = async () => {
+    // Delete old image before taking new one to prevent storage leak
+    if (imageUrl) {
+      deleteImageFile(imageUrl).catch(err =>
+        logImageError(err, 'delete', {
+          context: { imageUrl, reason: 'replacing with new photo' },
+        })
+      );
+    }
+
+    const newUri = await takePhotoWithCamera();
+    if (newUri) {
+      setImageUrl(newUri);
+    }
+  };
+
   const clearImage = () => {
     // Delete the image file when clearing
     if (imageUrl) {
@@ -39,6 +55,7 @@ export const useImagePicker = (initialImage?: string) => {
     imageUrl,
     setImageUrl,
     handlePickImage,
+    handleTakePhoto,
     clearImage,
   };
 };

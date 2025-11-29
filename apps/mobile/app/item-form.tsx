@@ -19,7 +19,7 @@ export default function ItemFormScreen() {
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const { imageUrl, setImageUrl, handlePickImage, clearImage } = useImagePicker();
+  const { imageUrl, setImageUrl, handlePickImage, handleTakePhoto, clearImage } = useImagePicker();
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [retired, setRetired] = useState(false);
@@ -30,6 +30,18 @@ export default function ItemFormScreen() {
 
   const mode = params.mode || 'create';
   const isEditMode = mode === 'edit';
+
+  // Auto-open camera when creating a new item
+  useEffect(() => {
+    if (!isEditMode) {
+      // Small delay to ensure the screen is fully mounted
+      const timer = setTimeout(() => {
+        handleTakePhoto();
+      }, 300);
+
+      return () => clearTimeout(timer);
+    }
+  }, []);
 
   // Load item data if editing
   useEffect(() => {
@@ -121,8 +133,18 @@ export default function ItemFormScreen() {
     setTags(tags.filter(tag => tag !== tagToRemove));
   };
 
-  const handleSave = async () => {
-    console.log('[handleSave] Starting save with state:', { name, description, imageUrl, tags, tagsLength: tags.length, deletableDate });
+  const resetForm = () => {
+    setName('');
+    setDescription('');
+    setImageUrl('');
+    setTags([]);
+    setTagInput('');
+    setDeletableDate('');
+    setQuantity(1);
+  };
+
+  const saveItem = async () => {
+    console.log('[saveItem] Starting save with state:', { name, description, imageUrl, tags, tagsLength: tags.length, deletableDate });
 
     // Validate item before saving
     const images = imageUrl ? [imageUrl] : undefined;
@@ -136,7 +158,7 @@ export default function ItemFormScreen() {
       quantity,
     };
 
-    console.log('[handleSave] Validating item with params:', itemParams);
+    console.log('[saveItem] Validating item with params:', itemParams);
 
     const validationResult = await Item.validate(itemParams);
 
@@ -144,7 +166,7 @@ export default function ItemFormScreen() {
       // Show validation errors
       const errorMessages = validationResult.errors.map(err => err.message);
       Alert.alert('Validation Error', errorMessages.join('\n'));
-      return;
+      return false;
     }
 
     // Create or update the item
@@ -163,10 +185,10 @@ export default function ItemFormScreen() {
         itemsStoreHelpers.updateItem(params.itemId, updates);
       } else {
         // Create new item
-        console.log('[handleSave] Creating item with params:', itemParams);
+        console.log('[saveItem] Creating item with params:', itemParams);
         const item = await Item.create(itemParams);
 
-        console.log('[handleSave] Item created:', item.toJSON());
+        console.log('[saveItem] Item created:', item.toJSON());
 
         const itemToSave = {
           ...item.toJSON(),
@@ -175,7 +197,7 @@ export default function ItemFormScreen() {
           deletableDate: parsedDate?.toISOString(),
         };
 
-        console.log('[handleSave] Saving item to store:', itemToSave);
+        console.log('[saveItem] Saving item to store:', itemToSave);
 
         // Save to Legend store (offline-first local storage)
         itemsStoreHelpers.addItem(itemToSave);
@@ -190,8 +212,7 @@ export default function ItemFormScreen() {
         }
       }
 
-      // Navigate back (stays in current space)
-      router.back();
+      return true;
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
       const errorContext = {
@@ -220,6 +241,26 @@ export default function ItemFormScreen() {
       Alert.alert('Error', `${isEditMode ? 'Failed to update item' : 'Failed to create item'}: ${errorMessage}`);
       console.error('Error saving item:', error);
       console.error('Error context:', errorContext);
+      return false;
+    }
+  };
+
+  const handleSave = async () => {
+    const success = await saveItem();
+    if (success) {
+      // Navigate back (stays in current space)
+      router.back();
+    }
+  };
+
+  const handleSaveAndContinue = async () => {
+    const success = await saveItem();
+    if (success) {
+      // Reset form and open camera for next item
+      resetForm();
+      setTimeout(() => {
+        handleTakePhoto();
+      }, 300);
     }
   };
 
@@ -237,11 +278,14 @@ export default function ItemFormScreen() {
           <View style={styles.inputContainer}>
             <Text style={styles.label}>Name</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, styles.nameInput]}
               value={name}
               onChangeText={setName}
               placeholder="Enter name"
               placeholderTextColor="#999"
+              multiline
+              numberOfLines={2}
+              textAlignVertical="top"
             />
           </View>
 
@@ -396,6 +440,15 @@ export default function ItemFormScreen() {
           >
             <Text style={styles.cancelButtonText}>Cancel</Text>
           </TouchableOpacity>
+
+          {!isEditMode && (
+            <TouchableOpacity
+              style={[styles.button, styles.saveAndContinueButton]}
+              onPress={handleSaveAndContinue}
+            >
+              <Text style={styles.saveAndContinueButtonText}>Save & Continue</Text>
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={[styles.button, styles.saveButton]}
@@ -601,6 +654,17 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#fff',
+  },
+  saveAndContinueButton: {
+    backgroundColor: '#4CAF50',
+  },
+  saveAndContinueButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
+  },
+  nameInput: {
+    minHeight: 60,
   },
   quantityRow: {
     flexDirection: 'row',
