@@ -107,36 +107,36 @@ if [ "$APP_INSTALLED" -eq 0 ] || [ "$SKIP_BUILD" = false ]; then
     echo "🔨 Construyendo e instalando la aplicación con Expo..."
     echo ""
 
-    # Verificar si Metro bundler está corriendo
-    if ! lsof -i :8081 > /dev/null 2>&1; then
-        echo "⚠️  Metro bundler no está corriendo. Iniciándolo en segundo plano..."
-        npm run start > /tmp/metro-bundler.log 2>&1 &
+    # Verificar si Metro bundler está corriendo en el puerto correcto (8082 para debug)
+    if ! lsof -i :8082 > /dev/null 2>&1; then
+        echo "⚠️  Metro bundler no está corriendo en puerto 8082. Iniciándolo en segundo plano..."
+        npx expo start --port 8082 > /tmp/metro-bundler.log 2>&1 &
         METRO_PID=$!
-        echo "📦 Metro bundler iniciado (PID: $METRO_PID)"
+        echo "📦 Metro bundler iniciado en puerto 8082 (PID: $METRO_PID)"
         echo "   Logs disponibles en: /tmp/metro-bundler.log"
         echo ""
         echo "⏳ Esperando 10 segundos para que Metro bundler esté listo..."
         sleep 10
     else
-        echo "✅ Metro bundler ya está corriendo"
+        echo "✅ Metro bundler ya está corriendo en puerto 8082"
     fi
 
     # Construir e instalar la aplicación usando Expo
     # Usar ANDROID_SERIAL para que expo use el dispositivo correcto
     export ANDROID_SERIAL="$DEVICE_SERIAL"
-    APP_VARIANT=debug ANDROID_HOME=$HOME/Android/Sdk npx expo run:android --device
+    APP_VARIANT=debug ANDROID_HOME=$HOME/Android/Sdk npx expo run:android --device --port 8082
 
     echo ""
     echo "✅ Aplicación instalada correctamente"
 else
     echo "✅ Aplicación ya está instalada"
 
-    # Verificar que Metro bundler esté corriendo
-    if ! lsof -i :8081 > /dev/null 2>&1; then
-        echo "⚠️  Metro bundler no está corriendo. Iniciándolo..."
-        npm run start > /tmp/metro-bundler.log 2>&1 &
+    # Verificar que Metro bundler esté corriendo en el puerto correcto (8082 para debug)
+    if ! lsof -i :8082 > /dev/null 2>&1; then
+        echo "⚠️  Metro bundler no está corriendo en puerto 8082. Iniciándolo..."
+        npx expo start --port 8082 > /tmp/metro-bundler.log 2>&1 &
         METRO_PID=$!
-        echo "📦 Metro bundler iniciado (PID: $METRO_PID)"
+        echo "📦 Metro bundler iniciado en puerto 8082 (PID: $METRO_PID)"
         sleep 10
     fi
 fi
