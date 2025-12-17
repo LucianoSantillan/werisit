@@ -8,7 +8,7 @@ import { NavigationSectionRef } from './NavigationSection';
 import { FullScreenImageHandlerRef } from './FullScreenImageHandler';
 import { SpaceActionsMenuRef } from './SpaceActionsMenu';
 import { ItemActionsMenuRef } from '../../../widgets/item-actions-menu';
-import { getItemSpaceBreadcrumb } from '../../../shared/utils/breadcrumbHelpers';
+import { getItemSpaceBreadcrumb, getSpaceParentPath } from '../../../shared/utils/breadcrumbHelpers';
 import type { FilterScope } from '../../../shared/hooks';
 import { styles } from '../SpacesItemsListPage.styles';
 
@@ -45,12 +45,15 @@ export function SpacesItemsList({
 
   const renderCombinedItem = ({ item }: { item: { type: 'space' | 'item'; data: any } }) => {
     if (item.type === 'space') {
+      const parentPath = getSpaceParentPath(item.data.id, spaces);
+
       return (
         <SpaceCard
           space={item.data}
           onPress={() => navigationRef.current?.navigateToSpace(item.data)}
           onLongPress={(space) => spaceActionsMenuRef.current?.showActions(space)}
           onImagePress={(imageUrl) => fullScreenImageRef.current?.showImage(imageUrl)}
+          parentPath={parentPath}
         />
       );
     }

@@ -8,9 +8,10 @@ interface SpaceCardProps {
   onPress: (space: StoredSpace) => void;
   onLongPress: (space: StoredSpace) => void;
   onImagePress: (imageUrl: string) => void;
+  parentPath?: string;
 }
 
-export function SpaceCard({ space, onPress, onLongPress, onImagePress }: SpaceCardProps) {
+export function SpaceCard({ space, onPress, onLongPress, onImagePress, parentPath }: SpaceCardProps) {
   useEffect(() => {
     logger.info('[SpaceCard] Rendering space card', {
       spaceId: space.id,
@@ -76,6 +77,12 @@ export function SpaceCard({ space, onPress, onLongPress, onImagePress }: SpaceCa
               </View>
               <Text style={styles.spaceName}>{space.name}</Text>
             </View>
+            {parentPath && (
+              <View style={styles.parentPathContainer}>
+                <Text style={styles.parentPathIcon}>📂</Text>
+                <Text style={styles.parentPathText}>In: {parentPath}</Text>
+              </View>
+            )}
             <Text style={styles.spaceDate}>
               {new Date(space.createdAt).toLocaleDateString()}
             </Text>
@@ -137,6 +144,21 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#333',
     flex: 1,
+  },
+  parentPathContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+    marginBottom: 6,
+  },
+  parentPathIcon: {
+    fontSize: 12,
+    marginRight: 4,
+  },
+  parentPathText: {
+    fontSize: 12,
+    color: '#666',
+    fontStyle: 'italic',
   },
   spaceDate: {
     fontSize: 12,
