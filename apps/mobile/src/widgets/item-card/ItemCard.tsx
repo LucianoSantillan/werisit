@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
 import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
 import { logger } from '../../shared/lib/file-logger';
+import { LocationHierarchyModal } from '../location-hierarchy-modal/LocationHierarchyModal';
+import { getLocationHierarchy } from '../../shared/lib/location-helpers';
 
 interface ItemCardProps {
   item: StoredItem;
@@ -16,6 +19,7 @@ interface ItemCardProps {
 }
 
 export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb, selectionMode = false, isSelected = false, onToggleSelection }: ItemCardProps) {
+  const [locationModalVisible, setLocationModalVisible] = useState(false);
   // Format deletableDate to dd/mm/yy
   const formatDeletableDate = (date: string | Date | undefined): string | null => {
     if (!date) return null;
@@ -37,6 +41,9 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityI
   const isOutOfStock = quantity === 0;
   const isLowStock = quantity > 0 && quantity <= 5;
 
+  // Get location hierarchy for modal
+  const locationPath = getLocationHierarchy(item);
+
   return (
     <View style={[
       styles.itemCard,
@@ -48,6 +55,21 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityI
           <Text style={styles.retiredBadgeText}>📤</Text>
         </View>
       )}
+
+      {item.spaceId && (
+        <TouchableOpacity
+          style={styles.locationButton}
+          onPress={(e) => {
+            e.stopPropagation();
+            setLocationModalVisible(true);
+          }}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.locationButtonIcon}>📍</Text>
+          <Text style={styles.locationButtonText}>View Location</Text>
+        </TouchableOpacity>
+      )}
+
       <TouchableOpacity
         style={styles.itemContent}
         onPress={() => onPress(item)}
@@ -168,6 +190,13 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityI
           </View>
         </View>
       </TouchableOpacity>
+
+      <LocationHierarchyModal
+        visible={locationModalVisible}
+        onClose={() => setLocationModalVisible(false)}
+        locationPath={locationPath}
+        itemName={item.name}
+      />
     </View>
   );
 }
@@ -188,6 +217,23 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.2,
     shadowRadius: 1.41,
     overflow: 'hidden',
+  },
+  locationButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#2196F3',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    gap: 8,
+  },
+  locationButtonIcon: {
+    fontSize: 16,
+  },
+  locationButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
   },
   itemContent: {
     padding: 16,
