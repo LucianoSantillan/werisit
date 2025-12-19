@@ -61,3 +61,7 @@ next-env.d.ts
 # playwright
 /apps/web/test-results/
 /apps/web/playwright-report/
+
+# Google Drive API credentials (keep these private!)
+credentials.json
+token.json
