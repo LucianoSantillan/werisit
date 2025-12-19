@@ -1,0 +1,126 @@
+import { render, screen, fireEvent } from '@testing-library/react-native';
+import { SpaceCard } from '../SpaceCard';
+import type { StoredSpace } from '../../../features/spaces/spacesStore';
+
+// Mock the logger
+jest.mock('../../../shared/lib/file-logger', () => ({
+  logger: {
+    info: jest.fn(),
+    error: jest.fn(),
+  },
+}));
+
+// Mock spacesStoreHelpers
+jest.mock('../../../features/spaces/spacesStore', () => ({
+  spacesStoreHelpers: {
+    updateSpace: jest.fn(),
+  },
+}));
+
+describe('SpaceCard', () => {
+  const mockSpace: StoredSpace = {
+    id: 'space-1',
+    visibleId: '42',
+    name: 'Kitchen',
+    createdAt: '2025-01-15T00:00:00.000Z',
+  };
+
+  const mockOnPress = jest.fn();
+  const mockOnLongPress = jest.fn();
+  const mockOnImagePress = jest.fn();
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should render space card without parentPath when prop is undefined', () => {
+    // Arrange & Act
+    render(
+      <SpaceCard
+        space={mockSpace}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+        parentPath={undefined}
+      />
+    );
+
+    // Assert
+    expect(screen.getByText('Kitchen')).toBeTruthy();
+    expect(screen.getByText('42')).toBeTruthy();
+    expect(screen.queryByText(/In:/)).toBeNull();
+  });
+
+  it('should render space card with parentPath when prop is provided', () => {
+    // Arrange & Act
+    render(
+      <SpaceCard
+        space={mockSpace}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+        parentPath="Garage"
+      />
+    );
+
+    // Assert
+    expect(screen.getByText('Kitchen')).toBeTruthy();
+    expect(screen.getByText(/In: Garage/)).toBeTruthy();
+  });
+
+  it('should render parent path with correct icon and text formatting', () => {
+    // Arrange & Act
+    render(
+      <SpaceCard
+        space={mockSpace}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+        parentPath="House → Garage"
+      />
+    );
+
+    // Assert
+    expect(screen.getByText('📂')).toBeTruthy();
+    expect(screen.getByText('In: House → Garage')).toBeTruthy();
+  });
+
+  it('should not render parentPath container when parentPath is empty string', () => {
+    // Arrange & Act
+    render(
+      <SpaceCard
+        space={mockSpace}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+        parentPath=""
+      />
+    );
+
+    // Assert
+    expect(screen.getByText('Kitchen')).toBeTruthy();
+    expect(screen.queryByText(/In:/)).toBeNull();
+    expect(screen.queryByText('📂')).toBeNull();
+  });
+
+  it('should call onPress callback with space when card is pressed', () => {
+    // Arrange
+    render(
+      <SpaceCard
+        space={mockSpace}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+        parentPath={undefined}
+      />
+    );
+
+    // Act
+    const touchable = screen.getByText('Kitchen').parent?.parent;
+    fireEvent.press(touchable!);
+
+    // Assert
+    expect(mockOnPress).toHaveBeenCalledTimes(1);
+    expect(mockOnPress).toHaveBeenCalledWith(mockSpace);
+  });
+});
