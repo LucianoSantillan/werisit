@@ -1,0 +1,117 @@
+import { getLocationHierarchy } from '../location-helpers';
+import { StoredItem } from '../../../features/items/itemsStore';
+import { spacesStoreHelpers } from '../../../features/spaces/spacesStore';
+
+// Mock the spacesStoreHelpers
+jest.mock('../../../features/spaces/spacesStore', () => ({
+  spacesStoreHelpers: {
+    getSpace: jest.fn(),
+  },
+}));
+
+describe('getLocationHierarchy', () => {
+  const mockGetSpace = spacesStoreHelpers.getSpace as jest.MockedFunction<typeof spacesStoreHelpers.getSpace>;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should return empty array when item has no spaceId', () => {
+    // Arrange
+    const item: StoredItem = {
+      id: 'item-1',
+      name: 'Test Item',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      quantity: 1,
+    };
+
+    // Act
+    const result = getLocationHierarchy(item);
+
+    // Assert
+    expect(result).toEqual([]);
+    expect(mockGetSpace).not.toHaveBeenCalled();
+  });
+
+  it('should return single level hierarchy for item in root space', () => {
+    // Arrange
+    const item: StoredItem = {
+      id: 'item-1',
+      name: 'Test Item',
+      spaceId: 'space-1',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      quantity: 1,
+    };
+
+    const rootSpace = {
+      id: 'space-1',
+      visibleId: '1',
+      name: 'Root Space',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      parentSpaceId: undefined,
+    };
+
+    mockGetSpace.mockReturnValue(rootSpace);
+
+    // Act
+    const result = getLocationHierarchy(item);
+
+    // Assert
+    expect(result).toHaveLength(1);
+    expect(result[0]).toEqual({
+      space: rootSpace,
+      isFinal: true,
+    });
+    expect(mockGetSpace).toHaveBeenCalledWith('space-1');
+  });
+
+  it('should return complete hierarchy path from root to final location for nested spaces', () => {
+    // Arrange
+    const item: StoredItem = {
+      id: 'item-1',
+      name: 'Test Item',
+      spaceId: 'space-3',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      quantity: 1,
+    };
+
+    const rootSpace = {
+      id: 'space-1',
+      visibleId: '1',
+      name: 'House',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      parentSpaceId: undefined,
+    };
+
+    const middleSpace = {
+      id: 'space-2',
+      visibleId: '2',
+      name: 'Garage',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      parentSpaceId: 'space-1',
+    };
+
+    const finalSpace = {
+      id: 'space-3',
+      visibleId: '3',
+      name: 'Shelf',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      parentSpaceId: 'space-2',
+    };
+
+    mockGetSpace
+      .mockReturnValueOnce(finalSpace)
+      .mockReturnValueOnce(middleSpace)
+      .mockReturnValueOnce(rootSpace);
+
+    // Act
+    const result = getLocationHierarchy(item);
+
+    // Assert
+    expect(result).toHaveLength(3);
+    expect(result[0]).toEqual({ space: rootSpace, isFinal: false });
+    expect(result[1]).toEqual({ space: middleSpace, isFinal: false });
+    expect(result[2]).toEqual({ space: finalSpace, isFinal: true });
+    expect(mockGetSpace).toHaveBeenCalledTimes(3);
+  });
+});
