@@ -32,7 +32,6 @@ export function LocationHierarchyModal({
   const screenWidth = Dimensions.get('window').width;
   const imageWidth = screenWidth * 0.65; // 65% of screen width
   const imageHeight = 200;
-
   return (
     <Modal
       visible={visible}
@@ -43,7 +42,7 @@ export function LocationHierarchyModal({
       <View style={styles.modalOverlay}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Location: {itemName}</Text>
+            <Text style={styles.modalTitle}>Locatn: {itemName}</Text>
             <TouchableOpacity
               onPress={onClose}
               style={styles.closeButton}
