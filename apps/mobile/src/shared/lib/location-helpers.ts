@@ -17,10 +17,17 @@ export function getLocationHierarchy(item: StoredItem): LocationLevel[] {
   }
 
   const path: StoredSpace[] = [];
+  const visited = new Set<string>();
   let currentSpaceId: string | undefined = item.spaceId;
 
   // Build path from item's space up to root
   while (currentSpaceId) {
+    // Check for circular reference
+    if (visited.has(currentSpaceId)) {
+      break;
+    }
+    visited.add(currentSpaceId);
+
     const space = spacesStoreHelpers.getSpace(currentSpaceId);
 
     if (!space || space.deletedAt) {
