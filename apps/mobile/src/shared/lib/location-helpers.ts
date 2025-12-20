@@ -13,7 +13,7 @@ export interface LocationLevel {
  */
 export function getLocationHierarchy(item: StoredItem): LocationLevel[] {
   if (!item.spaceId) {
-    return [{ space: { id: 'fake', visibleId: '1', name: 'Fake', createdAt: '' }, isFinal: true }];
+    return [];
   }
 
   const path: StoredSpace[] = [];
