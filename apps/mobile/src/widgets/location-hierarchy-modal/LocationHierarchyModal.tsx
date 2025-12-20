@@ -31,6 +31,7 @@ export function LocationHierarchyModal({
 }: LocationHierarchyModalProps) {
   const screenWidth = Dimensions.get('window').width;
   const imageWidth = screenWidth * 0.65; // 65% of screen width
+  const imageHeight = 200;
 
   return (
     <Modal
@@ -81,7 +82,7 @@ export function LocationHierarchyModal({
                   {level.space.image ? (
                     <Image
                       source={{ uri: level.space.image }}
-                      style={[styles.locationImage, { width: imageWidth }]}
+                      style={[styles.locationImage, { width: imageWidth, height: imageHeight }]}
                       resizeMode="cover"
                     />
                   ) : (
@@ -132,7 +133,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     borderRadius: 16,
     width: '90%',
-    maxHeight: '85%',
+    height: '85%',
     overflow: 'hidden',
   },
   modalHeader: {
@@ -166,6 +167,7 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flex: 1,
+    backgroundColor: '#ffffff',
   },
   scrollContent: {
     padding: 16,
@@ -222,6 +224,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 12,
     alignSelf: 'center',
+    backgroundColor: '#e0e0e0',
   },
   placeholderContainer: {
     height: 200,
