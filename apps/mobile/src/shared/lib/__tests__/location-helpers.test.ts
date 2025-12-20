@@ -144,4 +144,44 @@ describe('getLocationHierarchy', () => {
     expect(mockGetSpace).toHaveBeenCalledWith('space-2');
     expect(mockGetSpace).toHaveBeenCalledTimes(1);
   });
+
+  it('should handle circular parent references without infinite loop', () => {
+    // Arrange
+    const item: StoredItem = {
+      id: 'item-1',
+      name: 'Test Item',
+      spaceId: 'space-1',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      quantity: 1,
+    };
+
+    const space1 = {
+      id: 'space-1',
+      visibleId: '1',
+      name: 'Space 1',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      parentSpaceId: 'space-2',
+    };
+
+    const space2 = {
+      id: 'space-2',
+      visibleId: '2',
+      name: 'Space 2',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      parentSpaceId: 'space-1',
+    };
+
+    mockGetSpace
+      .mockReturnValueOnce(space1)
+      .mockReturnValueOnce(space2);
+
+    // Act
+    const result = getLocationHierarchy(item);
+
+    // Assert
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual({ space: space2, isFinal: false });
+    expect(result[1]).toEqual({ space: space1, isFinal: true });
+    expect(mockGetSpace).toHaveBeenCalledTimes(2);
+  });
 });
