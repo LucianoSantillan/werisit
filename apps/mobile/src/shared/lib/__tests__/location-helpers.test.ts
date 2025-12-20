@@ -114,4 +114,34 @@ describe('getLocationHierarchy', () => {
     expect(result[2]).toEqual({ space: finalSpace, isFinal: true });
     expect(mockGetSpace).toHaveBeenCalledTimes(3);
   });
+
+  it('should stop building hierarchy when encountering deleted space', () => {
+    // Arrange
+    const item: StoredItem = {
+      id: 'item-1',
+      name: 'Test Item',
+      spaceId: 'space-2',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      quantity: 1,
+    };
+
+    const deletedSpace = {
+      id: 'space-2',
+      visibleId: '2',
+      name: 'Deleted Space',
+      createdAt: '2025-01-15T00:00:00.000Z',
+      parentSpaceId: 'space-1',
+      deletedAt: '2025-01-16T00:00:00.000Z',
+    };
+
+    mockGetSpace.mockReturnValueOnce(deletedSpace);
+
+    // Act
+    const result = getLocationHierarchy(item);
+
+    // Assert
+    expect(result).toHaveLength(0);
+    expect(mockGetSpace).toHaveBeenCalledWith('space-2');
+    expect(mockGetSpace).toHaveBeenCalledTimes(1);
+  });
 });
