@@ -1,5 +1,6 @@
 import { itemsStore$ } from '../../features/items/itemsStore';
 import { spacesStore$ } from '../../features/spaces/spacesStore';
+import { accentInsensitiveIncludes } from '../utils/stringUtils';
 
 interface UseSpacesItemsFilterParams {
   searchQuery: string;
@@ -22,9 +23,8 @@ export const useSpacesItemsFilter = ({
 
     if (isSearching) {
       // Global search - search all spaces regardless of hierarchy
-      const query = searchQuery.toLowerCase();
-      const nameMatch = space.name.toLowerCase().includes(query);
-      const idMatch = space.visibleId.toLowerCase().includes(query);
+      const nameMatch = accentInsensitiveIncludes(space.name, searchQuery);
+      const idMatch = accentInsensitiveIncludes(space.visibleId, searchQuery);
       return nameMatch || idMatch;
     } else {
       // Hierarchical navigation - show only spaces in current location
@@ -45,10 +45,9 @@ export const useSpacesItemsFilter = ({
 
     if (isSearching) {
       // Global search - search all items regardless of location
-      const query = searchQuery.toLowerCase();
-      const nameMatch = item.name.toLowerCase().includes(query);
-      const descriptionMatch = item.description?.toLowerCase().includes(query) || false;
-      const tagsMatch = item.tags?.some(tag => tag.toLowerCase().includes(query)) || false;
+      const nameMatch = accentInsensitiveIncludes(item.name, searchQuery);
+      const descriptionMatch = item.description ? accentInsensitiveIncludes(item.description, searchQuery) : false;
+      const tagsMatch = item.tags?.some(tag => accentInsensitiveIncludes(tag, searchQuery)) || false;
       return nameMatch || descriptionMatch || tagsMatch;
     } else {
       // Hierarchical navigation - show only items in current space
