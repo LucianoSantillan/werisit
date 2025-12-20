@@ -78,12 +78,17 @@ export function LocationHierarchyModal({
                     )}
                   </View>
 
-                  {level.space.image && (
+                  {level.space.image ? (
                     <Image
                       source={{ uri: level.space.image }}
                       style={[styles.locationImage, { width: imageWidth }]}
                       resizeMode="cover"
                     />
+                  ) : (
+                    <View style={[styles.placeholderContainer, { width: imageWidth }]}>
+                      <Text style={styles.placeholderIcon}>📦</Text>
+                      <Text style={styles.placeholderText}>No image</Text>
+                    </View>
                   )}
 
                   <View style={styles.locationInfo}>
@@ -217,6 +222,28 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 12,
     alignSelf: 'center',
+  },
+  placeholderContainer: {
+    height: 200,
+    borderRadius: 8,
+    marginBottom: 12,
+    alignSelf: 'center',
+    backgroundColor: '#f0f0f0',
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+    borderStyle: 'dashed',
+  },
+  placeholderIcon: {
+    fontSize: 48,
+    marginBottom: 8,
+    opacity: 0.5,
+  },
+  placeholderText: {
+    fontSize: 14,
+    color: '#999',
+    fontStyle: 'italic',
   },
   locationInfo: {
     alignItems: 'center',
