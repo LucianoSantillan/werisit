@@ -183,9 +183,11 @@ export async function generateFakeItems(spaces: StoredSpace[]): Promise<StoredIt
   for (let i = 0; i < itemCount && i < allItemNames.length; i++) {
     const name = allItemNames[i];
 
-    // No images in fake data (to avoid file not found errors)
-    // 50% of items will have undefined images to test both UI states
-    const images = undefined;
+    // 50% have placeholder images from picsum.photos (free placeholder service)
+    const hasImage = Math.random() > 0.5;
+    const images = hasImage
+      ? [`https://picsum.photos/seed/${i}/400/400`]
+      : undefined;
 
     // Varied tag assignment: 0-4 tags
     const tagCount = Math.floor(Math.random() * 5); // 0-4
