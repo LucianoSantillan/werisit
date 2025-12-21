@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "android:debug:device": "node scripts/android-debug-device.js",
+    "check-for-typescript-errors": "npx tsc --noEmit",
     "android:debug:prebuild": "APP_VARIANT=debug npx expo prebuild --clean",
     "android:debug:build": "cd android && ./gradlew assembleDebug && cd ..",
     "android:debug:install": "adb install -r android/app/build/outputs/apk/debug/app-debug.apk",
