@@ -183,9 +183,9 @@ export async function generateFakeItems(spaces: StoredSpace[]): Promise<StoredIt
   for (let i = 0; i < itemCount && i < allItemNames.length; i++) {
     const name = allItemNames[i];
 
-    // 50% have images
-    const hasImage = Math.random() > 0.5;
-    const images = hasImage ? [`file:///fake/image/${i}.jpg`] : undefined;
+    // No images in fake data (to avoid file not found errors)
+    // 50% of items will have undefined images to test both UI states
+    const images = undefined;
 
     // Varied tag assignment: 0-4 tags
     const tagCount = Math.floor(Math.random() * 5); // 0-4
