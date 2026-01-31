@@ -4,9 +4,11 @@ import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
 import { logger } from '../../shared/lib/file-logger';
 import { LocationHierarchyModal } from '../location-hierarchy-modal/LocationHierarchyModal';
 import { getLocationHierarchy } from '../../shared/lib/location-helpers';
+import { HighlightedText } from '../../shared/components/HighlightedText';
 
 interface ItemCardProps {
   item: StoredItem;
+  searchQuery?: string;
   onPress: (item: StoredItem) => void;
   onLongPress: (item: StoredItem) => void;
   onImagePress: (imageUrl: string) => void;
@@ -18,7 +20,7 @@ interface ItemCardProps {
   onToggleSelection?: () => void;
 }
 
-export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb, selectionMode = false, isSelected = false, onToggleSelection }: ItemCardProps) {
+export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImagePress, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb, selectionMode = false, isSelected = false, onToggleSelection }: ItemCardProps) {
   const [locationModalVisible, setLocationModalVisible] = useState(false);
   // Format deletableDate to dd/mm/yy
   const formatDeletableDate = (date: string | Date | undefined): string | null => {
@@ -126,7 +128,11 @@ export function ItemCard({ item, onPress, onLongPress, onImagePress, onQuantityI
           )}
           <View style={styles.cardContentRight}>
             <View style={styles.itemHeader}>
-              <Text style={[styles.itemName, item.retired && styles.itemNameRetired]}>{item.name}</Text>
+              <HighlightedText
+                text={item.name}
+                searchQuery={searchQuery}
+                style={[styles.itemName, item.retired && styles.itemNameRetired]}
+              />
               <View style={[
                 styles.quantityBadge,
                 isOutOfStock && styles.quantityBadgeOutOfStock,

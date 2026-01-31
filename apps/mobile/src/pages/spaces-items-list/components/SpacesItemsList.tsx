@@ -50,6 +50,7 @@ export function SpacesItemsList({
       return (
         <SpaceCard
           space={item.data}
+          searchQuery={searchQuery}
           onPress={() => navigationRef.current?.navigateToSpace(item.data)}
           onLongPress={(space) => spaceActionsMenuRef.current?.showActions(space)}
           onImagePress={(imageUrl) => fullScreenImageRef.current?.showImage(imageUrl)}
@@ -65,6 +66,7 @@ export function SpacesItemsList({
     return (
       <ItemCard
         item={item.data}
+        searchQuery={searchQuery}
         onPress={(item: StoredItem) => {
           if (selectionMode) {
             onToggleItemSelection(item.id);

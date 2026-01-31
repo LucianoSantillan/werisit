@@ -2,16 +2,18 @@ import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
 import { StoredSpace, spacesStoreHelpers } from '../../features/spaces/spacesStore';
 import { logger } from '../../shared/lib/file-logger';
 import { useEffect } from 'react';
+import { HighlightedText } from '../../shared/components/HighlightedText';
 
 interface SpaceCardProps {
   space: StoredSpace;
+  searchQuery?: string;
   onPress: (space: StoredSpace) => void;
   onLongPress: (space: StoredSpace) => void;
   onImagePress: (imageUrl: string) => void;
   parentPath?: string;
 }
 
-export function SpaceCard({ space, onPress, onLongPress, onImagePress, parentPath }: SpaceCardProps) {
+export function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onImagePress, parentPath }: SpaceCardProps) {
   useEffect(() => {
     logger.info('[SpaceCard] Rendering space card', {
       spaceId: space.id,
@@ -75,7 +77,11 @@ export function SpaceCard({ space, onPress, onLongPress, onImagePress, parentPat
                   <Text style={styles.spaceIdText}>{space.visibleId}</Text>
                 </View>
               </View>
-              <Text style={styles.spaceName}>{space.name}</Text>
+              <HighlightedText
+                text={space.name}
+                searchQuery={searchQuery}
+                style={styles.spaceName}
+              />
             </View>
             {parentPath && (
               <View style={styles.parentPathContainer}>
