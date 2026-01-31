@@ -30,5 +30,13 @@ export function normalizeAccents(str: string): string {
 export function accentInsensitiveIncludes(haystack: string, needle: string): boolean {
   const normalizedHaystack = normalizeAccents(haystack.toLowerCase());
   const normalizedNeedle = normalizeAccents(needle.toLowerCase());
-  return normalizedHaystack.includes(normalizedNeedle);
+
+  // Split needle into words and check all exist in haystack (order independent)
+  const needleWords = normalizedNeedle.split(/\s+/).filter(w => w.length > 0);
+
+  // If no words, return false (empty search)
+  if (needleWords.length === 0) return false;
+
+  // All words must be found in haystack (order independent)
+  return needleWords.every(word => normalizedHaystack.includes(word));
 }

@@ -185,7 +185,11 @@ describe('stringUtils', () => {
       });
 
       it('should handle empty search strings', () => {
-        expect(accentInsensitiveIncludes('café', '')).toBe(true);
+        expect(accentInsensitiveIncludes('café', '')).toBe(false);
+      });
+
+      it('should handle whitespace-only search strings', () => {
+        expect(accentInsensitiveIncludes('café', '   ')).toBe(false);
       });
 
       it('should handle empty haystack strings', () => {
@@ -218,6 +222,38 @@ describe('stringUtils', () => {
       it('should handle special characters', () => {
         expect(accentInsensitiveIncludes('José\'s Café', 'jose')).toBe(true);
         expect(accentInsensitiveIncludes('Niño & Niña', 'nino')).toBe(true);
+      });
+    });
+
+    // Word Order Independence
+    describe('Word Order Independence', () => {
+      it('should find items regardless of word order', () => {
+        expect(accentInsensitiveIncludes('earphones red', 'red earphones')).toBe(true);
+        expect(accentInsensitiveIncludes('red earphones', 'earphones red')).toBe(true);
+      });
+
+      it('should find items with Spanish words in any order', () => {
+        expect(accentInsensitiveIncludes('auriculares rojos bluetooth', 'bluetooth rojos')).toBe(true);
+        expect(accentInsensitiveIncludes('auriculares rojos bluetooth', 'rojos auriculares')).toBe(true);
+      });
+
+      it('should find items with accents regardless of word order', () => {
+        expect(accentInsensitiveIncludes('Café Pequeño', 'pequeno cafe')).toBe(true);
+        expect(accentInsensitiveIncludes('Sótano Principal', 'principal sotano')).toBe(true);
+      });
+
+      it('should require all words to match', () => {
+        expect(accentInsensitiveIncludes('red earphones', 'red blue')).toBe(false);
+        expect(accentInsensitiveIncludes('café', 'cafe pequeno')).toBe(false);
+      });
+
+      it('should handle single word searches', () => {
+        expect(accentInsensitiveIncludes('red earphones', 'red')).toBe(true);
+        expect(accentInsensitiveIncludes('red earphones', 'earphones')).toBe(true);
+      });
+
+      it('should handle multiple spaces between search words', () => {
+        expect(accentInsensitiveIncludes('red earphones', 'red    earphones')).toBe(true);
       });
     });
 
