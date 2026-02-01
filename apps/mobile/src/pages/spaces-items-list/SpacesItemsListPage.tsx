@@ -33,8 +33,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(new Set());
   const [bulkMoveItemIds, setBulkMoveItemIds] = useState<string[]>([]);
 
-  // Determine if we should show search (not shown when filter is active)
-  const showSearch = filterType === 'all';
+  // Determine if we should show search (shown for 'all' and 'retired' filters)
+  const showSearch = filterType === 'all' || filterType === 'retired';
 
   // Toggle selection mode
   const toggleSelectionMode = () => {

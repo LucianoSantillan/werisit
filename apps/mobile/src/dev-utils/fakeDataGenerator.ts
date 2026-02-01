@@ -219,6 +219,9 @@ export async function generateFakeItems(spaces: StoredSpace[]): Promise<StoredIt
     // Varied quantities
     const quantity = Math.random() > 0.7 ? Math.floor(Math.random() * 5) + 2 : 1; // Mostly 1, some 2-6
 
+    // 15% of items are retired
+    const isRetired = Math.random() < 0.15;
+
     const item = await Item.create({
       name,
       description,
@@ -235,6 +238,7 @@ export async function generateFakeItems(spaces: StoredSpace[]): Promise<StoredIt
       tags: item.tags,
       quantity: item.quantity,
       spaceId,
+      retired: isRetired || undefined,
       createdAt: new Date().toISOString(),
     };
 

@@ -109,7 +109,16 @@ export function useItemFiltersAndOrdering({
 
         if (filterType === 'retired') {
           // Show items marked as retired
-          return itemData.retired === true;
+          if (itemData.retired !== true) return false;
+
+          // Apply search filter if searching within retired items
+          if (isSearching) {
+            const nameMatch = accentInsensitiveIncludes(itemData.name, searchQuery);
+            const descriptionMatch = itemData.description ? accentInsensitiveIncludes(itemData.description, searchQuery) : false;
+            const tagsMatch = itemData.tags?.some(tag => accentInsensitiveIncludes(tag, searchQuery)) || false;
+            return nameMatch || descriptionMatch || tagsMatch;
+          }
+          return true;
         }
 
         if (filterType === 'expired') {
