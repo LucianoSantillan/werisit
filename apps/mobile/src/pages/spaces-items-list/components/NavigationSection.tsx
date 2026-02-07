@@ -45,12 +45,20 @@ interface NavigationSectionProps {
    * The current filter scope (current, everywhere)
    */
   filterScope: FilterScope;
+  /**
+   * Callback invoked when user taps the AI search button
+   */
+  onAISearch: () => void;
+  /**
+   * Whether an AI search is currently in progress
+   */
+  isAISearching: boolean;
 }
 
 export type NavigationSectionRef = BreadcrumbNavigationRef;
 
 const NavigationSectionComponent = forwardRef<NavigationSectionRef, NavigationSectionProps>(
-  function NavigationSection({ onSpaceChange, onSearchQueryChange, showSearch = true, filterType, filterScope }, ref) {
+  function NavigationSection({ onSpaceChange, onSearchQueryChange, showSearch = true, filterType, filterScope, onAISearch, isAISearching }, ref) {
   // Manage current space ID state
   const [currentSpaceId, setCurrentSpaceId] = useState<string | null>(null);
 
@@ -101,6 +109,8 @@ const NavigationSectionComponent = forwardRef<NavigationSectionRef, NavigationSe
     setCurrentSpaceId(null);
     breadcrumbsRef.current?.resetBreadcrumbs();
   }}
+          onAISearch={onAISearch}
+          isAISearching={isAISearching}
         />
       )}
     </>

@@ -1,11 +1,12 @@
-import { useState, useRef, useEffect } from 'react';
-import { View, TouchableOpacity, Text } from 'react-native';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { View, TouchableOpacity, Text, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { observer } from '@legendapp/state/react';
 import { useRouter } from 'expo-router';
 import { useFocusEffect } from '@react-navigation/native';
-import { StoredItem } from '../../features/items/itemsStore';
+import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
 import { StoredSpace } from '../../features/spaces/spacesStore';
+import { searchItemsWithAI } from '../../features/ai-analysis/aiSearch';
 import { ItemActionsMenu, type ItemActionsMenuRef } from '../../widgets/item-actions-menu';
 import { MoveItemModal, MoveSpaceModal, BulkMoveItemsModal } from '../../widgets/move-modal';
 import { useItemFiltersAndOrdering } from '../../shared/hooks';
@@ -32,9 +33,16 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(new Set());
   const [bulkMoveItemIds, setBulkMoveItemIds] = useState<string[]>([]);
+  const [aiMatchedIds, setAiMatchedIds] = useState<string[] | null>(null);
+  const [isAISearching, setIsAISearching] = useState(false);
 
   // Determine if we should show search (shown for 'all' and 'retired' filters)
   const showSearch = filterType === 'all' || filterType === 'retired';
+
+  // Clear AI results when search query changes
+  useEffect(() => {
+    setAiMatchedIds(null);
+  }, [searchQuery]);
 
   // Toggle selection mode
   const toggleSelectionMode = () => {
@@ -71,6 +79,33 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setSelectionMode(false);
   };
 
+  // Handle AI search
+  const handleAISearch = useCallback(async () => {
+    if (!searchQuery.trim() || isAISearching) return;
+    setIsAISearching(true);
+    try {
+      const allItems = itemsStoreHelpers.getAllItems().filter((item) => !item.deletedAt);
+      const searchableItems = allItems.map((item) => ({
+        id: item.id,
+        name: item.name,
+        tags: item.tags || [],
+      }));
+      const { ids, totalTokens } = await searchItemsWithAI(searchQuery, searchableItems);
+      setAiMatchedIds(ids);
+      Alert.alert(
+        'AI Search',
+        `Found ${ids.length} item(s).\nTokens used: ${totalTokens}`
+      );
+    } catch (error) {
+      Alert.alert(
+        'AI Search Error',
+        error instanceof Error ? error.message : 'Failed to perform AI search.'
+      );
+    } finally {
+      setIsAISearching(false);
+    }
+  }, [searchQuery, isAISearching]);
+
   // Show queued alert when page is focused
   useFocusEffect(() => {
     const queuedAlert = getQueuedAlert();
@@ -99,6 +134,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     filterType,
     orderType,
     filterScope,
+    aiMatchedIds,
   });
 
 
@@ -112,6 +148,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         showSearch={showSearch}
         filterType={filterType}
         filterScope={filterScope}
+        onAISearch={handleAISearch}
+        isAISearching={isAISearching}
       />
 
       {/* Filter Bar */}

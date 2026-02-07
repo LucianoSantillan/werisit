@@ -1,12 +1,14 @@
-import { View, TouchableOpacity, Text, TextInput, StyleSheet } from 'react-native';
+import { View, TouchableOpacity, Text, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
 
 interface SearchBarProps {
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
   onResetToHome: () => void;
+  onAISearch: () => void;
+  isAISearching: boolean;
 }
 
-export function SearchBar({ searchQuery, onSearchQueryChange, onResetToHome }: SearchBarProps) {
+export function SearchBar({ searchQuery, onSearchQueryChange, onResetToHome, onAISearch, isAISearching }: SearchBarProps) {
   // Handle clear search
   const handleClearSearch = () => {
     onSearchQueryChange('');
@@ -23,6 +25,19 @@ export function SearchBar({ searchQuery, onSearchQueryChange, onResetToHome }: S
         placeholder="Search..."
         placeholderTextColor="#999"
       />
+      {searchQuery.length > 0 && (
+        <TouchableOpacity
+          style={styles.aiSearchButton}
+          onPress={onAISearch}
+          disabled={isAISearching}
+        >
+          {isAISearching ? (
+            <ActivityIndicator size="small" color="#fff" />
+          ) : (
+            <Text style={styles.aiSearchText}>AI</Text>
+          )}
+        </TouchableOpacity>
+      )}
       {searchQuery.length > 0 && (
         <TouchableOpacity
           style={styles.clearSearchButton}
@@ -49,6 +64,20 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     fontSize: 16,
+  },
+  aiSearchButton: {
+    marginLeft: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: '#007AFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  aiSearchText: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#fff',
   },
   clearSearchButton: {
     marginLeft: 8,

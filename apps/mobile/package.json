@@ -26,7 +26,9 @@
     "logs:view": "adb exec-out run-as com.anonymous.mobile.debug cat files/logs/app.log",
     "logs:clear": "adb shell run-as com.anonymous.mobile.debug rm -rf files/logs/*.log",
     "logs:list": "adb shell run-as com.anonymous.mobile.debug ls -lh files/logs/",
-    "logs:tail": "adb shell run-as com.anonymous.mobile.debug tail -f files/logs/app.log"
+    "logs:tail": "adb shell run-as com.anonymous.mobile.debug tail -f files/logs/app.log",
+    "android": "expo run:android",
+    "ios": "expo run:ios"
   },
   "dependencies": {
     "@fordevreason/shared": "*",

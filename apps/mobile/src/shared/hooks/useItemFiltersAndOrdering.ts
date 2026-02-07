@@ -12,6 +12,7 @@ export interface UseItemFiltersAndOrderingProps {
   filterType: FilterType;
   orderType: OrderType;
   filterScope: FilterScope;
+  aiMatchedIds?: string[] | null;
 }
 
 export function useItemFiltersAndOrdering({
@@ -20,13 +21,15 @@ export function useItemFiltersAndOrdering({
   filterType,
   orderType,
   filterScope,
+  aiMatchedIds,
 }: UseItemFiltersAndOrderingProps) {
   // Get items and spaces from store - removed useMemo to fix reactivity
   const items = itemsStore$.items.get();
   const spaces = spacesStore$.spaces.get();
 
   const isSearching = searchQuery.trim().length > 0;
-  const isGlobalView = isSearching || (filterType !== 'all' && filterScope === 'everywhere');
+  const isAISearch = Array.isArray(aiMatchedIds) && aiMatchedIds.length > 0;
+  const isGlobalView = isSearching || isAISearch || (filterType !== 'all' && filterScope === 'everywhere');
 
     // Step 2: Filter spaces - global search when searching, hierarchical otherwise
     // Note: Spaces are always hierarchical - only items are affected by filterScope
@@ -51,42 +54,56 @@ export function useItemFiltersAndOrdering({
       }
     });
 
-    // Step 3: Filter items - global when searching OR when filterScope is 'everywhere'
-    const filteredItems = Object.values(items).filter((item) => {
-      // Exclude deleted items
-      if (item.deletedAt) return false;
+    // Step 3: Filter items - AI search, global search, or hierarchical
+    let filteredItems;
+    if (isAISearch) {
+      // AI search mode - filter to matched IDs, preserving AI ordering
+      const aiIdSet = new Set(aiMatchedIds);
+      const allItems = Object.values(items).filter((item) => !item.deletedAt && aiIdSet.has(item.id));
+      // Preserve AI relevance order
+      filteredItems = aiMatchedIds!
+        .map((id) => allItems.find((item) => item.id === id))
+        .filter(Boolean) as typeof allItems;
+    } else {
+      filteredItems = Object.values(items).filter((item) => {
+        // Exclude deleted items
+        if (item.deletedAt) return false;
 
-      if (isGlobalView) {
-        // Global view - search all items regardless of location
-        if (isSearching) {
-          const nameMatch = accentInsensitiveIncludes(item.name, searchQuery);
-          const descriptionMatch = item.description ? accentInsensitiveIncludes(item.description, searchQuery) : false;
-          const tagsMatch = item.tags?.some(tag => accentInsensitiveIncludes(tag, searchQuery)) || false;
-          return nameMatch || descriptionMatch || tagsMatch;
+        if (isGlobalView) {
+          // Global view - search all items regardless of location
+          if (isSearching) {
+            const nameMatch = accentInsensitiveIncludes(item.name, searchQuery);
+            const descriptionMatch = item.description ? accentInsensitiveIncludes(item.description, searchQuery) : false;
+            const tagsMatch = item.tags?.some(tag => accentInsensitiveIncludes(tag, searchQuery)) || false;
+            return nameMatch || descriptionMatch || tagsMatch;
+          } else {
+            // Filter scope is 'everywhere' - show all items
+            return true;
+          }
         } else {
-          // Filter scope is 'everywhere' - show all items
-          return true;
+          // Hierarchical navigation - show only items in current space
+          if (currentSpaceId === null) {
+            // At root level, show only items without a space
+            return !item.spaceId;
+          } else {
+            // Inside a space, show only items in this space
+            return item.spaceId === currentSpaceId;
+          }
         }
-      } else {
-        // Hierarchical navigation - show only items in current space
-        if (currentSpaceId === null) {
-          // At root level, show only items without a space
-          return !item.spaceId;
-        } else {
-          // Inside a space, show only items in this space
-          return item.spaceId === currentSpaceId;
-        }
-      }
-    });
+      });
+    }
 
     // Step 4: Sort spaces and items by createdAt in descending order (most recent first)
     const sortedSpaces = [...filteredSpaces].sort((a, b) => {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 
-    const sortedItems = [...filteredItems].sort((a, b) => {
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
+    // When AI search is active, preserve the AI relevance order
+    const sortedItems = isAISearch
+      ? filteredItems
+      : [...filteredItems].sort((a, b) => {
+          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        });
 
     // Step 5: Combine spaces and items for display (spaces first, then items)
     const combinedData = [
