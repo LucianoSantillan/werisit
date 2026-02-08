@@ -11,6 +11,7 @@ interface SearchableItem {
 export interface AISearchResult {
   ids: string[];
   totalTokens: number;
+  prompt: string;
 }
 
 /**
@@ -112,7 +113,7 @@ Respondé SOLO con el JSON array, sin explicaciones. Ejemplo: ["id1", "id2", "id
       totalTokens,
     });
 
-    return { ids: validIds, totalTokens };
+    return { ids: validIds, totalTokens, prompt: requestPayload.messages[0].content };
   } catch (error) {
     logger.error('[searchItemsWithAI] AI search failed', {
       error: error instanceof Error ? error.message : String(error),
