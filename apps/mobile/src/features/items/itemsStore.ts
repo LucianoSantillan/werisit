@@ -11,12 +11,13 @@ import {
 } from '../notifications';
 import { deleteImageFiles } from '../../shared/lib/image-operations';
 import { logStorageError, logNotificationError, logImageError } from '../../shared/lib/error-logging';
+import type { ImageRef } from '../../shared/lib/firebase-image-storage';
 
 export interface StoredItem {
   id: string;
   name: string;
   description?: string;
-  images?: string[];
+  images?: ImageRef[];
   tags?: string[];
   deletableDate?: string;
   spaceId?: string;
@@ -160,7 +161,7 @@ export const itemsStoreHelpers = {
 
       // Clean up image files from filesystem
       if (currentItem.images && currentItem.images.length > 0) {
-        deleteImageFiles(currentItem.images).catch((error) => {
+        deleteImageFiles(currentItem.images.map(img => img.localUri)).catch((error) => {
           logImageError(error, 'delete', {
             context: { itemId: id, imageCount: currentItem.images?.length },
           });
@@ -182,7 +183,7 @@ export const itemsStoreHelpers = {
 
     // Clean up image files from filesystem
     if (currentItem && currentItem.images && currentItem.images.length > 0) {
-      deleteImageFiles(currentItem.images).catch((error) => {
+      deleteImageFiles(currentItem.images.map(img => img.localUri)).catch((error) => {
         logImageError(error, 'delete', {
           context: { itemId: id, imageCount: currentItem.images?.length, operation: 'hard delete' },
         });

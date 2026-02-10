@@ -8,13 +8,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { deleteImageFile } from '../../shared/lib/image-operations';
 import { logStorageError, logImageError } from '../../shared/lib/error-logging';
 import { logger } from '../../shared/lib/file-logger';
+import type { ImageRef } from '../../shared/lib/firebase-image-storage';
 
 export interface StoredSpace {
   id: string;
   visibleId: string; // Human-readable ID for physical tagging (e.g., "1", "2", "3")
   name: string;
-  image?: string;
-  statusImage?: string; // Image showing how full/occupied the space is
+  image?: ImageRef;
+  statusImage?: ImageRef; // Image showing how full/occupied the space is
   parentSpaceId?: string;
   createdAt: string;
   deletedAt?: string;
@@ -131,14 +132,14 @@ export const spacesStoreHelpers = {
 
       // Clean up image files from filesystem
       if (currentSpace.image) {
-        deleteImageFile(currentSpace.image).catch((error) => {
+        deleteImageFile(currentSpace.image.localUri).catch((error) => {
           logImageError(error, 'delete', {
             context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete', imageType: 'thumbnail' },
           });
         });
       }
       if (currentSpace.statusImage) {
-        deleteImageFile(currentSpace.statusImage).catch((error) => {
+        deleteImageFile(currentSpace.statusImage.localUri).catch((error) => {
           logImageError(error, 'delete', {
             context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete', imageType: 'status' },
           });
@@ -154,14 +155,14 @@ export const spacesStoreHelpers = {
     // Clean up image files from filesystem
     if (currentSpace) {
       if (currentSpace.image) {
-        deleteImageFile(currentSpace.image).catch((error) => {
+        deleteImageFile(currentSpace.image.localUri).catch((error) => {
           logImageError(error, 'delete', {
             context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete', imageType: 'thumbnail' },
           });
         });
       }
       if (currentSpace.statusImage) {
-        deleteImageFile(currentSpace.statusImage).catch((error) => {
+        deleteImageFile(currentSpace.statusImage.localUri).catch((error) => {
           logImageError(error, 'delete', {
             context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete', imageType: 'status' },
           });
