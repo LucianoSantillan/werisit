@@ -5,10 +5,12 @@
 
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
 import { deleteImageFile } from '../../shared/lib/image-operations';
 import { logStorageError, logImageError } from '../../shared/lib/error-logging';
 import { logger } from '../../shared/lib/file-logger';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
+import { migrateSpaceImage } from '../migration/types';
 
 export interface StoredSpace {
   id: string;
@@ -55,7 +57,32 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
         })),
       });
 
-      spacesStore$.set(parsed);
+      // Migrate spaces: convert old string images to ImageRef format
+      const migratedSpaces: Record<string, StoredSpace> = {};
+      for (const [id, space] of Object.entries(parsed.spaces || {} as Record<string, any>)) {
+        const s = space as any;
+        migratedSpaces[id] = {
+          ...s,
+          image: migrateSpaceImage(s.image),
+          statusImage: migrateSpaceImage(s.statusImage),
+        };
+      }
+      spacesStore$.set({ spaces: migratedSpaces });
+
+      // DEBUG: Show migration result (remove after verifying)
+      const migratedList = Object.values(migratedSpaces);
+      const withImages = migratedList.filter((s) => s.image || s.statusImage);
+      const sample = withImages.slice(0, 2).map((s) => ({
+        name: s.name,
+        image: s.image,
+        statusImage: s.statusImage,
+      }));
+      if (withImages.length > 0) {
+        Alert.alert(
+          `Spaces Migration (${withImages.length}/${migratedList.length} with images)`,
+          JSON.stringify(sample, null, 2),
+        );
+      }
     } catch (error) {
       logger.error('[spacesStore] Failed to parse spaces from AsyncStorage', { error });
       logStorageError(error, 'load', 'spaces', {

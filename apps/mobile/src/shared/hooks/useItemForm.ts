@@ -7,6 +7,8 @@ import { useImagePicker } from './useImagePicker';
 import { analyzeImageForItem } from '../../features/ai-analysis/analyzeImage';
 import { parseDateString, formatDateToString } from '../utils/dateFormatting';
 import { logFormError, logAIError } from '../lib/error-logging';
+import * as Crypto from 'expo-crypto';
+import type { ImageRef } from '../lib/firebase-image-storage';
 
 export interface UseItemFormProps {
   currentSpaceId: string | null;
@@ -46,7 +48,7 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
     setEditingItem(item);
     setName(item.name);
     setDescription(item.description || '');
-    setImageUrl(item.images?.[0] || '');
+    setImageUrl(item.images?.[0]?.localUri || '');
     setTags(item.tags || []);
     setRetired(item.retired || false);
     setDeletableDate(formatDateToString(item.deletableDate));
@@ -99,7 +101,11 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
         id: itemJson.id,
         name: itemJson.name,
         description: itemJson.description,
-        images: itemJson.images,
+        images: itemJson.images?.map((uri: string): ImageRef => ({
+          id: Crypto.randomUUID(),
+          localUri: uri,
+          downloadUrl: null,
+        })),
         tags: itemJson.tags,
         quantity: itemJson.quantity,
         spaceId: currentSpaceId || undefined,
@@ -160,10 +166,21 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
 
     try {
       console.log('[handleUpdate] Updating item with tags:', tags);
+      // Convert string images to ImageRef, reusing existing IDs where possible
+      const existingImages = editingItem.images || [];
+      let updatedImageRefs: ImageRef[] | undefined;
+      if (images) {
+        updatedImageRefs = images.map((uri: string) => {
+          // Reuse existing ImageRef if the localUri matches (image wasn't changed)
+          const existing = existingImages.find(img => img.localUri === uri);
+          return existing || { id: Crypto.randomUUID(), localUri: uri, downloadUrl: null };
+        });
+      }
+
       const updates = {
         name,
         description: description || undefined,
-        images,
+        images: updatedImageRefs,
         tags: tags.length > 0 ? tags : undefined,
         deletableDate: parsedDate?.toISOString(),
         retired,

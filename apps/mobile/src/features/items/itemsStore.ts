@@ -5,6 +5,7 @@
 
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert } from 'react-native';
 import {
   scheduleItemExpirationNotification,
   cancelItemNotification,
@@ -12,6 +13,7 @@ import {
 import { deleteImageFiles } from '../../shared/lib/image-operations';
 import { logStorageError, logNotificationError, logImageError } from '../../shared/lib/error-logging';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
+import { migrateItemImages } from '../migration/types';
 
 export interface StoredItem {
   id: string;
@@ -39,13 +41,14 @@ export const itemsStore$ = observable<ItemsState>({
   items: {},
 });
 
-// Migration helper to add default quantity to existing items
+// Migration helper: adds default quantity + converts string images to ImageRef
 const migrateItems = (items: Record<string, any>): Record<string, StoredItem> => {
   const migrated: Record<string, StoredItem> = {};
   for (const [id, item] of Object.entries(items)) {
     migrated[id] = {
       ...item,
-      quantity: item.quantity ?? 1, // Default to 1 if not present
+      quantity: item.quantity ?? 1,
+      images: migrateItemImages(item.images),
     };
   }
   return migrated;
@@ -61,6 +64,20 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
         items: migrateItems(parsed.items || {}),
       };
       itemsStore$.set(migratedData);
+
+      // DEBUG: Show migration result (remove after verifying)
+      const allItems = Object.values(migratedData.items);
+      const itemsWithImages = allItems.filter((item) => item.images && item.images.length > 0);
+      const sample = itemsWithImages.slice(0, 2).map((item) => ({
+        name: item.name,
+        images: item.images,
+      }));
+      if (itemsWithImages.length > 0) {
+        Alert.alert(
+          `Items Migration (${itemsWithImages.length}/${allItems.length} with images)`,
+          JSON.stringify(sample, null, 2),
+        );
+      }
     } catch (error) {
       logStorageError(error, 'load', 'items', {
         context: { storageKey: STORAGE_KEY },

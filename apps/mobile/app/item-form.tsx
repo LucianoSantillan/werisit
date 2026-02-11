@@ -4,7 +4,9 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState, useEffect } from 'react';
 import * as Sentry from '@sentry/react-native';
 import { Item } from '@fordevreason/shared';
-import { itemsStoreHelpers, StoredItem } from '../src/features/items/itemsStore';
+import * as Crypto from 'expo-crypto';
+import { itemsStoreHelpers } from '../src/features/items/itemsStore';
+import type { ImageRef } from '../src/shared/lib/firebase-image-storage';
 import { useImagePicker } from '../src/shared/hooks/useImagePicker';
 import { analyzeImageForItem } from '../src/features/ai-analysis/analyzeImage';
 import { parseDateString, formatDateToString, formatDateInput } from '../src/shared/utils/dateFormatting';
@@ -50,7 +52,7 @@ export default function ItemFormScreen() {
       if (item) {
         setName(item.name);
         setDescription(item.description || '');
-        setImageUrl(item.images?.[0] || '');
+        setImageUrl(item.images?.[0]?.localUri || '');
         setTags(item.tags || []);
         setRetired(item.retired || false);
         setDeletableDate(formatDateToString(item.deletableDate));
@@ -173,10 +175,15 @@ export default function ItemFormScreen() {
     try {
       if (isEditMode && params.itemId) {
         // Update existing item
+        const existingItem = itemsStoreHelpers.getItem(params.itemId);
+        const imageRefs = images?.map((uri) => {
+          const existing = existingItem?.images?.find((img) => img.localUri === uri);
+          return existing || { id: Crypto.randomUUID(), localUri: uri, downloadUrl: null };
+        });
         const updates = {
           name,
           description: description || undefined,
-          images,
+          images: imageRefs,
           tags: tags.length > 0 ? tags : undefined,
           deletableDate: parsedDate?.toISOString(),
           retired,
@@ -190,8 +197,14 @@ export default function ItemFormScreen() {
 
         console.log('[saveItem] Item created:', item.toJSON());
 
+        const itemJson = item.toJSON();
         const itemToSave = {
-          ...item.toJSON(),
+          ...itemJson,
+          images: itemJson.images?.map((uri: string): ImageRef => ({
+            id: Crypto.randomUUID(),
+            localUri: uri,
+            downloadUrl: null,
+          })),
           spaceId: params.spaceId || undefined,
           createdAt: new Date().toISOString(),
           deletableDate: parsedDate?.toISOString(),

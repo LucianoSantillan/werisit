@@ -80,7 +80,7 @@ export function LocationHierarchyModal({
 
                   {level.space.image ? (
                     <Image
-                      source={{ uri: level.space.image }}
+                      source={{ uri: level.space.image.localUri }}
                       style={[styles.locationImage, { width: imageWidth, height: imageHeight }]}
                       resizeMode="cover"
                     />

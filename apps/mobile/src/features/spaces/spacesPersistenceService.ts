@@ -1,6 +1,13 @@
 import { Space } from '@fordevreason/shared';
+import * as Crypto from 'expo-crypto';
 import { spacesStoreHelpers, StoredSpace } from './spacesStore';
 import { logger } from '../../shared/lib/file-logger';
+import type { ImageRef } from '../../shared/lib/firebase-image-storage';
+
+function stringToImageRef(uri: string | undefined): ImageRef | undefined {
+  if (!uri) return undefined;
+  return { id: Crypto.randomUUID(), localUri: uri, downloadUrl: null };
+}
 
 export interface CreateSpaceInput {
   name: string;
@@ -40,9 +47,12 @@ export async function createAndPersistSpace(input: CreateSpaceInput): Promise<St
   // Generate visible ID
   const visibleId = spacesStoreHelpers.generateNextVisibleId();
 
-  // Transform and persist
+  // Transform and persist — convert string images from domain to ImageRef
+  const json = space.toJSON();
   const storedSpace: StoredSpace = {
-    ...space.toJSON(),
+    ...json,
+    image: stringToImageRef(json.image),
+    statusImage: stringToImageRef(json.statusImage),
     visibleId,
     createdAt: new Date().toISOString(),
   };
@@ -76,7 +86,7 @@ export async function updateAndPersistSpace(
 ): Promise<void> {
   spacesStoreHelpers.updateSpace(spaceId, {
     name: input.name,
-    image: input.image,
-    statusImage: input.statusImage,
+    image: stringToImageRef(input.image),
+    statusImage: stringToImageRef(input.statusImage),
   });
 }

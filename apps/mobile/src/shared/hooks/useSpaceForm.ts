@@ -51,12 +51,12 @@ export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
   const openEditModal = (space: StoredSpace) => {
     setEditingSpace(space);
     setName(space.name);
-    setImageUrl(space.image || '');
-    setStatusImageUrl(space.statusImage || '');
+    setImageUrl(space.image?.localUri || '');
+    setStatusImageUrl(space.statusImage?.localUri || '');
     // Track original images to handle cancellation correctly
     setOriginalImages({
-      thumbnail: space.image,
-      status: space.statusImage,
+      thumbnail: space.image?.localUri,
+      status: space.statusImage?.localUri,
     });
     setEditModalVisible(true);
   };

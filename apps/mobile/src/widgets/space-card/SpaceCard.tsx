@@ -9,7 +9,7 @@ interface SpaceCardProps {
   searchQuery?: string;
   onPress: (space: StoredSpace) => void;
   onLongPress: (space: StoredSpace) => void;
-  onImagePress: (imageUrl: string) => void;
+  onImagePress: (imageUri: string) => void;
   parentPath?: string;
 }
 
@@ -20,7 +20,7 @@ export function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onIma
       visibleId: space.visibleId,
       name: space.name,
       hasImage: !!space.image,
-      imageUri: space.image,
+      imageUri: space.image?.localUri,
     });
   }, [space.id, space.image]);
 
@@ -34,9 +34,9 @@ export function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onIma
       >
         <View style={styles.cardRow}>
           {space.image && (
-            <TouchableOpacity onPress={() => onImagePress(space.image!)}>
+            <TouchableOpacity onPress={() => onImagePress(space.image!.localUri)}>
               <Image
-                source={{ uri: space.image }}
+                source={{ uri: space.image.localUri }}
                 style={styles.circleImage}
                 onError={(error) => {
                   const errorMessage = error.nativeEvent.error?.toString() || '';
@@ -45,7 +45,7 @@ export function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onIma
                   logger.error('[SpaceCard] Image failed to load', {
                     spaceId: space.id,
                     visibleId: space.visibleId,
-                    imageUri: space.image,
+                    imageUri: space.image?.localUri,
                     error: errorMessage,
                     isFileNotFound,
                   });
@@ -63,7 +63,7 @@ export function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onIma
                   logger.info('[SpaceCard] Image loaded successfully', {
                     spaceId: space.id,
                     visibleId: space.visibleId,
-                    imageUri: space.image,
+                    imageUri: space.image?.localUri,
                   });
                 }}
               />

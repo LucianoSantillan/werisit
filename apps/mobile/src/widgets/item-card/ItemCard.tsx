@@ -11,7 +11,7 @@ interface ItemCardProps {
   searchQuery?: string;
   onPress: (item: StoredItem) => void;
   onLongPress: (item: StoredItem) => void;
-  onImagePress: (imageUrl: string) => void;
+  onImagePress: (imageUri: string) => void;
   onQuantityIncrement?: (item: StoredItem) => void;
   onQuantityDecrement?: (item: StoredItem) => void;
   spaceBreadcrumb?: string;
@@ -93,9 +93,9 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
             </TouchableOpacity>
           )}
           {item.images && item.images.length > 0 && (
-            <TouchableOpacity onPress={() => onImagePress(item.images![0])}>
+            <TouchableOpacity onPress={() => onImagePress(item.images![0].localUri)}>
               <Image
-                source={{ uri: item.images[0] }}
+                source={{ uri: item.images[0].localUri }}
                 style={styles.circleImage}
                 onError={(error) => {
                   const errorMessage = error.nativeEvent.error?.toString() || '';
@@ -104,7 +104,7 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
                   logger.error('[ItemCard] Image failed to load', {
                     itemId: item.id,
                     itemName: item.name,
-                    imageUri: item.images![0],
+                    imageUri: item.images![0].localUri,
                     error: errorMessage,
                     isFileNotFound,
                   });

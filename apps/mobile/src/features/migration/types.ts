@@ -14,11 +14,27 @@
  *    and AsyncStorage stays as the local speed cache.
  */
 
+import * as Crypto from 'expo-crypto';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
-import type { StoredItem } from '../items/itemsStore';
-import type { StoredSpace } from '../spaces/spacesStore';
 
 // ─── Format migration (local) ──────────────────────────────────
+
+function isImageRef(value: unknown): value is ImageRef {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    'localUri' in value
+  );
+}
+
+function stringToImageRef(uri: string): ImageRef {
+  return {
+    id: Crypto.randomUUID(),
+    localUri: uri,
+    downloadUrl: null,
+  };
+}
 
 /**
  * Convert old string-based images to ImageRef format.
@@ -31,8 +47,13 @@ import type { StoredSpace } from '../spaces/spacesStore';
 export function migrateItemImages(
   images: unknown[] | undefined,
 ): ImageRef[] | undefined {
-  // TODO: implement
-  throw new Error('Not implemented');
+  if (!images || images.length === 0) return undefined;
+
+  // Already migrated
+  if (isImageRef(images[0])) return images as ImageRef[];
+
+  // Old format: string[]
+  return (images as string[]).filter(Boolean).map(stringToImageRef);
 }
 
 /**
@@ -42,8 +63,15 @@ export function migrateItemImages(
 export function migrateSpaceImage(
   image: unknown | undefined,
 ): ImageRef | undefined {
-  // TODO: implement
-  throw new Error('Not implemented');
+  if (!image) return undefined;
+
+  // Already migrated
+  if (isImageRef(image)) return image;
+
+  // Old format: bare string
+  if (typeof image === 'string') return stringToImageRef(image);
+
+  return undefined;
 }
 
 // ─── Firestore migration (one-time) ────────────────────────────

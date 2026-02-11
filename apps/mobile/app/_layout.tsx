@@ -6,6 +6,7 @@ import { requestNotificationPermissions } from '../src/features/notifications';
 import { AlertProvider } from '../src/shared/contexts/AlertContext';
 import { useFakeDataPrompt } from '../src/dev-utils/useFakeDataPrompt';
 
+
 // Configure UUID generator for the shared package
 setUUIDGenerator(() => Crypto.randomUUID());
 

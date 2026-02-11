@@ -97,7 +97,7 @@ describe('LocationHierarchyModal', () => {
   });
 
   it('should display space image when available and hide when not available', () => {
-    const spaceWithImage: StoredSpace = { id: 'space-1', name: 'Space With Image', createdAt: '2025-01-15T00:00:00.000Z', visibleId: '', image: 'https://example.com/image.jpg' };
+    const spaceWithImage: StoredSpace = { id: 'space-1', name: 'Space With Image', createdAt: '2025-01-15T00:00:00.000Z', visibleId: '', image: { id: 'img-1', localUri: 'https://example.com/image.jpg', downloadUrl: null } };
     const spaceWithoutImage: StoredSpace = { id: 'space-2', name: 'Space Without Image', createdAt: '2025-01-15T00:00:00.000Z', visibleId: '' };
 
     const locationPath = [

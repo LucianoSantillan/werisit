@@ -1,0 +1,1 @@
+i need to continue with "Help me planning how to implement this ne..." Claude session. We were developing the migration for images using string to ImageRef[]. The reason is to make it an object to use in firestore.

@@ -3,9 +3,11 @@
  * Generates comprehensive test data matching product requirements
  */
 
+import * as Crypto from 'expo-crypto';
 import { Item, Space } from '@fordevreason/shared';
 import type { StoredItem } from '../features/items/itemsStore';
 import type { StoredSpace } from '../features/spaces/spacesStore';
+import type { ImageRef } from '../shared/lib/firebase-image-storage';
 
 // Realistic item names with Spanish and English mix
 const ITEM_NAMES = {
@@ -188,6 +190,11 @@ export async function generateFakeItems(spaces: StoredSpace[]): Promise<StoredIt
     const images = hasImage
       ? [`https://picsum.photos/seed/${i}/400/400`]
       : undefined;
+    const imageRefs: ImageRef[] | undefined = images?.map((uri) => ({
+      id: Crypto.randomUUID(),
+      localUri: uri,
+      downloadUrl: null,
+    }));
 
     // Varied tag assignment: 0-4 tags
     const tagCount = Math.floor(Math.random() * 5); // 0-4
@@ -234,7 +241,7 @@ export async function generateFakeItems(spaces: StoredSpace[]): Promise<StoredIt
       id: item.id,
       name: item.name,
       description: item.description,
-      images: item.images,
+      images: imageRefs,
       tags: item.tags,
       quantity: item.quantity,
       spaceId,
