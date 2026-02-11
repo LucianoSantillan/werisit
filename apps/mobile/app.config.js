@@ -28,6 +28,7 @@ module.exports = {
       predictiveBackGestureEnabled: false,
       package: IS_DEBUG ? 'com.anonymous.mobile.debug' : 'com.anonymous.mobile',
       permissions: ['POST_NOTIFICATIONS'],
+      googleServicesFile: './google-services.json',
     },
     notification: {
       icon: './assets/icon.png',
@@ -36,5 +37,8 @@ module.exports = {
     web: {
       favicon: './assets/favicon.png',
     },
+    plugins: [
+      '@react-native-google-signin/google-signin',
+    ],
   },
 };
