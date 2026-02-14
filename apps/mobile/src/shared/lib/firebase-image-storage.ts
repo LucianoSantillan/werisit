@@ -33,6 +33,7 @@ import {
 } from 'firebase/storage';
 import { File, Directory, Paths } from 'expo-file-system';
 import { storage } from './firebase';
+import { logger } from './file-logger';
 
 // ─── Types ─────────────────────────────────────────────────────
 
@@ -90,7 +91,7 @@ class FirebaseImageStorageServiceImpl implements FirebaseImageStorageService {
 
   async uploadImage(householdId: string, imageId: string, localUri: string): Promise<string> {
     const storagePath = `households/${householdId}/images/${imageId}.jpg`;
-    console.log('[imageStorage] Uploading image:', { storagePath, localUri });
+    logger.info('[imageStorage] Uploading image', { storagePath, localUri });
 
     // Convert local file to blob via fetch — most reliable approach on React Native
     const response = await fetch(localUri);
@@ -100,12 +101,12 @@ class FirebaseImageStorageServiceImpl implements FirebaseImageStorageService {
     await uploadBytesResumable(storageRef, blob, { contentType: 'image/jpeg' });
 
     const downloadUrl = await getDownloadURL(storageRef);
-    console.log('[imageStorage] Upload complete:', { storagePath, downloadUrl });
+    logger.info('[imageStorage] Upload complete', { storagePath, downloadUrl });
     return downloadUrl;
   }
 
   async downloadImageToLocal(downloadUrl: string): Promise<string> {
-    console.log('[imageStorage] Downloading image:', downloadUrl);
+    logger.info('[imageStorage] Downloading image', { downloadUrl });
 
     // Ensure images directory exists
     const imagesDir = new Directory(Paths.document, 'images');
@@ -125,20 +126,20 @@ class FirebaseImageStorageServiceImpl implements FirebaseImageStorageService {
     const arrayBuffer = await response.arrayBuffer();
     destFile.write(new Uint8Array(arrayBuffer));
 
-    console.log('[imageStorage] Downloaded to:', destFile.uri);
+    logger.info('[imageStorage] Downloaded to local', { uri: destFile.uri });
     return destFile.uri;
   }
 
   async deleteImage(storagePath: string): Promise<void> {
     try {
-      console.log('[imageStorage] Deleting image:', storagePath);
+      logger.info('[imageStorage] Deleting image', { storagePath });
       const storageRef = ref(storage, storagePath);
       await deleteObject(storageRef);
-      console.log('[imageStorage] Deleted successfully');
+      logger.info('[imageStorage] Deleted successfully');
     } catch (error: any) {
       // Ignore "object not found" — already deleted
       if (error?.code === 'storage/object-not-found') {
-        console.log('[imageStorage] Image already deleted');
+        logger.info('[imageStorage] Image already deleted');
         return;
       }
       throw error;

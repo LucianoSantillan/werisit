@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-
+//DEPRECATED. New scripts for multi devices: "android:debug:emulator" and "android:debug:physical".
 const { spawn } = require('child_process');
 
 console.log('This works and shows logs');
