@@ -11,7 +11,7 @@
     "android:debug:prebuild-build-install": "echo '\nℹ️  Building DEBUG app with prebuild...\n⚠️  Use this when:\n   - Switching from release to debug\n   - After dependency changes\n   - After app.config.js changes\n' && npm run android:debug:prebuild && npm run android:debug:build && npm run android:debug:install",
     "android:debug:build-install": "echo '\nℹ️  Building DEBUG app...\n⚠️  Switching from release? Run: npm run android:debug:prebuild-build-install\n' && npm run android:debug:build && npm run android:debug:install",
     "android:release": "APP_VARIANT=release expo run:android --variant release",
-    "android:release:device": "RCT_METRO_PORT=8082 APP_VARIANT=release expo run:android --variant release --device",
+    "android:release:device": "node scripts/android-release-device.js",
     "android:release:prebuild": "APP_VARIANT=release npx expo prebuild --clean",
     "android:release:build": "cd android && NODE_ENV=production APP_VARIANT=release ./gradlew assembleRelease && cd ..",
     "android:release:install": "APP_VARIANT=release adb install -r android/app/build/outputs/apk/release/app-release.apk",

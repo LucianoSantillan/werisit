@@ -5,7 +5,6 @@
 
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert } from 'react-native';
 import {
   scheduleItemExpirationNotification,
   cancelItemNotification,
@@ -13,7 +12,10 @@ import {
 import { deleteImageFiles } from '../../shared/lib/image-operations';
 import { logStorageError, logNotificationError, logImageError } from '../../shared/lib/error-logging';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
+import { imageStorage, localImageExists } from '../../shared/lib/firebase-image-storage';
 import { migrateItemImages } from '../migration/types';
+import { isRemoteUpdate, firestoreSync } from '../../shared/lib/firestore-sync';
+import type { RemoteChange } from '../../shared/lib/firestore-sync';
 
 export interface StoredItem {
   id: string;
@@ -64,20 +66,6 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
         items: migrateItems(parsed.items || {}),
       };
       itemsStore$.set(migratedData);
-
-      // DEBUG: Show migration result (remove after verifying)
-      const allItems = Object.values(migratedData.items);
-      const itemsWithImages = allItems.filter((item) => item.images && item.images.length > 0);
-      const sample = itemsWithImages.slice(0, 2).map((item) => ({
-        name: item.name,
-        images: item.images,
-      }));
-      if (itemsWithImages.length > 0) {
-        Alert.alert(
-          `Items Migration (${itemsWithImages.length}/${allItems.length} with images)`,
-          JSON.stringify(sample, null, 2),
-        );
-      }
     } catch (error) {
       logStorageError(error, 'load', 'items', {
         context: { storageKey: STORAGE_KEY },
@@ -86,7 +74,158 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
   }
 });
 
-// Auto-save to AsyncStorage when store changes
+// ─── Firestore sync wiring ──────────────────────────────────────
+
+/** Set by the sync initialization component when household is active. */
+let _householdId: string | null = null;
+
+export function setItemsHouseholdId(id: string | null) {
+  _householdId = id;
+}
+
+/** Called by the sync component when remote changes arrive from Firestore. */
+export function applyRemoteItemChanges(changes: RemoteChange<StoredItem>[]) {
+  isRemoteUpdate.value = true;
+  try {
+    for (const change of changes) {
+      if (change.type === 'removed') {
+        itemsStore$.items[change.docId].delete();
+      } else {
+        // 'added' or 'modified' — merge remote data but preserve local URIs
+        const remoteItem = change.data!;
+        const localItem = itemsStore$.items[change.docId].get();
+
+        // Preserve localUri from our device if we already have the image locally
+        if (remoteItem.images && localItem?.images) {
+          remoteItem.images = remoteItem.images.map(remoteImg => {
+            const localImg = localItem.images?.find(l => l.id === remoteImg.id);
+            if (localImg && localImageExists(localImg.localUri)) {
+              return { ...remoteImg, localUri: localImg.localUri };
+            }
+            return remoteImg;
+          });
+        }
+
+        itemsStore$.items[change.docId].set(remoteItem);
+      }
+    }
+  } finally {
+    isRemoteUpdate.value = false;
+  }
+
+  // After applying remote changes, download any images we don't have locally
+  for (const change of changes) {
+    if (change.type !== 'removed') {
+      downloadRemoteItemImages(change.docId);
+    }
+  }
+}
+
+/** Strip localUri from ImageRef before pushing — localUri is device-specific. */
+function stripLocalUri(images?: ImageRef[]): ImageRef[] | undefined {
+  if (!images || images.length === 0) return undefined;
+  return images.map(img => ({ id: img.id, localUri: '', downloadUrl: img.downloadUrl }));
+}
+
+/** Fire-and-forget push of a single item to Firestore. */
+function pushItemToFirestore(item: StoredItem) {
+  if (_householdId && !isRemoteUpdate.value) {
+    const firestoreItem = { ...item, images: stripLocalUri(item.images) };
+    firestoreSync.pushDocument(_householdId, 'items', item.id, firestoreItem).catch((error) => {
+      console.error('[itemsStore] Failed to push item to Firestore:', item.id, error);
+    });
+  }
+}
+
+/**
+ * Background upload: uploads images that don't have a downloadUrl yet.
+ * After upload, updates the item locally and pushes the updated item to Firestore.
+ */
+function uploadItemImages(itemId: string) {
+  if (!_householdId) return;
+  const householdId = _householdId;
+
+  const item = itemsStore$.items[itemId].get();
+  if (!item?.images || item.images.length === 0) return;
+
+  const pendingImages = item.images.filter(img => !img.downloadUrl && img.localUri);
+  if (pendingImages.length === 0) return;
+
+  console.log('[itemsStore] Uploading', pendingImages.length, 'images for item:', itemId);
+
+  Promise.all(
+    pendingImages.map(async (img) => {
+      try {
+        const downloadUrl = await imageStorage.uploadImage(householdId, img.id, img.localUri);
+        return { id: img.id, downloadUrl };
+      } catch (error) {
+        console.error('[itemsStore] Failed to upload image:', img.id, error);
+        return null;
+      }
+    })
+  ).then((results) => {
+    const uploaded = results.filter((r): r is { id: string; downloadUrl: string } => r !== null);
+    if (uploaded.length === 0) return;
+
+    // Re-read the item (it may have changed while uploading)
+    const currentItem = itemsStore$.items[itemId].get();
+    if (!currentItem?.images) return;
+
+    const updatedImages = currentItem.images.map(img => {
+      const result = uploaded.find(u => u.id === img.id);
+      return result ? { ...img, downloadUrl: result.downloadUrl } : img;
+    });
+
+    itemsStore$.items[itemId].set({ ...currentItem, images: updatedImages });
+    pushItemToFirestore({ ...currentItem, images: updatedImages });
+  });
+}
+
+/**
+ * Background download: for remote images that have downloadUrl but no local file.
+ * Downloads the image, saves locally, and updates localUri in Legend State only
+ * (does NOT push back to Firestore — localUri is device-specific).
+ */
+function downloadRemoteItemImages(itemId: string) {
+  const item = itemsStore$.items[itemId].get();
+  if (!item?.images || item.images.length === 0) return;
+
+  const needsDownload = item.images.filter(img => img.downloadUrl && !localImageExists(img.localUri));
+  if (needsDownload.length === 0) return;
+
+  console.log('[itemsStore] Downloading', needsDownload.length, 'remote images for item:', itemId);
+
+  for (const img of needsDownload) {
+    imageStorage.downloadImageToLocal(img.downloadUrl!).then((localUri) => {
+      // Re-read and update only the localUri
+      const currentItem = itemsStore$.items[itemId].get();
+      if (!currentItem?.images) return;
+
+      isRemoteUpdate.value = true;
+      try {
+        const updatedImages = currentItem.images.map(i =>
+          i.id === img.id ? { ...i, localUri } : i
+        );
+        itemsStore$.items[itemId].set({ ...currentItem, images: updatedImages });
+      } finally {
+        isRemoteUpdate.value = false;
+      }
+    }).catch((error) => {
+      console.error('[itemsStore] Failed to download remote image:', img.id, error);
+    });
+  }
+}
+
+/** Fire-and-forget delete of a single item from Firestore. */
+function deleteItemFromFirestore(id: string) {
+  if (_householdId && !isRemoteUpdate.value) {
+    firestoreSync.deleteDocument(_householdId, 'items', id).catch((error) => {
+      console.error('[itemsStore] Failed to delete item from Firestore:', id, error);
+    });
+  }
+}
+
+// Auto-save to AsyncStorage when store changes (unchanged from before)
 itemsStore$.onChange(() => {
   const data = itemsStore$.get();
   AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch((error) => {
@@ -102,6 +241,8 @@ export const itemsStoreHelpers = {
   addItem: (item: StoredItem) => {
     try {
       itemsStore$.items[item.id].set(item);
+      pushItemToFirestore(item);
+      uploadItemImages(item.id);
 
       // Schedule notification if item has deletableDate
       if (item.deletableDate) {
@@ -138,6 +279,8 @@ export const itemsStoreHelpers = {
         ...updates,
       };
       itemsStore$.items[id].set(updatedItem);
+      pushItemToFirestore(updatedItem);
+      uploadItemImages(id);
 
       // Handle notification scheduling based on deletableDate changes
       if ('deletableDate' in updates) {
@@ -164,10 +307,12 @@ export const itemsStoreHelpers = {
   markAsDeleted: (id: string) => {
     const currentItem = itemsStore$.items[id].get();
     if (currentItem) {
-      itemsStore$.items[id].set({
+      const deletedItem = {
         ...currentItem,
         deletedAt: new Date().toISOString(),
-      });
+      };
+      itemsStore$.items[id].set(deletedItem);
+      pushItemToFirestore(deletedItem);
 
       // Cancel notification for deleted item
       cancelItemNotification(id).catch((error) => {
@@ -208,6 +353,7 @@ export const itemsStoreHelpers = {
     }
 
     itemsStore$.items[id].delete();
+    deleteItemFromFirestore(id);
   },
 
   // Clear all items
@@ -224,10 +370,9 @@ export const itemsStoreHelpers = {
   toggleRetired: (id: string) => {
     const currentItem = itemsStore$.items[id].get();
     if (currentItem) {
-      itemsStore$.items[id].set({
-        ...currentItem,
-        retired: !currentItem.retired,
-      });
+      const updated = { ...currentItem, retired: !currentItem.retired };
+      itemsStore$.items[id].set(updated);
+      pushItemToFirestore(updated);
     }
   },
 
@@ -235,10 +380,9 @@ export const itemsStoreHelpers = {
   incrementQuantity: (id: string) => {
     const currentItem = itemsStore$.items[id].get();
     if (currentItem) {
-      itemsStore$.items[id].set({
-        ...currentItem,
-        quantity: currentItem.quantity + 1,
-      });
+      const updated = { ...currentItem, quantity: currentItem.quantity + 1 };
+      itemsStore$.items[id].set(updated);
+      pushItemToFirestore(updated);
     }
   },
 
@@ -246,10 +390,9 @@ export const itemsStoreHelpers = {
   decrementQuantity: (id: string) => {
     const currentItem = itemsStore$.items[id].get();
     if (currentItem && currentItem.quantity > 0) {
-      itemsStore$.items[id].set({
-        ...currentItem,
-        quantity: currentItem.quantity - 1,
-      });
+      const updated = { ...currentItem, quantity: currentItem.quantity - 1 };
+      itemsStore$.items[id].set(updated);
+      pushItemToFirestore(updated);
     }
   },
 
@@ -257,10 +400,9 @@ export const itemsStoreHelpers = {
   setQuantity: (id: string, quantity: number) => {
     const currentItem = itemsStore$.items[id].get();
     if (currentItem) {
-      itemsStore$.items[id].set({
-        ...currentItem,
-        quantity: Math.max(0, quantity), // Ensure non-negative
-      });
+      const updated = { ...currentItem, quantity: Math.max(0, quantity) };
+      itemsStore$.items[id].set(updated);
+      pushItemToFirestore(updated);
     }
   },
 };

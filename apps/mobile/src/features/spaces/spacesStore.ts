@@ -5,12 +5,14 @@
 
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert } from 'react-native';
 import { deleteImageFile } from '../../shared/lib/image-operations';
 import { logStorageError, logImageError } from '../../shared/lib/error-logging';
 import { logger } from '../../shared/lib/file-logger';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
+import { imageStorage, localImageExists } from '../../shared/lib/firebase-image-storage';
 import { migrateSpaceImage } from '../migration/types';
+import { isRemoteUpdate, firestoreSync } from '../../shared/lib/firestore-sync';
+import type { RemoteChange } from '../../shared/lib/firestore-sync';
 
 export interface StoredSpace {
   id: string;
@@ -68,21 +70,6 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
         };
       }
       spacesStore$.set({ spaces: migratedSpaces });
-
-      // DEBUG: Show migration result (remove after verifying)
-      const migratedList = Object.values(migratedSpaces);
-      const withImages = migratedList.filter((s) => s.image || s.statusImage);
-      const sample = withImages.slice(0, 2).map((s) => ({
-        name: s.name,
-        image: s.image,
-        statusImage: s.statusImage,
-      }));
-      if (withImages.length > 0) {
-        Alert.alert(
-          `Spaces Migration (${withImages.length}/${migratedList.length} with images)`,
-          JSON.stringify(sample, null, 2),
-        );
-      }
     } catch (error) {
       logger.error('[spacesStore] Failed to parse spaces from AsyncStorage', { error });
       logStorageError(error, 'load', 'spaces', {
@@ -94,28 +81,178 @@ AsyncStorage.getItem(STORAGE_KEY).then((data) => {
   }
 });
 
+// ─── Firestore sync wiring ──────────────────────────────────────
+
+/** Set by the sync initialization component when household is active. */
+let _householdId: string | null = null;
+
+export function setSpacesHouseholdId(id: string | null) {
+  _householdId = id;
+}
+
+/** Called by the sync component when remote changes arrive from Firestore. */
+export function applyRemoteSpaceChanges(changes: RemoteChange<StoredSpace>[]) {
+  isRemoteUpdate.value = true;
+  try {
+    for (const change of changes) {
+      if (change.type === 'removed') {
+        spacesStore$.spaces[change.docId].delete();
+      } else {
+        const remoteSpace = change.data!;
+        const localSpace = spacesStore$.spaces[change.docId].get();
+
+        // Preserve localUri from our device if we already have the image locally
+        if (remoteSpace.image && localSpace?.image?.id === remoteSpace.image.id && localImageExists(localSpace.image.localUri)) {
+          remoteSpace.image = { ...remoteSpace.image, localUri: localSpace.image.localUri };
+        }
+        if (remoteSpace.statusImage && localSpace?.statusImage?.id === remoteSpace.statusImage.id && localImageExists(localSpace.statusImage.localUri)) {
+          remoteSpace.statusImage = { ...remoteSpace.statusImage, localUri: localSpace.statusImage.localUri };
+        }
+
+        spacesStore$.spaces[change.docId].set(remoteSpace);
+      }
+    }
+  } finally {
+    isRemoteUpdate.value = false;
+  }
+
+  // After applying remote changes, download any images we don't have locally
+  for (const change of changes) {
+    if (change.type !== 'removed') {
+      downloadRemoteSpaceImages(change.docId);
+    }
+  }
+}
+
+/** Strip localUri from a single ImageRef before pushing to Firestore. */
+function stripImageLocalUri(img?: ImageRef): ImageRef | undefined {
+  if (!img) return undefined;
+  return { id: img.id, localUri: '', downloadUrl: img.downloadUrl };
+}
+
+/** Fire-and-forget push of a single space to Firestore. */
+function pushSpaceToFirestore(space: StoredSpace) {
+  if (_householdId && !isRemoteUpdate.value) {
+    const firestoreSpace = {
+      ...space,
+      image: stripImageLocalUri(space.image),
+      statusImage: stripImageLocalUri(space.statusImage),
+    };
+    firestoreSync.pushDocument(_householdId, 'spaces', space.id, firestoreSpace).catch((error) => {
+      console.error('[spacesStore] Failed to push space to Firestore:', space.id, error);
+    });
+  }
+}
+
+/** Fire-and-forget delete of a single space from Firestore. */
+function deleteSpaceFromFirestore(id: string) {
+  if (_householdId && !isRemoteUpdate.value) {
+    firestoreSync.deleteDocument(_householdId, 'spaces', id).catch((error) => {
+      console.error('[spacesStore] Failed to delete space from Firestore:', id, error);
+    });
+  }
+}
+
+/**
+ * Background upload: uploads space images that don't have a downloadUrl yet.
+ * After upload, updates the space locally and pushes to Firestore.
+ */
+function uploadSpaceImages(spaceId: string) {
+  if (!_householdId) return;
+  const householdId = _householdId;
+
+  const space = spacesStore$.spaces[spaceId].get();
+  if (!space) return;
+
+  const toUpload: { field: 'image' | 'statusImage'; img: ImageRef }[] = [];
+  if (space.image && !space.image.downloadUrl && space.image.localUri) {
+    toUpload.push({ field: 'image', img: space.image });
+  }
+  if (space.statusImage && !space.statusImage.downloadUrl && space.statusImage.localUri) {
+    toUpload.push({ field: 'statusImage', img: space.statusImage });
+  }
+  if (toUpload.length === 0) return;
+
+  console.log('[spacesStore] Uploading', toUpload.length, 'images for space:', spaceId);
+
+  Promise.all(
+    toUpload.map(async ({ field, img }) => {
+      try {
+        const downloadUrl = await imageStorage.uploadImage(householdId, img.id, img.localUri);
+        return { field, id: img.id, downloadUrl };
+      } catch (error) {
+        console.error('[spacesStore] Failed to upload space image:', img.id, error);
+        return null;
+      }
+    })
+  ).then((results) => {
+    const uploaded = results.filter((r): r is { field: 'image' | 'statusImage'; id: string; downloadUrl: string } => r !== null);
+    if (uploaded.length === 0) return;
+
+    const currentSpace = spacesStore$.spaces[spaceId].get();
+    if (!currentSpace) return;
+
+    const updates: Partial<StoredSpace> = {};
+    for (const { field, id, downloadUrl } of uploaded) {
+      const current = currentSpace[field];
+      if (current && current.id === id) {
+        updates[field] = { ...current, downloadUrl };
+      }
+    }
+
+    const updatedSpace = { ...currentSpace, ...updates };
+    spacesStore$.spaces[spaceId].set(updatedSpace);
+    pushSpaceToFirestore(updatedSpace);
+  });
+}
+
+/**
+ * Background download: for remote space images that have downloadUrl but no local file.
+ */
+function downloadRemoteSpaceImages(spaceId: string) {
+  const space = spacesStore$.spaces[spaceId].get();
+  if (!space) return;
+
+  const toDownload: { field: 'image' | 'statusImage'; img: ImageRef }[] = [];
+  if (space.image?.downloadUrl && !localImageExists(space.image.localUri)) {
+    toDownload.push({ field: 'image', img: space.image });
+  }
+  if (space.statusImage?.downloadUrl && !localImageExists(space.statusImage.localUri)) {
+    toDownload.push({ field: 'statusImage', img: space.statusImage });
+  }
+  if (toDownload.length === 0) return;
+
+  console.log('[spacesStore] Downloading', toDownload.length, 'remote images for space:', spaceId);
+
+  for (const { field, img } of toDownload) {
+    imageStorage.downloadImageToLocal(img.downloadUrl!).then((localUri) => {
+      const currentSpace = spacesStore$.spaces[spaceId].get();
+      if (!currentSpace) return;
+
+      const currentImg = currentSpace[field];
+      if (!currentImg || currentImg.id !== img.id) return;
+
+      isRemoteUpdate.value = true;
+      try {
+        spacesStore$.spaces[spaceId].set({
+          ...currentSpace,
+          [field]: { ...currentImg, localUri },
+        });
+      } finally {
+        isRemoteUpdate.value = false;
+      }
+    }).catch((error) => {
+      console.error('[spacesStore] Failed to download remote image:', img.id, error);
+    });
+  }
+}
+
 // Auto-save to AsyncStorage when store changes
 spacesStore$.onChange(() => {
   const data = spacesStore$.get();
-  const spaceCount = Object.keys(data.spaces).length;
-  const spacesWithImages = Object.values(data.spaces).filter(s => s.image).length;
-
-  logger.info('[spacesStore] Saving spaces to AsyncStorage', {
-    totalSpaces: spaceCount,
-    spacesWithImages,
-    spaces: Object.values(data.spaces).map(s => ({
-      id: s.id,
-      visibleId: s.visibleId,
-      name: s.name,
-      hasImage: !!s.image,
-      imageUri: s.image,
-    })),
-  });
-
   AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data)).catch((error) => {
-    logger.error('[spacesStore] Failed to save spaces to AsyncStorage', { error, spaceCount });
     logStorageError(error, 'save', 'spaces', {
-      context: { storageKey: STORAGE_KEY, spaceCount },
+      context: { storageKey: STORAGE_KEY, spaceCount: Object.keys(data.spaces).length },
     });
   });
 });
@@ -125,6 +262,8 @@ export const spacesStoreHelpers = {
   // Add a new space to the store
   addSpace: (space: StoredSpace) => {
     spacesStore$.spaces[space.id].set(space);
+    pushSpaceToFirestore(space);
+    uploadSpaceImages(space.id);
   },
 
   // Get all spaces as an array
@@ -141,10 +280,10 @@ export const spacesStoreHelpers = {
   updateSpace: (id: string, updates: Partial<Omit<StoredSpace, 'id' | 'createdAt'>>) => {
     const currentSpace = spacesStore$.spaces[id].get();
     if (currentSpace) {
-      spacesStore$.spaces[id].set({
-        ...currentSpace,
-        ...updates,
-      });
+      const updated = { ...currentSpace, ...updates };
+      spacesStore$.spaces[id].set(updated);
+      pushSpaceToFirestore(updated);
+      uploadSpaceImages(id);
     }
   },
 
@@ -152,10 +291,12 @@ export const spacesStoreHelpers = {
   markAsDeleted: (id: string) => {
     const currentSpace = spacesStore$.spaces[id].get();
     if (currentSpace) {
-      spacesStore$.spaces[id].set({
+      const deletedSpace = {
         ...currentSpace,
         deletedAt: new Date().toISOString(),
-      });
+      };
+      spacesStore$.spaces[id].set(deletedSpace);
+      pushSpaceToFirestore(deletedSpace);
 
       // Clean up image files from filesystem
       if (currentSpace.image) {
@@ -198,6 +339,7 @@ export const spacesStoreHelpers = {
     }
 
     spacesStore$.spaces[id].delete();
+    deleteSpaceFromFirestore(id);
   },
 
   // Clear all spaces

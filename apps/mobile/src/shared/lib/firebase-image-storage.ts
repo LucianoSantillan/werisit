@@ -1,6 +1,5 @@
 /**
- * Firebase Image Storage Service — Types & Contracts
- * Skeleton only. No implementation.
+ * Firebase Image Storage Service — Types, Contracts & Implementation
  *
  * Images are always LOCAL-FIRST:
  *   - The app always displays images from local file:// URIs (fast, no network)
@@ -25,6 +24,15 @@
  *   added, deleted, or replaced. IDs let us diff properly and avoid re-downloading
  *   images we already have.
  */
+
+import {
+  ref,
+  uploadBytesResumable,
+  getDownloadURL,
+  deleteObject,
+} from 'firebase/storage';
+import { File, Directory, Paths } from 'expo-file-system';
+import { storage } from './firebase';
 
 // ─── Types ─────────────────────────────────────────────────────
 
@@ -59,7 +67,7 @@ export interface FirebaseImageStorageService {
    * Upload a local image to Firebase Storage (background, fire-and-forget).
    * Returns the download URL to be stored alongside the localUri in Firestore.
    */
-  uploadImage(householdId: string, localUri: string): Promise<string>;
+  uploadImage(householdId: string, imageId: string, localUri: string): Promise<string>;
 
   /**
    * Download a remote image to local filesystem.
@@ -73,10 +81,89 @@ export interface FirebaseImageStorageService {
    * Delete an image from Firebase Storage.
    * Called when an item/space image is removed or the item is hard-deleted.
    */
-  deleteImage(downloadUrl: string): Promise<void>;
+  deleteImage(storagePath: string): Promise<void>;
+}
 
-  /**
-   * Delete multiple images from Firebase Storage at once.
-   */
-  deleteImages(downloadUrls: string[]): Promise<void>;
+// ─── Implementation ────────────────────────────────────────────
+
+class FirebaseImageStorageServiceImpl implements FirebaseImageStorageService {
+
+  async uploadImage(householdId: string, imageId: string, localUri: string): Promise<string> {
+    const storagePath = `households/${householdId}/images/${imageId}.jpg`;
+    console.log('[imageStorage] Uploading image:', { storagePath, localUri });
+
+    // Convert local file to blob via fetch — most reliable approach on React Native
+    const response = await fetch(localUri);
+    const blob = await response.blob();
+
+    const storageRef = ref(storage, storagePath);
+    await uploadBytesResumable(storageRef, blob, { contentType: 'image/jpeg' });
+
+    const downloadUrl = await getDownloadURL(storageRef);
+    console.log('[imageStorage] Upload complete:', { storagePath, downloadUrl });
+    return downloadUrl;
+  }
+
+  async downloadImageToLocal(downloadUrl: string): Promise<string> {
+    console.log('[imageStorage] Downloading image:', downloadUrl);
+
+    // Ensure images directory exists
+    const imagesDir = new Directory(Paths.document, 'images');
+    if (!imagesDir.exists) {
+      imagesDir.create();
+    }
+
+    const filename = `${Date.now()}_${Math.random().toString(36).substring(7)}.jpg`;
+    const destFile = new File(imagesDir, filename);
+
+    // Fetch the image from Firebase Storage URL
+    const response = await fetch(downloadUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to download image: ${response.status} ${response.statusText}`);
+    }
+
+    const arrayBuffer = await response.arrayBuffer();
+    destFile.write(new Uint8Array(arrayBuffer));
+
+    console.log('[imageStorage] Downloaded to:', destFile.uri);
+    return destFile.uri;
+  }
+
+  async deleteImage(storagePath: string): Promise<void> {
+    try {
+      console.log('[imageStorage] Deleting image:', storagePath);
+      const storageRef = ref(storage, storagePath);
+      await deleteObject(storageRef);
+      console.log('[imageStorage] Deleted successfully');
+    } catch (error: any) {
+      // Ignore "object not found" — already deleted
+      if (error?.code === 'storage/object-not-found') {
+        console.log('[imageStorage] Image already deleted');
+        return;
+      }
+      throw error;
+    }
+  }
+}
+
+/** Singleton instance used throughout the app. */
+export const imageStorage: FirebaseImageStorageService = new FirebaseImageStorageServiceImpl();
+
+// ─── Helper: get storage path from imageRef for deletion ───────
+
+/** Builds the Firebase Storage path for an image. */
+export function getImageStoragePath(householdId: string, imageId: string): string {
+  return `households/${householdId}/images/${imageId}.jpg`;
+}
+
+// ─── Helper: check if a local file exists ──────────────────────
+
+export function localImageExists(localUri: string): boolean {
+  try {
+    if (!localUri) return false;
+    const file = new File(localUri);
+    return file.exists;
+  } catch {
+    return false;
+  }
 }

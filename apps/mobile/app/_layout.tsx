@@ -7,6 +7,7 @@ import { requestNotificationPermissions } from '../src/features/notifications';
 import { AlertProvider } from '../src/shared/contexts/AlertContext';
 import { AuthProvider, useAuth } from '../src/features/auth';
 import { HouseholdProvider, useHousehold } from '../src/features/household';
+import { FirestoreSync } from '../src/features/sync/FirestoreSync';
 import { useFakeDataPrompt } from '../src/dev-utils/useFakeDataPrompt';
 
 // Configure UUID generator for the shared package
@@ -89,6 +90,7 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <HouseholdProvider>
+        <FirestoreSync />
         <AlertProvider>
           <AppGate />
         </AlertProvider>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
-import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
+import { StoredItem } from '../../features/items/itemsStore';
 import { logger } from '../../shared/lib/file-logger';
 import { LocationHierarchyModal } from '../location-hierarchy-modal/LocationHierarchyModal';
 import { getLocationHierarchy } from '../../shared/lib/location-helpers';
@@ -109,19 +109,8 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
                     isFileNotFound,
                   });
 
-                  // Only remove the image if the file doesn't exist (not for temporary errors)
-                  if (isFileNotFound) {
-                    logger.info('[ItemCard] Removing missing image from database', {
-                      itemId: item.id,
-                      itemName: item.name,
-                    });
-
-                    // Remove the broken image from the images array
-                    const updatedImages = item.images!.filter((_, index) => index !== 0);
-                    itemsStoreHelpers.updateItem(item.id, {
-                      images: updatedImages.length > 0 ? updatedImages : undefined,
-                    });
-                  }
+                  // If image has a downloadUrl, it exists in Firebase Storage
+                  // and will be downloaded by the image sync service — don't remove it.
                 }}
               />
             </TouchableOpacity>

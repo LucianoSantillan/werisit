@@ -1,5 +1,5 @@
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
-import { StoredSpace, spacesStoreHelpers } from '../../features/spaces/spacesStore';
+import { StoredSpace } from '../../features/spaces/spacesStore';
 import { logger } from '../../shared/lib/file-logger';
 import { useEffect } from 'react';
 import { HighlightedText } from '../../shared/components/HighlightedText';
@@ -40,24 +40,16 @@ export function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onIma
                 style={styles.circleImage}
                 onError={(error) => {
                   const errorMessage = error.nativeEvent.error?.toString() || '';
-                  const isFileNotFound = errorMessage.includes('ENOENT') || errorMessage.includes('No such file or directory');
 
                   logger.error('[SpaceCard] Image failed to load', {
                     spaceId: space.id,
                     visibleId: space.visibleId,
                     imageUri: space.image?.localUri,
                     error: errorMessage,
-                    isFileNotFound,
                   });
 
-                  // Only clear the image if the file doesn't exist (not for temporary errors)
-                  if (isFileNotFound) {
-                    logger.info('[SpaceCard] Clearing missing image from database', {
-                      spaceId: space.id,
-                      visibleId: space.visibleId,
-                    });
-                    spacesStoreHelpers.updateSpace(space.id, { image: undefined });
-                  }
+                  // If image has a downloadUrl, it may exist on another device
+                  // and will be downloaded by the image sync service — don't remove it.
                 }}
                 onLoad={() => {
                   logger.info('[SpaceCard] Image loaded successfully', {

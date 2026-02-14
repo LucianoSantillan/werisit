@@ -8,7 +8,7 @@ console.log('Not refreshing screen??? Open and close de app!!');
 const child = spawn('expo', ['run:android', '--variant', 'debug', '--device'], {
   env: {
     ...process.env,
-    RCT_METRO_PORT: '8082',
+    RCT_METRO_PORT: '8081',
     APP_VARIANT: 'debug'
   },
   stdio: 'inherit',
