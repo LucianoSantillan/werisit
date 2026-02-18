@@ -2,6 +2,7 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
+import * as Sentry from '@sentry/react-native';
 import { setUUIDGenerator } from '@fordevreason/shared';
 import { requestNotificationPermissions } from '../src/features/notifications';
 import { AlertProvider } from '../src/shared/contexts/AlertContext';
@@ -79,6 +80,10 @@ function AppGate() {
 export default function RootLayout() {
   // Prompt for fake data population in development mode
   // useFakeDataPrompt();
+
+  useEffect(() => {
+    Sentry.captureMessage('App started', { level: 'info' });
+  }, []);
 
   useEffect(() => {
     // Request notification permissions on app start

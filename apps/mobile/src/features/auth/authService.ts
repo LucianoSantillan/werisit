@@ -5,6 +5,7 @@ import {
   onAuthStateChanged as firebaseOnAuthStateChanged,
 } from 'firebase/auth';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import * as Sentry from '@sentry/react-native';
 import { auth } from '../../shared/lib/firebase';
 import type { AuthUser } from './types';
 
@@ -24,16 +25,31 @@ export const authService = {
   },
 
   async signInWithGoogle(): Promise<AuthUser> {
-    await GoogleSignin.hasPlayServices();
-    const response = await GoogleSignin.signIn();
+    try {
+      await GoogleSignin.hasPlayServices();
+      const response = await GoogleSignin.signIn();
 
-    if (!response.data?.idToken) {
-      throw new Error('Google Sign-In failed: no ID token returned');
+      if (!response.data?.idToken) {
+        const err = new Error('Google Sign-In failed: no ID token returned');
+        Sentry.captureMessage('Google Sign-In failed: no ID token returned', { level: 'error' });
+        Sentry.captureException(err);
+        throw err;
+      }
+
+      const credential = GoogleAuthProvider.credential(response.data.idToken);
+      const result = await signInWithCredential(auth, credential);
+      return toAuthUser(result.user);
+    } catch (error) {
+      Sentry.captureMessage('Google Sign-In failure', {
+        level: 'error',
+        extra: {
+          code: (error as { code?: string })?.code,
+          message: (error as Error)?.message,
+        },
+      });
+      Sentry.captureException(error);
+      throw error;
     }
-
-    const credential = GoogleAuthProvider.credential(response.data.idToken);
-    const result = await signInWithCredential(auth, credential);
-    return toAuthUser(result.user);
   },
 
   async signOut(): Promise<void> {
