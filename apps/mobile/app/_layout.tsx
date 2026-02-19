@@ -83,6 +83,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     Sentry.captureMessage('App started', { level: 'info' });
+    // Flush so the event is sent immediately (helps confirm Sentry is receiving)
+    Sentry.flush().catch(() => {});
   }, []);
 
   useEffect(() => {
