@@ -1,3 +1,6 @@
+// Initialize Sentry first (expo-router/entry does not run index.ts, so we load it here)
+import '../config/sentry';
+
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';

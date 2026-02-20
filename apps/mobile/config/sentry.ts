@@ -3,10 +3,9 @@ import { SENTRY_DSN } from '@env';
 
 // To get your DSN:
 // 1. Go to https://sentry.io
-// 2. Create a free account
-// 3. Create a new React Native project
-// 4. Copy the DSN from the project settings
-// 5. Add it to your .env file as SENTRY_DSN
+// 2. Create a new React Native project
+// 3. Copy the DSN from Project Settings → Client Keys
+// 4. Add SENTRY_DSN=... to apps/mobile/.env and rebuild
 
 const PLACEHOLDER_DSN = 'https://placeholder@placeholder.ingest.sentry.io/placeholder';
 
@@ -18,22 +17,34 @@ function isValidDsn(dsn: string | undefined): boolean {
 }
 
 const dsn = (SENTRY_DSN ?? '').trim() || PLACEHOLDER_DSN;
+const valid = isValidDsn(dsn);
 
-if (isValidDsn(dsn)) {
+// Always log so you can see this in Metro terminal (dev) or: adb logcat | grep -i sentry (release)
+const dsnDefined = typeof SENTRY_DSN === 'string' && SENTRY_DSN.trim().length > 0;
+console.warn(
+  `[Sentry] config loaded. DSN defined: ${dsnDefined}, DSN valid: ${valid}, __DEV__: ${__DEV__}. ` +
+    (valid ? 'Initializing.' : 'Not initializing – check .env and rebuild.')
+);
+
+// Sentry runs in both development and release. __DEV__ only sets the environment tag and debug logging.
+if (valid) {
   Sentry.init({
     dsn,
     tracesSampleRate: 1.0,
     enabled: true,
     environment: __DEV__ ? 'development' : 'production',
-    // Set to true to see Sentry transport logs in Metro/device console (confirm events are sent)
-    debug: true,
+    debug: __DEV__, // Verbose transport logs only in dev; release still sends all events
   });
-} else {
+  Sentry.captureMessage('Sentry initialized', { level: 'info' });
+  Sentry.flush().catch(() => {});
   if (__DEV__) {
-    console.warn(
-      '[Sentry] Not initializing: invalid or missing SENTRY_DSN in .env. ' +
-        'Add your DSN from sentry.io → Project Settings → Client Keys. ' +
-        'For release builds, rebuild after changing .env.'
-    );
+    console.log('[Sentry] Initialized. Events in Sentry → Discover (filter by level:info or message).');
   }
+} else {
+  const raw = typeof SENTRY_DSN === 'string' ? SENTRY_DSN.trim() : String(SENTRY_DSN);
+  console.warn(
+    '[Sentry] Not initializing: invalid or missing SENTRY_DSN in .env. ' +
+      `Got: ${raw ? `${raw.slice(0, 30)}...` : '(empty)'}. ` +
+      'Add your DSN from sentry.io → Project Settings → Client Keys. Rebuild after changing .env.'
+  );
 }
