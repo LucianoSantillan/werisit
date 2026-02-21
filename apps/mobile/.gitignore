@@ -41,5 +41,6 @@ yarn-error.*
 /ios
 /android
 
-# test screenshots
+# test screenshots (do not ignore app assets - needed for EAS prebuild)
 *.png
+!assets/*.png

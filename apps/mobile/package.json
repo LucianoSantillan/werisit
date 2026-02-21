@@ -3,6 +3,8 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "scripts": {
+    "eas-build-pre-install": "cd ../.. && npm ci --legacy-peer-deps",
+    "postinstall": "cd ../.. && npm run build --workspace=@fordevreason/shared 2>/dev/null || true",
     "android:debug:device": "node scripts/android-debug-device.js",
     "android:debug:emulator": "node scripts/android-debug-emulator.js",
     "android:debug:physical": "node scripts/android-debug-physical.js",
@@ -19,6 +21,7 @@
     "android:release:install": "APP_VARIANT=release adb install -r android/app/build/outputs/apk/release/app-release.apk",
     "android:release:prebuild-build-install": "APP_VARIANT=release echo '\nℹ️  Building RELEASE app with prebuild...\n⚠️  Use this when:\n   - Switching from debug to release\n   - After dependency changes\n   - After app.config.js changes\n' && npm run android:release:prebuild && npm run android:release:build && npm run android:release:install",
     "android:release:build-install": "APP_VARIANT=release echo '\nℹ️  Building RELEASE app...\n⚠️  Switching from debug? Run: npm run android:release:prebuild-build-install\n' && npm run android:release:build && npm run android:release:install",
+    "android:release:eas": "eas build --profile production --platform android",
     "test:e2e": "./run-tests.sh",
     "test:e2e:single": "./run-tests.sh --test",
     "test:e2e:skip-build": "./run-tests.sh --skip-build",
