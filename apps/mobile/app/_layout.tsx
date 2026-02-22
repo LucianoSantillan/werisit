@@ -8,6 +8,7 @@ import * as Crypto from 'expo-crypto';
 import * as Sentry from '@sentry/react-native';
 import { setUUIDGenerator } from '@fordevreason/shared';
 import { requestNotificationPermissions } from '../src/features/notifications';
+import { log } from '../src/shared/lib/error-logging';
 import { AlertProvider } from '../src/shared/contexts/AlertContext';
 import { AuthProvider, useAuth } from '../src/features/auth';
 import { HouseholdProvider, useHousehold } from '../src/features/household';
@@ -29,8 +30,7 @@ class RootErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('[RootLayout] Error boundary:', error?.message, error?.stack, errorInfo.componentStack);
-    Sentry.captureException(error, { extra: { componentStack: errorInfo.componentStack } });
+    log.error(error, '[RootLayout] Error boundary', { extra: { componentStack: errorInfo.componentStack } });
   }
 
   render() {
@@ -122,8 +122,7 @@ export default function RootLayout() {
   useEffect(() => {
     // Request notification permissions on app start
     requestNotificationPermissions().catch((error) => {
-      console.error('Failed to request notification permissions:', error);
-      Sentry.captureException(error);
+      log.error(error, 'Failed to request notification permissions');
     });
   }, []);
 

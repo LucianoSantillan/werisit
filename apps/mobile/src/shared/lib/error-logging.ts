@@ -18,41 +18,60 @@ export interface ErrorTags {
 
 export interface LogErrorOptions {
   context?: ErrorContext;
+  /** Passed to Sentry as extra (arbitrary key-value context) */
+  extra?: Record<string, unknown>;
   tags?: ErrorTags;
   level?: Sentry.SeverityLevel;
   fingerprint?: string[];
+  /** Full Sentry contexts (e.g. { itemForm: {...} }) - merged with context if both provided */
+  contexts?: Record<string, Record<string, unknown>>;
 }
 
 /**
- * Log an error to Sentry with optional context and tags
- * Also logs to console.error for development debugging
+ * Single entry point for errors: logs to console.error and Sentry.captureException.
+ * Use this instead of calling console.error + Sentry.captureException separately.
+ *
+ * @param error - The error (Error instance or unknown)
+ * @param message - Optional message (defaults to error string)
+ * @param options - Optional Sentry context/tags/extra
  */
 export function logError(
   error: Error | unknown,
-  message: string,
+  message?: string,
   options?: LogErrorOptions
 ): void {
+  const msg = message ?? (error instanceof Error ? error.message : String(error));
+
   // Always log to console for development
-  console.error(message, error);
+  console.error(msg, error);
 
   // Convert unknown errors to Error objects
   const errorObj = error instanceof Error ? error : new Error(String(error));
 
+  // Build Sentry contexts: optional operation context + any custom contexts
+  const operationContext =
+    options?.context || message
+      ? { operation: { description: msg, ...(options?.context ?? {}) } }
+      : undefined;
+  const contexts = {
+    ...operationContext,
+    ...options?.contexts,
+  };
+
   // Capture to Sentry
   Sentry.captureException(errorObj, {
-    level: options?.level || 'error',
-    contexts: options?.context
-      ? {
-          operation: {
-            description: message,
-            ...options.context,
-          },
-        }
-      : undefined,
+    level: options?.level ?? 'error',
+    ...(Object.keys(contexts).length ? { contexts } : undefined),
+    extra: options?.extra,
     tags: options?.tags,
     fingerprint: options?.fingerprint,
   });
 }
+
+/** Unified logger: use log.error() for both console and Sentry */
+export const log = {
+  error: logError,
+};
 
 /**
  * Log a storage operation error

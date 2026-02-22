@@ -5,13 +5,12 @@
 
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Sentry from '@sentry/react-native';
 import {
   scheduleItemExpirationNotification,
   cancelItemNotification,
 } from '../notifications';
 import { deleteImageFiles } from '../../shared/lib/image-operations';
-import { logStorageError, logNotificationError, logImageError } from '../../shared/lib/error-logging';
+import { log, logStorageError, logNotificationError, logImageError } from '../../shared/lib/error-logging';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
 import { imageStorage, localImageExists } from '../../shared/lib/firebase-image-storage';
 import { migrateItemImages } from '../migration/types';
@@ -133,8 +132,7 @@ function pushItemToFirestore(item: StoredItem) {
   if (_householdId && !isRemoteUpdate.value) {
     const firestoreItem = { ...item, images: stripLocalUri(item.images) };
     firestoreSync.pushDocument(_householdId, 'items', item.id, firestoreItem).catch((error) => {
-      console.error('[itemsStore] Failed to push item to Firestore:', item.id, error);
-      Sentry.captureException(error, { extra: { itemId: item.id } });
+      log.error(error, `[itemsStore] Failed to push item to Firestore: ${item.id}`, { extra: { itemId: item.id } });
     });
   }
 }
@@ -161,8 +159,7 @@ function uploadItemImages(itemId: string) {
         const downloadUrl = await imageStorage.uploadImage(householdId, img.id, img.localUri);
         return { id: img.id, downloadUrl };
       } catch (error) {
-        console.error('[itemsStore] Failed to upload image:', img.id, error);
-        Sentry.captureException(error, { extra: { imageId: img.id } });
+        log.error(error, `[itemsStore] Failed to upload image: ${img.id}`, { extra: { imageId: img.id } });
         return null;
       }
     })
@@ -214,8 +211,7 @@ function downloadRemoteItemImages(itemId: string) {
         isRemoteUpdate.value = false;
       }
     }).catch((error) => {
-      console.error('[itemsStore] Failed to download remote image:', img.id, error);
-      Sentry.captureException(error, { extra: { imageId: img.id } });
+      log.error(error, `[itemsStore] Failed to download remote image: ${img.id}`, { extra: { imageId: img.id } });
     });
   }
 }
@@ -224,8 +220,7 @@ function downloadRemoteItemImages(itemId: string) {
 function deleteItemFromFirestore(id: string) {
   if (_householdId && !isRemoteUpdate.value) {
     firestoreSync.deleteDocument(_householdId, 'items', id).catch((error) => {
-      console.error('[itemsStore] Failed to delete item from Firestore:', id, error);
-      Sentry.captureException(error, { extra: { itemId: id } });
+      log.error(error, `[itemsStore] Failed to delete item from Firestore: ${id}`, { extra: { itemId: id } });
     });
   }
 }

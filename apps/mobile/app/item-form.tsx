@@ -2,7 +2,6 @@ import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState, useEffect } from 'react';
-import * as Sentry from '@sentry/react-native';
 import { Item } from '@fordevreason/shared';
 import * as Crypto from 'expo-crypto';
 import { itemsStoreHelpers } from '../src/features/items/itemsStore';
@@ -11,7 +10,7 @@ import { useImagePicker } from '../src/shared/hooks/useImagePicker';
 import { analyzeImageForItem } from '../src/features/ai-analysis/analyzeImage';
 import { parseDateString, formatDateToString, formatDateInput } from '../src/shared/utils/dateFormatting';
 import { AIExtraInfoModal } from '../src/widgets/item-form-modal/AIExtraInfoModal';
-import { logAIError } from '../src/shared/lib/error-logging';
+import { log, logAIError } from '../src/shared/lib/error-logging';
 import { useAlert } from '../src/shared/contexts/AlertContext';
 
 export default function ItemFormScreen() {
@@ -95,17 +94,14 @@ export default function ItemFormScreen() {
       }
 
     } catch (error) {
-      console.error('AI analysis error:', error);
-      Sentry.captureException(error, { extra: { screen: 'item-form', operation: 'AI analyze' } });
       logAIError(error, 'analyze', {
         context: {
           hasImage: !!imageUrl,
           operation: 'item analysis',
           extraInfoProvided: !!extraInfo
         },
-        tags: {
-          screen: 'item-form'
-        }
+        tags: { screen: 'item-form' },
+        extra: { screen: 'item-form', operation: 'AI analyze' },
       });
       Alert.alert(
         'AI Helper Failed',
@@ -240,11 +236,8 @@ export default function ItemFormScreen() {
         hasDeletableDate: !!deletableDate,
       };
 
-      // Log to Sentry with context
-      Sentry.captureException(error, {
-        contexts: {
-          itemForm: errorContext,
-        },
+      log.error(error, 'Error saving item', {
+        contexts: { itemForm: errorContext },
         tags: {
           screen: 'item-form',
           action: 'save',
@@ -253,8 +246,6 @@ export default function ItemFormScreen() {
       });
 
       Alert.alert('Error', `${isEditMode ? 'Failed to update item' : 'Failed to create item'}: ${errorMessage}`);
-      console.error('Error saving item:', error);
-      console.error('Error context:', errorContext);
       return false;
     }
   };

@@ -5,6 +5,7 @@ import { getStorage } from 'firebase/storage';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sentry from '@sentry/react-native';
+import { log } from './error-logging';
 import {
   FIREBASE_API_KEY,
   FIREBASE_AUTH_DOMAIN,
@@ -69,8 +70,7 @@ function initFirebase() {
       offlineAccess: true,
     });
   } catch (e) {
-    console.error('[Firebase] GoogleSignin.configure failed:', e);
-    Sentry.captureException(e);
+    log.error(e, '[Firebase] GoogleSignin.configure failed');
     throw e;
   }
 
@@ -89,8 +89,7 @@ try {
   db = inited.dbInstance;
   storage = inited.storageInstance;
 } catch (e) {
-  console.error('[Firebase] Init failed. Check that .env (or EAS env) has FIREBASE_* and GOOGLE_WEB_CLIENT_ID.', e);
-  Sentry.captureException(e);
+  log.error(e, '[Firebase] Init failed. Check that .env (or EAS env) has FIREBASE_* and GOOGLE_WEB_CLIENT_ID.');
   throw e;
 }
 

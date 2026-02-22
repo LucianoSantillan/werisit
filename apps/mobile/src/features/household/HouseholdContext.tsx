@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
-import * as Sentry from '@sentry/react-native';
+import { log } from '../../shared/lib/error-logging';
 import { householdService } from './householdService';
 import { useAuth } from '../auth';
 import type { Household, HouseholdState } from './types';
@@ -46,8 +46,7 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
           setState({ household: null, status: 'none' });
         }
       } catch (error) {
-        console.error('Failed to fetch household:', error);
-        Sentry.captureException(error);
+        log.error(error, 'Failed to fetch household');
         setState({ household: null, status: 'none' });
       }
     })();

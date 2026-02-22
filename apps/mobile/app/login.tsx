@@ -8,7 +8,7 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import * as Sentry from '@sentry/react-native';
+import { log } from '../src/shared/lib/error-logging';
 import { useAuth } from '../src/features/auth';
 
 export default function LoginScreen() {
@@ -23,8 +23,7 @@ export default function LoginScreen() {
       // User cancelled the sign-in flow
       if (error?.code === 'SIGN_IN_CANCELLED') return;
 
-      console.error('Google Sign-In error:', error);
-      Sentry.captureException(error);
+      log.error(error, 'Google Sign-In error');
       Alert.alert('Sign In Failed', 'Could not sign in with Google. Please try again.');
     } finally {
       setLoading(false);
