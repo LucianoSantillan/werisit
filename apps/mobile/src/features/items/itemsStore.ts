@@ -5,6 +5,7 @@
 
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Sentry from '@sentry/react-native';
 import {
   scheduleItemExpirationNotification,
   cancelItemNotification,
@@ -133,6 +134,7 @@ function pushItemToFirestore(item: StoredItem) {
     const firestoreItem = { ...item, images: stripLocalUri(item.images) };
     firestoreSync.pushDocument(_householdId, 'items', item.id, firestoreItem).catch((error) => {
       console.error('[itemsStore] Failed to push item to Firestore:', item.id, error);
+      Sentry.captureException(error, { extra: { itemId: item.id } });
     });
   }
 }
@@ -160,6 +162,7 @@ function uploadItemImages(itemId: string) {
         return { id: img.id, downloadUrl };
       } catch (error) {
         console.error('[itemsStore] Failed to upload image:', img.id, error);
+        Sentry.captureException(error, { extra: { imageId: img.id } });
         return null;
       }
     })
@@ -212,6 +215,7 @@ function downloadRemoteItemImages(itemId: string) {
       }
     }).catch((error) => {
       console.error('[itemsStore] Failed to download remote image:', img.id, error);
+      Sentry.captureException(error, { extra: { imageId: img.id } });
     });
   }
 }
@@ -221,6 +225,7 @@ function deleteItemFromFirestore(id: string) {
   if (_householdId && !isRemoteUpdate.value) {
     firestoreSync.deleteDocument(_householdId, 'items', id).catch((error) => {
       console.error('[itemsStore] Failed to delete item from Firestore:', id, error);
+      Sentry.captureException(error, { extra: { itemId: id } });
     });
   }
 }

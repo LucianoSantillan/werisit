@@ -11,6 +11,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as Sentry from '@sentry/react-native';
 import { useHousehold } from '../src/features/household';
 import { useAuth } from '../src/features/auth';
 
@@ -28,6 +29,7 @@ function CreateOrJoinView() {
       await createHousehold(name);
     } catch (error) {
       console.error('Failed to create household:', error);
+      Sentry.captureException(error);
       Alert.alert('Error', 'Could not create household. Please try again.');
     } finally {
       setLoading(false);
@@ -42,6 +44,7 @@ function CreateOrJoinView() {
       await joinHousehold(code);
     } catch (error: any) {
       console.error('Failed to join household:', error);
+      Sentry.captureException(error);
       const message = error?.message?.includes('No household found')
         ? 'Invalid invite code. Please check and try again.'
         : 'Could not join household. Please try again.';
@@ -134,6 +137,7 @@ function ActiveHouseholdView() {
       await regenerateInviteCode();
     } catch (error) {
       console.error('Failed to regenerate code:', error);
+      Sentry.captureException(error);
       Alert.alert('Error', 'Could not regenerate invite code.');
     } finally {
       setLoading(false);
@@ -155,6 +159,7 @@ function ActiveHouseholdView() {
               await leaveHousehold();
             } catch (error) {
               console.error('Failed to leave household:', error);
+              Sentry.captureException(error);
               Alert.alert('Error', 'Could not leave household.');
             } finally {
               setLoading(false);

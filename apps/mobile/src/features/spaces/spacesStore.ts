@@ -5,6 +5,7 @@
 
 import { observable } from '@legendapp/state';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Sentry from '@sentry/react-native';
 import { deleteImageFile } from '../../shared/lib/image-operations';
 import { logStorageError, logImageError } from '../../shared/lib/error-logging';
 import { logger } from '../../shared/lib/file-logger';
@@ -140,6 +141,7 @@ function pushSpaceToFirestore(space: StoredSpace) {
     };
     firestoreSync.pushDocument(_householdId, 'spaces', space.id, firestoreSpace).catch((error) => {
       console.error('[spacesStore] Failed to push space to Firestore:', space.id, error);
+      Sentry.captureException(error, { extra: { spaceId: space.id } });
     });
   }
 }
@@ -149,6 +151,7 @@ function deleteSpaceFromFirestore(id: string) {
   if (_householdId && !isRemoteUpdate.value) {
     firestoreSync.deleteDocument(_householdId, 'spaces', id).catch((error) => {
       console.error('[spacesStore] Failed to delete space from Firestore:', id, error);
+      Sentry.captureException(error, { extra: { spaceId: id } });
     });
   }
 }
@@ -182,6 +185,7 @@ function uploadSpaceImages(spaceId: string) {
         return { field, id: img.id, downloadUrl };
       } catch (error) {
         console.error('[spacesStore] Failed to upload space image:', img.id, error);
+        Sentry.captureException(error, { extra: { imageId: img.id } });
         return null;
       }
     })
@@ -243,6 +247,7 @@ function downloadRemoteSpaceImages(spaceId: string) {
       }
     }).catch((error) => {
       console.error('[spacesStore] Failed to download remote image:', img.id, error);
+      Sentry.captureException(error, { extra: { imageId: img.id } });
     });
   }
 }

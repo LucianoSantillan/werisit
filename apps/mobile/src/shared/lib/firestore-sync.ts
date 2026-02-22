@@ -34,6 +34,7 @@ import {
   deleteDoc,
   writeBatch,
 } from 'firebase/firestore';
+import * as Sentry from '@sentry/react-native';
 import { db } from './firebase';
 import type { StoredItem } from '../../features/items/itemsStore';
 import type { StoredSpace } from '../../features/spaces/spacesStore';
@@ -140,6 +141,7 @@ class FirestoreSyncServiceImpl implements FirestoreSyncService {
       }
     }, (error) => {
       console.error(`[firestoreSync] Snapshot error on ${col}:`, error);
+      Sentry.captureException(error, { extra: { collection: col } });
     });
 
     this.listeners.push(unsubscribe);

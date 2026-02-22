@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "scripts": {
-    "eas-build-pre-install": "cd ../.. && npm ci --legacy-peer-deps",
+    "eas-build-pre-install": "node scripts/eas-build-pre-install.js",
+    "eas-build-post-install": "node scripts/write-env-from-eas.js",
     "postinstall": "cd ../.. && npm run build --workspace=@fordevreason/shared 2>/dev/null || true",
     "android:debug:device": "node scripts/android-debug-device.js",
     "android:debug:emulator": "node scripts/android-debug-emulator.js",
@@ -32,6 +33,7 @@
     "logs:clear": "adb shell run-as com.anonymous.mobile.debug rm -rf files/logs/*.log",
     "logs:list": "adb shell run-as com.anonymous.mobile.debug ls -lh files/logs/",
     "logs:tail": "adb shell run-as com.anonymous.mobile.debug tail -f files/logs/app.log",
+    "logs:release:logcat": "adb logcat -c && echo 'Logcat cleared. Launch the RELEASE app (com.anonymous.mobile) on device/emulator now; crash will appear below.' && adb logcat *:E ReactNative:V ReactNativeJS:V AndroidRuntime:E | head -200",
     "android": "expo run:android",
     "ios": "expo run:ios"
   },

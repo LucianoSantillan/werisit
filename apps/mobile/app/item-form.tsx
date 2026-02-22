@@ -96,6 +96,7 @@ export default function ItemFormScreen() {
 
     } catch (error) {
       console.error('AI analysis error:', error);
+      Sentry.captureException(error, { extra: { screen: 'item-form', operation: 'AI analyze' } });
       logAIError(error, 'analyze', {
         context: {
           hasImage: !!imageUrl,

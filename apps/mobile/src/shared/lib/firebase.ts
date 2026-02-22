@@ -4,6 +4,7 @@ import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Sentry from '@sentry/react-native';
 import {
   FIREBASE_API_KEY,
   FIREBASE_AUTH_DOMAIN,
@@ -14,27 +15,84 @@ import {
   GOOGLE_WEB_CLIENT_ID,
 } from '@env';
 
-const firebaseConfig = {
-  apiKey: FIREBASE_API_KEY,
-  authDomain: FIREBASE_AUTH_DOMAIN,
-  projectId: FIREBASE_PROJECT_ID,
-  storageBucket: FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: FIREBASE_MESSAGING_SENDER_ID,
-  appId: FIREBASE_APP_ID,
-};
+const REQUIRED_ENV_KEYS = [
+  'FIREBASE_API_KEY',
+  'FIREBASE_PROJECT_ID',
+  'FIREBASE_APP_ID',
+  'GOOGLE_WEB_CLIENT_ID',
+] as const;
 
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+function getEnvCheck(): { ok: true } | { ok: false; missing: string[] } {
+  const env: Record<string, string | undefined> = {
+    FIREBASE_API_KEY,
+    FIREBASE_AUTH_DOMAIN,
+    FIREBASE_PROJECT_ID,
+    FIREBASE_STORAGE_BUCKET,
+    FIREBASE_MESSAGING_SENDER_ID,
+    FIREBASE_APP_ID,
+    GOOGLE_WEB_CLIENT_ID,
+  };
+  const missing = REQUIRED_ENV_KEYS.filter((k) => !env[k] || String(env[k]).trim() === '');
+  if (missing.length > 0) return { ok: false, missing: [...missing] };
+  return { ok: true };
+}
 
-export const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(AsyncStorage),
-});
+function initFirebase() {
+  const envCheck = getEnvCheck();
+  if (!envCheck.ok) {
+    const msg = `[Firebase] Missing or empty env in release build: ${envCheck.missing.join(', ')}. ` +
+      'For EAS: add these as EAS Secrets or env in eas.json and ensure .env is present at build time.';
+    console.error(msg);
+    Sentry.captureMessage(msg, { level: 'error' });
+    throw new Error(msg);
+  }
 
-export const db = getFirestore(app);
-export const storage = getStorage(app);
+  const firebaseConfig = {
+    apiKey: FIREBASE_API_KEY,
+    authDomain: FIREBASE_AUTH_DOMAIN,
+    projectId: FIREBASE_PROJECT_ID,
+    storageBucket: FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: FIREBASE_MESSAGING_SENDER_ID,
+    appId: FIREBASE_APP_ID,
+  };
 
-GoogleSignin.configure({
-  webClientId: GOOGLE_WEB_CLIENT_ID,
-  offlineAccess: true,
-});
+  const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+  const authInstance = initializeAuth(app, {
+    persistence: getReactNativePersistence(AsyncStorage),
+  });
+  const dbInstance = getFirestore(app);
+  const storageInstance = getStorage(app);
 
+  try {
+    GoogleSignin.configure({
+      webClientId: GOOGLE_WEB_CLIENT_ID,
+      offlineAccess: true,
+    });
+  } catch (e) {
+    console.error('[Firebase] GoogleSignin.configure failed:', e);
+    Sentry.captureException(e);
+    throw e;
+  }
+
+  return { app, authInstance, dbInstance, storageInstance };
+}
+
+let app: ReturnType<typeof getApps>[0];
+let auth: ReturnType<typeof initializeAuth>;
+let db: ReturnType<typeof getFirestore>;
+let storage: ReturnType<typeof getStorage>;
+
+try {
+  const inited = initFirebase();
+  app = inited.app;
+  auth = inited.authInstance;
+  db = inited.dbInstance;
+  storage = inited.storageInstance;
+} catch (e) {
+  console.error('[Firebase] Init failed. Check that .env (or EAS env) has FIREBASE_* and GOOGLE_WEB_CLIENT_ID.', e);
+  Sentry.captureException(e);
+  throw e;
+}
+
+export { auth, db, storage };
 export default app;

@@ -2,8 +2,8 @@
 import '../config/sentry';
 
 import { Stack, useRouter, useSegments } from 'expo-router';
-import { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import React, { Component, useEffect } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import * as Sentry from '@sentry/react-native';
 import { setUUIDGenerator } from '@fordevreason/shared';
@@ -16,6 +16,35 @@ import { useFakeDataPrompt } from '../src/dev-utils/useFakeDataPrompt';
 
 // Configure UUID generator for the shared package
 setUUIDGenerator(() => Crypto.randomUUID());
+
+/** Catches React errors so they appear in logcat and Sentry instead of closing the app */
+class RootErrorBoundary extends Component<
+  { children: React.ReactNode },
+  { error: Error | null }
+> {
+  state = { error: null as Error | null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
+    console.error('[RootLayout] Error boundary:', error?.message, error?.stack, errorInfo.componentStack);
+    Sentry.captureException(error, { extra: { componentStack: errorInfo.componentStack } });
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#f5f5f5' }}>
+          <Text style={{ color: '#c00', textAlign: 'center' }}>Something went wrong. Check logcat or Sentry.</Text>
+          <Text style={{ marginTop: 8, fontSize: 12, color: '#666' }}>{this.state.error.message}</Text>
+        </View>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function AppGate() {
   const { status: authStatus } = useAuth();
@@ -94,17 +123,20 @@ export default function RootLayout() {
     // Request notification permissions on app start
     requestNotificationPermissions().catch((error) => {
       console.error('Failed to request notification permissions:', error);
+      Sentry.captureException(error);
     });
   }, []);
 
   return (
-    <AuthProvider>
-      <HouseholdProvider>
-        <FirestoreSync />
-        <AlertProvider>
-          <AppGate />
-        </AlertProvider>
-      </HouseholdProvider>
-    </AuthProvider>
+    <RootErrorBoundary>
+      <AuthProvider>
+        <HouseholdProvider>
+          <FirestoreSync />
+          <AlertProvider>
+            <AppGate />
+          </AlertProvider>
+        </HouseholdProvider>
+      </AuthProvider>
+    </RootErrorBoundary>
   );
 }
