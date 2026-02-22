@@ -2,8 +2,8 @@
 import '../config/sentry';
 
 import { Stack, useRouter, useSegments } from 'expo-router';
-import React, { Component, useEffect } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import React, { Component, useEffect, useState } from 'react';
+import { ActivityIndicator, Text, View, TouchableOpacity, StyleSheet } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import * as Sentry from '@sentry/react-native';
 import { setUUIDGenerator } from '@fordevreason/shared';
@@ -45,6 +45,40 @@ class RootErrorBoundary extends Component<
     return this.props.children;
   }
 }
+
+function HeaderLogoutButton() {
+  const { signOut } = useAuth();
+  const [loading, setLoading] = useState(false);
+  const handlePress = async () => {
+    setLoading(true);
+    try {
+      await signOut();
+    } finally {
+      setLoading(false);
+    }
+  };
+  return (
+    <TouchableOpacity onPress={handlePress} disabled={loading} style={headerStyles.button}>
+      {loading ? (
+        <ActivityIndicator size="small" color="#2196F3" />
+      ) : (
+        <Text style={headerStyles.buttonText}>Log out</Text>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+const headerStyles = StyleSheet.create({
+  button: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginRight: 8,
+  },
+  buttonText: {
+    color: '#2196F3',
+    fontSize: 16,
+  },
+});
 
 function AppGate() {
   const { status: authStatus } = useAuth();
@@ -96,7 +130,14 @@ function AppGate() {
     >
       <Stack.Screen name="login" options={{ headerShown: false }} />
       <Stack.Screen name="household" options={{ headerShown: false }} />
-      <Stack.Screen name="index" />
+      <Stack.Screen
+        name="index"
+        options={{
+          headerShown: true,
+          title: 'Items',
+          headerRight: () => <HeaderLogoutButton />,
+        }}
+      />
       <Stack.Screen
         name="item-form"
         options={{

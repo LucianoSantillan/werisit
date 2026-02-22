@@ -17,9 +17,11 @@ import { useAuth } from '../src/features/auth';
 
 function CreateOrJoinView() {
   const { createHousehold, joinHousehold } = useHousehold();
+  const { signOut } = useAuth();
   const [householdName, setHouseholdName] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [loading, setLoading] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const handleCreate = async () => {
     const name = householdName.trim();
@@ -110,14 +112,37 @@ function CreateOrJoinView() {
           )}
         </TouchableOpacity>
       </View>
+
+      <TouchableOpacity
+        style={[styles.button, styles.dangerButton, styles.signOutButton, (loading || signingOut) && styles.buttonDisabled]}
+        onPress={async () => {
+          setSigningOut(true);
+          try {
+            await signOut();
+          } catch (error) {
+            log.error(error, 'Sign out failed');
+            Alert.alert('Error', 'Could not sign out.');
+          } finally {
+            setSigningOut(false);
+          }
+        }}
+        disabled={loading || signingOut}
+      >
+        {signingOut ? (
+          <ActivityIndicator color="#e53935" />
+        ) : (
+          <Text style={styles.dangerButtonText}>Sign out</Text>
+        )}
+      </TouchableOpacity>
     </ScrollView>
   );
 }
 
 function ActiveHouseholdView() {
   const { household, leaveHousehold, regenerateInviteCode } = useHousehold();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const [loading, setLoading] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   if (!household) return null;
 
@@ -215,6 +240,29 @@ function ActiveHouseholdView() {
         disabled={loading}
       >
         <Text style={styles.dangerButtonText}>Leave Household</Text>
+      </TouchableOpacity>
+
+      {/* Sign out */}
+      <TouchableOpacity
+        style={[styles.button, styles.dangerButton, styles.signOutButton, (loading || signingOut) && styles.buttonDisabled]}
+        onPress={async () => {
+          setSigningOut(true);
+          try {
+            await signOut();
+          } catch (error) {
+            log.error(error, 'Sign out failed');
+            Alert.alert('Error', 'Could not sign out.');
+          } finally {
+            setSigningOut(false);
+          }
+        }}
+        disabled={loading || signingOut}
+      >
+        {signingOut ? (
+          <ActivityIndicator color="#e53935" />
+        ) : (
+          <Text style={styles.dangerButtonText}>Sign out</Text>
+        )}
       </TouchableOpacity>
     </ScrollView>
   );
@@ -318,6 +366,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#e53935',
     marginTop: 16,
+  },
+  signOutButton: {
+    marginTop: 12,
   },
   dangerButtonText: {
     color: '#e53935',
