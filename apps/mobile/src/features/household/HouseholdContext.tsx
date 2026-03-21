@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from 'react';
 import { log } from '../../shared/lib/error-logging';
+import { getActiveFirestoreDatabaseId } from '../../shared/lib/firebase';
 import { householdService } from './householdService';
 import { useAuth } from '../auth';
 import type { Household, HouseholdState } from './types';
@@ -46,7 +47,9 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
           setState({ household: null, status: 'none' });
         }
       } catch (error) {
-        log.error(error, 'Failed to fetch household');
+        log.error(error, 'Failed to fetch household', {
+          extra: { firestoreDatabase: getActiveFirestoreDatabaseId() },
+        });
         setState({ household: null, status: 'none' });
       }
     })();

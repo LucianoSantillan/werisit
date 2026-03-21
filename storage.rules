@@ -1,0 +1,18 @@
+rules_version = '2';
+
+// Images for households — same membership as Firestore `households/{householdId}`.
+// Uses the default Firestore database. Release builds should use (default) for household data.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /households/{householdId}/images/{imageId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid in firestore.get(
+          /databases/(default)/documents/households/$(householdId)
+        ).data.members;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

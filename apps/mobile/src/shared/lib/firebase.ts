@@ -13,6 +13,7 @@ import {
   FIREBASE_STORAGE_BUCKET,
   FIREBASE_MESSAGING_SENDER_ID,
   FIREBASE_APP_ID,
+  FIREBASE_FIRESTORE_DATABASE,
   GOOGLE_WEB_CLIENT_ID,
 } from '@env';
 
@@ -22,6 +23,12 @@ const REQUIRED_ENV_KEYS = [
   'FIREBASE_APP_ID',
   'GOOGLE_WEB_CLIENT_ID',
 ] as const;
+
+/** Firestore database id the app uses (`(default)` when env is unset). */
+export function getActiveFirestoreDatabaseId(): string {
+  const id = (FIREBASE_FIRESTORE_DATABASE ?? '').trim();
+  return id.length > 0 ? id : '(default)';
+}
 
 function getEnvCheck(): { ok: true } | { ok: false; missing: string[] } {
   const env: Record<string, string | undefined> = {
@@ -61,7 +68,14 @@ function initFirebase() {
   const authInstance = initializeAuth(app, {
     persistence: getReactNativePersistence(AsyncStorage),
   });
-  const dbInstance = getFirestore(app);
+
+  const firestoreDbId = (FIREBASE_FIRESTORE_DATABASE ?? '').trim();
+  const dbInstance =
+    firestoreDbId.length > 0 ? getFirestore(app, firestoreDbId) : getFirestore(app);
+  if (__DEV__) {
+    console.log('[Firebase] Firestore database:', getActiveFirestoreDatabaseId());
+  }
+
   const storageInstance = getStorage(app);
 
   try {

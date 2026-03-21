@@ -7,5 +7,7 @@ declare module '@env' {
   export const FIREBASE_STORAGE_BUCKET: string;
   export const FIREBASE_MESSAGING_SENDER_ID: string;
   export const FIREBASE_APP_ID: string;
+  /** Named DB (e.g. debug). Omit or empty = (default). */
+  export const FIREBASE_FIRESTORE_DATABASE: string | undefined;
   export const GOOGLE_WEB_CLIENT_ID: string;
 }
