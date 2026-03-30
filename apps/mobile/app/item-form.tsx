@@ -446,14 +446,14 @@ export default function ItemFormScreen() {
             <Text style={styles.cancelButtonText}>Cancel</Text>
           </TouchableOpacity>
 
-          {!isEditMode && (
+          {/* {!isEditMode && (
             <TouchableOpacity
               style={[styles.button, styles.saveAndContinueButton]}
               onPress={handleSaveAndContinue}
             >
               <Text style={styles.saveAndContinueButtonText}>Save & Continue</Text>
             </TouchableOpacity>
-          )}
+          )} */}
 
           <TouchableOpacity
             style={[styles.button, styles.saveButton]}
