@@ -5,7 +5,7 @@
   "scripts": {
     "eas-build-pre-install": "node scripts/eas-build-pre-install.js",
     "eas-build-post-install": "node scripts/write-env-from-eas.js",
-    "postinstall": "cd ../.. && npm run build --workspace=@fordevreason/shared 2>/dev/null || true",
+    "postinstall": "node scripts/postinstall.js",
     "android:debug:device": "node scripts/android-debug-device.js",
     "android:debug:emulator": "node scripts/android-debug-emulator.js",
     "android:debug:physical": "node scripts/android-debug-physical.js",
