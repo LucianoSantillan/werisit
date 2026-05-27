@@ -1,5 +1,10 @@
 {
   "private": true,
+  "engines": {
+    "node": "20.19.5",
+    "npm": "10.8.2"
+  },
+  "packageManager": "npm@10.8.2",
   "workspaces": [
     "apps/*",
     "packages/*"
