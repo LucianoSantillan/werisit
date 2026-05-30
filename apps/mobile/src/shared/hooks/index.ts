@@ -7,3 +7,4 @@ export { useItemActions } from './useItemActions';
 export { useSpaceActions } from './useSpaceActions';
 export { useItemFiltersAndOrdering } from './useItemFiltersAndOrdering';
 export type { FilterType, OrderType, FilterScope } from './useItemFiltersAndOrdering';
+export { useItemCount } from './useItemCount';

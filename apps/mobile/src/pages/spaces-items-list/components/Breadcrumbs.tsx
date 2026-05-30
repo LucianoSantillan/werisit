@@ -1,6 +1,7 @@
 import { forwardRef, useImperativeHandle } from 'react';
 import { View, TouchableOpacity, Text, ScrollView, StyleSheet } from 'react-native';
-import { useBreadcrumbNavigation, type BreadcrumbNavigationRef } from '../../../shared/hooks';
+import { observer } from '@legendapp/state/react';
+import { useBreadcrumbNavigation, useItemCount, type BreadcrumbNavigationRef } from '../../../shared/hooks';
 
 interface BreadcrumbsProps {
   isSearching: boolean;
@@ -23,6 +24,8 @@ const BreadcrumbsComponent = forwardRef<BreadcrumbsRef, BreadcrumbsProps>(
     currentSpaceId,
   });
 
+  const itemCount = useItemCount(currentSpaceId);
+
   // Expose methods to parent via ref
   useImperativeHandle(ref, () => ({
     navigateToSpace,
@@ -36,28 +39,33 @@ const BreadcrumbsComponent = forwardRef<BreadcrumbsRef, BreadcrumbsProps>(
 
   return (
     <View style={styles.breadcrumbContainer}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {breadcrumbs.map((crumb, index) => (
-          <View key={`${crumb.id}-${index}`} style={styles.breadcrumbItem}>
-            <TouchableOpacity onPress={() => handleBreadcrumbClick(index)}>
-              <Text style={[
-                styles.breadcrumbText,
-                index === breadcrumbs.length - 1 && styles.breadcrumbTextActive
-              ]}>
-                {crumb.name}
-              </Text>
-            </TouchableOpacity>
-            {index < breadcrumbs.length - 1 && (
-              <Text style={styles.breadcrumbSeparator}> / </Text>
-            )}
-          </View>
-        ))}
-      </ScrollView>
+      <View style={styles.breadcrumbRow}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.breadcrumbScroll}>
+          {breadcrumbs.map((crumb, index) => (
+            <View key={`${crumb.id}-${index}`} style={styles.breadcrumbItem}>
+              <TouchableOpacity onPress={() => handleBreadcrumbClick(index)}>
+                <Text style={[
+                  styles.breadcrumbText,
+                  index === breadcrumbs.length - 1 && styles.breadcrumbTextActive
+                ]}>
+                  {crumb.name}
+                </Text>
+              </TouchableOpacity>
+              {index < breadcrumbs.length - 1 && (
+                <Text style={styles.breadcrumbSeparator}> / </Text>
+              )}
+            </View>
+          ))}
+        </ScrollView>
+        <View style={styles.itemCountBadge}>
+          <Text style={styles.itemCountText}>{itemCount}</Text>
+        </View>
+      </View>
     </View>
   );
 });
 
-export const Breadcrumbs = BreadcrumbsComponent;
+export const Breadcrumbs = observer(BreadcrumbsComponent);
 
 const styles = StyleSheet.create({
   breadcrumbContainer: {
@@ -65,6 +73,13 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
+  },
+  breadcrumbRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  breadcrumbScroll: {
+    flex: 1,
   },
   breadcrumbItem: {
     flexDirection: 'row',
@@ -81,5 +96,19 @@ const styles = StyleSheet.create({
   breadcrumbSeparator: {
     fontSize: 16,
     color: '#999',
+  },
+  itemCountBadge: {
+    backgroundColor: '#007AFF',
+    borderRadius: 12,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    marginLeft: 8,
+    minWidth: 24,
+    alignItems: 'center',
+  },
+  itemCountText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '700',
   },
 });

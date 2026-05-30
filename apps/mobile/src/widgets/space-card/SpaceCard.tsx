@@ -1,8 +1,10 @@
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
+import { observer } from '@legendapp/state/react';
 import { StoredSpace } from '../../features/spaces/spacesStore';
 import { logger } from '../../shared/lib/file-logger';
 import { useEffect } from 'react';
 import { HighlightedText } from '../../shared/components/HighlightedText';
+import { useItemCount } from '../../shared/hooks';
 
 interface SpaceCardProps {
   space: StoredSpace;
@@ -13,7 +15,9 @@ interface SpaceCardProps {
   parentPath?: string;
 }
 
-export function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onImagePress, parentPath }: SpaceCardProps) {
+export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onImagePress, parentPath }: SpaceCardProps) {
+  const itemCount = useItemCount(space.id);
+
   useEffect(() => {
     logger.info('[SpaceCard] Rendering space card', {
       spaceId: space.id,
@@ -74,6 +78,9 @@ export function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onIma
                 searchQuery={searchQuery}
                 style={styles.spaceName}
               />
+              <View style={styles.itemCountBadge}>
+                <Text style={styles.itemCountText}>{itemCount}</Text>
+              </View>
             </View>
             {parentPath && (
               <View style={styles.parentPathContainer}>
@@ -89,7 +96,7 @@ export function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onIma
       </TouchableOpacity>
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   spaceCard: {
@@ -174,5 +181,21 @@ const styles = StyleSheet.create({
   },
   cardContentRight: {
     flex: 1,
+  },
+  itemCountBadge: {
+    backgroundColor: '#E3F2FD',
+    borderRadius: 10,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    marginLeft: 8,
+    minWidth: 24,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#2196F3',
+  },
+  itemCountText: {
+    color: '#2196F3',
+    fontSize: 12,
+    fontWeight: '700',
   },
 });
