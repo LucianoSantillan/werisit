@@ -18,6 +18,7 @@ import type { StoredItem } from '../items/itemsStore';
 import type { StoredSpace } from '../spaces/spacesStore';
 import { setItemsHouseholdId, applyRemoteItemChanges } from '../items/itemsStore';
 import { setSpacesHouseholdId, applyRemoteSpaceChanges } from '../spaces/spacesStore';
+// import { repairMissingCloudImages } from '../items/repairMissingCloudImages';
 
 export function FirestoreSync() {
   const { household, status } = useHousehold();
@@ -33,6 +34,8 @@ export function FirestoreSync() {
     // Set householdId on stores so local pushes know the target
     setItemsHouseholdId(householdId);
     setSpacesHouseholdId(householdId);
+
+    // repairMissingCloudImages(householdId);
 
     // Subscribe to items
     firestoreSync.subscribe<StoredItem>(householdId, 'items', (changes) => {
