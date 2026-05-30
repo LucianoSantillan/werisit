@@ -3,7 +3,6 @@
     "rules": "storage.rules"
   },
   "firestore": {
-    "database": "debug",
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   }
