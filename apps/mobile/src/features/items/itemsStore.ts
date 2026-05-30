@@ -31,33 +31,32 @@ export interface StoredItem {
   quantity: number;
 }
 
-interface ItemsState {
-  items: Record<string, StoredItem>;
-}
-
 // Storage key
 const STORAGE_KEY = 'itemsStore';
 
 // Create the observable store
-export const itemsStore$ = observable<ItemsState>({
+export const itemsStore$ = observable<{
+  items: Record<string, StoredItem>;
+}>({
   items: {},
 });
 
-// Migration helper: adds default quantity + converts string images to ImageRef
-const migrateItems = (items: Record<string, any>): Record<string, StoredItem> => {
-  const migrated: Record<string, StoredItem> = {};
-  for (const [id, item] of Object.entries(items)) {
-    migrated[id] = {
-      ...item,
-      quantity: item.quantity ?? 1,
-      images: migrateItemImages(item.images),
-    };
-  }
-  return migrated;
-};
-
 // Load from AsyncStorage on initialization
 AsyncStorage.getItem(STORAGE_KEY).then((data) => {
+
+  // Migration helper: adds default quantity + converts string images to ImageRef
+  const migrateItems = (items: Record<string, any>): Record<string, StoredItem> => {
+    const migrated: Record<string, StoredItem> = {};
+    for (const [id, item] of Object.entries(items)) {
+      migrated[id] = {
+        ...item,
+        quantity: item.quantity ?? 1,
+        images: migrateItemImages(item.images),
+      };
+    }
+    return migrated;
+  };
+
   if (data) {
     try {
       const parsed = JSON.parse(data);
@@ -113,6 +112,41 @@ export function applyRemoteItemChanges(changes: RemoteChange<StoredItem>[]) {
     isRemoteUpdate.value = false;
   }
 
+  /**
+ * Background download: for remote images that have downloadUrl but no local file.
+ * Downloads the image, saves locally, and updates localUri in Legend State only
+ * (does NOT push back to Firestore — localUri is device-specific).
+ */
+  function downloadRemoteItemImages(itemId: string) {
+    const item = itemsStore$.items[itemId].get();
+    if (!item?.images || item.images.length === 0) return;
+
+    const needsDownload = item.images.filter(img => img.downloadUrl && !localImageExists(img.localUri));
+    if (needsDownload.length === 0) return;
+
+    console.log('[itemsStore] Downloading', needsDownload.length, 'remote images for item:', itemId);
+
+    for (const img of needsDownload) {
+      imageStorage.downloadImageToLocal(img.downloadUrl!).then((localUri) => {
+        // Re-read and update only the localUri
+        const currentItem = itemsStore$.items[itemId].get();
+        if (!currentItem?.images) return;
+
+        isRemoteUpdate.value = true;
+        try {
+          const updatedImages = currentItem.images.map(i =>
+            i.id === img.id ? { ...i, localUri } : i
+          );
+          itemsStore$.items[itemId].set({ ...currentItem, images: updatedImages });
+        } finally {
+          isRemoteUpdate.value = false;
+        }
+      }).catch((error) => {
+        log.error(error, `[itemsStore] Failed to download remote image: ${img.id}`, { extra: { imageId: img.id } });
+      });
+    }
+  }
+
   // After applying remote changes, download any images we don't have locally
   for (const change of changes) {
     if (change.type !== 'removed') {
@@ -121,14 +155,17 @@ export function applyRemoteItemChanges(changes: RemoteChange<StoredItem>[]) {
   }
 }
 
-/** Strip localUri from ImageRef before pushing — localUri is device-specific. */
-function stripLocalUri(images?: ImageRef[]): ImageRef[] | undefined {
-  if (!images || images.length === 0) return undefined;
-  return images.map(img => ({ id: img.id, localUri: '', downloadUrl: img.downloadUrl }));
-}
+
 
 /** Fire-and-forget push of a single item to Firestore. */
-function pushItemToFirestore(item: StoredItem) {
+export function pushItemToFirestore(item: StoredItem) {
+
+  /** Strip localUri from ImageRef before pushing — localUri is device-specific. */
+  function stripLocalUri(images?: ImageRef[]): ImageRef[] | undefined {
+    if (!images || images.length === 0) return undefined;
+    return images.map(img => ({ id: img.id, localUri: '', downloadUrl: img.downloadUrl }));
+  }
+
   if (_householdId && !isRemoteUpdate.value) {
     const firestoreItem = { ...item, images: stripLocalUri(item.images) };
     firestoreSync.pushDocument(_householdId, 'items', item.id, firestoreItem).catch((error) => {
@@ -179,50 +216,6 @@ function uploadItemImages(itemId: string) {
     itemsStore$.items[itemId].set({ ...currentItem, images: updatedImages });
     pushItemToFirestore({ ...currentItem, images: updatedImages });
   });
-}
-
-/**
- * Background download: for remote images that have downloadUrl but no local file.
- * Downloads the image, saves locally, and updates localUri in Legend State only
- * (does NOT push back to Firestore — localUri is device-specific).
- */
-function downloadRemoteItemImages(itemId: string) {
-  const item = itemsStore$.items[itemId].get();
-  if (!item?.images || item.images.length === 0) return;
-
-  const needsDownload = item.images.filter(img => img.downloadUrl && !localImageExists(img.localUri));
-  if (needsDownload.length === 0) return;
-
-  console.log('[itemsStore] Downloading', needsDownload.length, 'remote images for item:', itemId);
-
-  for (const img of needsDownload) {
-    imageStorage.downloadImageToLocal(img.downloadUrl!).then((localUri) => {
-      // Re-read and update only the localUri
-      const currentItem = itemsStore$.items[itemId].get();
-      if (!currentItem?.images) return;
-
-      isRemoteUpdate.value = true;
-      try {
-        const updatedImages = currentItem.images.map(i =>
-          i.id === img.id ? { ...i, localUri } : i
-        );
-        itemsStore$.items[itemId].set({ ...currentItem, images: updatedImages });
-      } finally {
-        isRemoteUpdate.value = false;
-      }
-    }).catch((error) => {
-      log.error(error, `[itemsStore] Failed to download remote image: ${img.id}`, { extra: { imageId: img.id } });
-    });
-  }
-}
-
-/** Fire-and-forget delete of a single item from Firestore. */
-function deleteItemFromFirestore(id: string) {
-  if (_householdId && !isRemoteUpdate.value) {
-    firestoreSync.deleteDocument(_householdId, 'items', id).catch((error) => {
-      log.error(error, `[itemsStore] Failed to delete item from Firestore: ${id}`, { extra: { itemId: id } });
-    });
-  }
 }
 
 // Auto-save to AsyncStorage when store changes (unchanged from before)
@@ -353,6 +346,16 @@ export const itemsStoreHelpers = {
     }
 
     itemsStore$.items[id].delete();
+
+    /** Fire-and-forget delete of a single item from Firestore. */
+    function deleteItemFromFirestore(id: string) {
+      if (_householdId && !isRemoteUpdate.value) {
+        firestoreSync.deleteDocument(_householdId, 'items', id).catch((error) => {
+          log.error(error, `[itemsStore] Failed to delete item from Firestore: ${id}`, { extra: { itemId: id } });
+        });
+      }
+    }
+
     deleteItemFromFirestore(id);
   },
 
