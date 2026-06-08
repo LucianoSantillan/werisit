@@ -49,6 +49,7 @@ module.exports = {
     },
     plugins: [
       '@react-native-google-signin/google-signin',
+      './plugins/withReleaseSigning',
     ],
   },
 };
