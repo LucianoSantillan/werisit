@@ -1,9 +1,0 @@
-public/
-packages/*/dist
-packages/*/jest.setup.js
-packages/*/jest.config.js
-packages/*/coverage
-packages/*/babel.config.js
-apps/web/next-i18next.config.js
-apps/web/next.config.js
-apps/web/coverage

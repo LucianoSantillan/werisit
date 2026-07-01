@@ -1,67 +1,48 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-
-/apps/web/.next/
-/apps/web/coverage/
-
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
 # dependencies
-/node_modules
-/.pnp
-.pnp.js
+node_modules/
+coverage/
 
-/packages/ui/node_modules
-/packages/ui/dist/components
-/packages/ui/coverage/
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
 
-/packages/shared/node_modules
-/apps/web/node_modules
-/apps/web/.turbo
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.keystore
+keystore.properties
+*.p8
+*.p12
+*.key
+*.mobileprovision
 
-# compiled output from packages
-**/packages/*/dist/
+# Metro
+.metro-health-check*
 
-# testing
-/coverage
-.turbo/
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
 
-# next.js
-/out/
-
-# production
-
-/build
-
-# misc
+# macOS
 .DS_Store
 *.pem
 
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
 # local env files
 .env*.local
-.env
-
-# vercel
-.vercel
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts
 
-.vercel
+# generated native folders
+/ios
+/android
 
-# stryker temp files
-.stryker-tmp
-
-# playwright
-/apps/web/test-results/
-/apps/web/playwright-report/
-
-# Google Drive API credentials (keep these private!)
-credentials.json
-token.json
+# test screenshots (do not ignore app assets - needed for EAS prebuild)
+*.png
+!assets/*.png
