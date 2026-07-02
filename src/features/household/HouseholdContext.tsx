@@ -44,7 +44,11 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
             }
           });
         } else {
-          setState({ household: null, status: 'none' });
+          // TODO: household feature is paused for prod release — auto-create a default
+          // so new users skip the household screen. Remove this when the feature is built out.
+          const defaultName = `household${Math.floor(Math.random() * 9000) + 1000}`;
+          const created = await householdService.createHousehold(defaultName);
+          setState({ household: created, status: 'active' });
         }
       } catch (error) {
         log.error(error, 'Failed to fetch household', {
