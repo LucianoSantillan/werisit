@@ -7,6 +7,8 @@ import {
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { log } from '../../shared/lib/error-logging';
 import { auth } from '../../shared/lib/firebase';
+import { itemsStoreHelpers } from '../items/itemsStore';
+import { spacesStoreHelpers } from '../spaces/spacesStore';
 import type { AuthUser } from './types';
 
 function toAuthUser(firebaseUser: { uid: string; email: string | null; displayName: string | null }): AuthUser {
@@ -50,6 +52,11 @@ export const authService = {
   },
 
   async signOut(): Promise<void> {
+    // Clear cached items/spaces first so the next account signed in on
+    // this device can never see this account's data, even if sign-out
+    // itself fails or the app is killed mid-flow.
+    itemsStoreHelpers.clearAll();
+    spacesStoreHelpers.clearAll();
     await GoogleSignin.signOut().catch(() => {});
     await firebaseSignOut(auth);
   },
