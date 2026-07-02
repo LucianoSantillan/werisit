@@ -102,11 +102,8 @@ function AppGate() {
     // Priority 2: Authenticated, wait for household to load
     if (householdStatus === 'loading') return;
 
-    // Priority 3: Authenticated, no household → household screen
-    if (householdStatus === 'none') {
-      if (!onHouseholdScreen) router.replace('/household');
-      return;
-    }
+    // Priority 3: Authenticated, no household → wait (HouseholdContext auto-creates one)
+    if (householdStatus === 'none') return;
 
     // Priority 4: Authenticated + has household → main app
     if (onLoginScreen || onHouseholdScreen) {

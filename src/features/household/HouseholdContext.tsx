@@ -46,6 +46,8 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
         } else {
           // TODO: household feature is paused for prod release — auto-create a default
           // so new users skip the household screen. Remove this when the feature is built out.
+          // Keep status as 'loading' during creation so AppGate doesn't redirect to /household.
+          setState({ household: null, status: 'loading' });
           const defaultName = `household${Math.floor(Math.random() * 9000) + 1000}`;
           const created = await householdService.createHousehold(defaultName);
           setState({ household: created, status: 'active' });
