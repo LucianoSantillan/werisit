@@ -2,6 +2,7 @@ import { initializeApp, getApps } from 'firebase/app';
 import { initializeAuth, getReactNativePersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
+import { getFunctions } from 'firebase/functions';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sentry from '@sentry/react-native';
@@ -77,6 +78,7 @@ function initFirebase() {
   }
 
   const storageInstance = getStorage(app);
+  const functionsInstance = getFunctions(app);
 
   try {
     GoogleSignin.configure({
@@ -88,13 +90,14 @@ function initFirebase() {
     throw e;
   }
 
-  return { app, authInstance, dbInstance, storageInstance };
+  return { app, authInstance, dbInstance, storageInstance, functionsInstance };
 }
 
 let app: ReturnType<typeof getApps>[0];
 let auth: ReturnType<typeof initializeAuth>;
 let db: ReturnType<typeof getFirestore>;
 let storage: ReturnType<typeof getStorage>;
+let functions: ReturnType<typeof getFunctions>;
 
 try {
   const inited = initFirebase();
@@ -102,10 +105,11 @@ try {
   auth = inited.authInstance;
   db = inited.dbInstance;
   storage = inited.storageInstance;
+  functions = inited.functionsInstance;
 } catch (e) {
   log.error(e, '[Firebase] Init failed. Check that .env (or EAS env) has FIREBASE_* and GOOGLE_WEB_CLIENT_ID.');
   throw e;
 }
 
-export { auth, db, storage };
+export { auth, db, storage, functions };
 export default app;
