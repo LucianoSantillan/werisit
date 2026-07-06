@@ -15,7 +15,6 @@ if (!process.env.EAS_BUILD) {
 
 const envPath = path.join(__dirname, '..', '.env');
 const keys = [
-  'OPENAI_API_KEY',
   'SENTRY_DSN',
   'FIREBASE_API_KEY',
   'FIREBASE_AUTH_DOMAIN',
@@ -36,7 +35,7 @@ for (const key of keys) {
 }
 
 if (lines.length === 0) {
-  console.warn('[write-env-from-eas] No env vars found. Add FIREBASE_* and GOOGLE_WEB_CLIENT_ID (and optionally SENTRY_DSN, OPENAI_API_KEY) as EAS Secrets.');
+  console.warn('[write-env-from-eas] No env vars found. Add FIREBASE_* and GOOGLE_WEB_CLIENT_ID (and optionally SENTRY_DSN) as EAS Secrets.');
   process.exit(1);
 }
 

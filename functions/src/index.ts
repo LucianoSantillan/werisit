@@ -10,6 +10,7 @@ const openaiApiKey = defineSecret('OPENAI_API_KEY');
 // Ceilings are intentionally generous placeholders for a personal-use app;
 // tune once real usage patterns are known.
 const MONTHLY_IMAGE_ANALYSIS_LIMIT = 200;
+const MONTHLY_SEARCH_LIMIT = 500;
 
 interface AIImageAnalysisResult {
   name: string;
@@ -17,18 +18,24 @@ interface AIImageAnalysisResult {
   quantity?: number;
 }
 
+interface SearchableItem {
+  id: string;
+  name: string;
+  tags: string[];
+}
+
 function currentYearMonth(): string {
   const now = new Date();
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-async function checkAndIncrementQuota(uid: string, limit: number): Promise<void> {
+async function checkAndIncrementQuota(uid: string, field: string, limit: number): Promise<void> {
   const db = getFirestore();
   const usageRef = db.doc(`users/${uid}/aiUsage/${currentYearMonth()}`);
 
   await db.runTransaction(async (tx) => {
     const snap = await tx.get(usageRef);
-    const count = snap.exists ? (snap.data()?.imageAnalysisCount ?? 0) : 0;
+    const count = snap.exists ? (snap.data()?.[field] ?? 0) : 0;
 
     if (count >= limit) {
       throw new HttpsError(
@@ -40,7 +47,7 @@ async function checkAndIncrementQuota(uid: string, limit: number): Promise<void>
     tx.set(
       usageRef,
       {
-        imageAnalysisCount: FieldValue.increment(1),
+        [field]: FieldValue.increment(1),
         updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true }
@@ -68,7 +75,7 @@ export const analyzeItemImage = onCall(
       throw new HttpsError('invalid-argument', 'imageBase64 is required.');
     }
 
-    await checkAndIncrementQuota(request.auth.uid, MONTHLY_IMAGE_ANALYSIS_LIMIT);
+    await checkAndIncrementQuota(request.auth.uid, 'imageAnalysisCount', MONTHLY_IMAGE_ANALYSIS_LIMIT);
 
     const requestPayload = {
       model: 'gpt-4o',
@@ -125,5 +132,85 @@ export const analyzeItemImage = onCall(
       tags: result.tags || [],
       quantity: result.quantity && result.quantity > 0 ? result.quantity : 1,
     };
+  }
+);
+
+function buildSearchPrompt(query: string, items: SearchableItem[]): string {
+  const itemsList = JSON.stringify(items.map(({ id, name, tags }) => ({ id, name, tags })));
+
+  return `Sos un buscador semántico de objetos/items. El usuario busca: "${query}"
+
+Acá tenés la lista de items disponibles (cada uno con id, name y tags):
+${itemsList}
+
+Devolvé ÚNICAMENTE un JSON array con los IDs de los 5 items que más coincidan con la búsqueda del usuario. Considerá significado semántico, sinónimos, conceptos relacionados, y variaciones del idioma (español argentino).
+Si hay menos de 5 items relevantes, devolvé solo los que sean relevantes.
+
+Respondé SOLO con el JSON array, sin explicaciones. Ejemplo: ["id1", "id2", "id3"]`;
+}
+
+export const searchItemsAI = onCall(
+  { secrets: [openaiApiKey] },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError('unauthenticated', 'Sign in required.');
+    }
+
+    const { query, items } = request.data as { query?: string; items?: SearchableItem[] };
+
+    if (!query || typeof query !== 'string') {
+      throw new HttpsError('invalid-argument', 'query is required.');
+    }
+    if (!Array.isArray(items)) {
+      throw new HttpsError('invalid-argument', 'items must be an array.');
+    }
+
+    await checkAndIncrementQuota(request.auth.uid, 'searchCount', MONTHLY_SEARCH_LIMIT);
+
+    const prompt = buildSearchPrompt(query, items);
+    const requestPayload = {
+      model: 'gpt-4o-mini',
+      messages: [{ role: 'user', content: prompt }],
+      max_tokens: 200,
+    };
+
+    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${openaiApiKey.value()}`,
+      },
+      body: JSON.stringify(requestPayload),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new HttpsError(
+        'internal',
+        `OpenAI API request failed with status ${response.status}: ${errorText.substring(0, 300)}`
+      );
+    }
+
+    const data = (await response.json()) as {
+      choices?: { message?: { content?: string } }[];
+      usage?: { total_tokens?: number };
+    };
+    const content = data.choices?.[0]?.message?.content;
+    const totalTokens = data.usage?.total_tokens ?? 0;
+
+    if (!content) {
+      throw new HttpsError('internal', 'No response from OpenAI');
+    }
+
+    let jsonString = content.trim();
+    if (jsonString.startsWith('```')) {
+      jsonString = jsonString.replace(/^```(?:json)?\n?/, '').replace(/\n?```$/, '').trim();
+    }
+
+    const ids = JSON.parse(jsonString) as string[];
+    const validItemIds = new Set(items.map((item) => item.id));
+    const validIds = ids.filter((id) => validItemIds.has(id));
+
+    return { ids: validIds, totalTokens, prompt };
   }
 );

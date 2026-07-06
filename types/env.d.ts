@@ -1,5 +1,4 @@
 declare module '@env' {
-  export const OPENAI_API_KEY: string;
   export const SENTRY_DSN: string;
   export const FIREBASE_API_KEY: string;
   export const FIREBASE_AUTH_DOMAIN: string;
