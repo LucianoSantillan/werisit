@@ -364,9 +364,9 @@ export const itemsStoreHelpers = {
     itemsStore$.items.set({});
   },
 
-  // Get items count
+  // Get count of active (non-deleted) items
   getCount: () => {
-    return Object.keys(itemsStore$.items.get()).length;
+    return Object.values(itemsStore$.items.get()).filter((item) => !item.deletedAt).length;
   },
 
   // Toggle retired state

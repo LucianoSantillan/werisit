@@ -14,6 +14,9 @@ export interface UseItemFormProps {
   currentSpaceId: string | null;
 }
 
+// Free-tier item cap. No subscription system exists yet, so this always applies.
+export const FREE_TIER_ITEM_LIMIT = 30;
+
 export function useItemForm({ currentSpaceId }: UseItemFormProps) {
   const [modalVisible, setModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
@@ -58,6 +61,14 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
 
   const handleSave = async () => {
     console.log('[handleSave] Starting save with state:', { name, description, imageUrl, tags, tagsLength: tags.length, deletableDate });
+
+    if (itemsStoreHelpers.getCount() >= FREE_TIER_ITEM_LIMIT) {
+      Alert.alert(
+        'Free limit reached',
+        `You've reached the free limit of ${FREE_TIER_ITEM_LIMIT} items. Upgrade support is coming soon.`
+      );
+      return;
+    }
 
     // Validate item before saving
     const images = imageUrl ? [imageUrl] : undefined;
