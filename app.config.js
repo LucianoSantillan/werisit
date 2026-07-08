@@ -30,6 +30,7 @@ module.exports = {
       bundleIdentifier: IS_DEBUG ? 'com.anonymous.mobile.debug' : 'com.anonymous.mobile',
     },
     android: {
+      versionCode: 2,
       adaptiveIcon: {
         foregroundImage: path.join(projectRoot, 'assets', 'adaptive-icon.png'),
         backgroundColor: '#ffffff',
