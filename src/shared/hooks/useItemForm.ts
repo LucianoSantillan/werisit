@@ -9,15 +9,17 @@ import { parseDateString, formatDateToString } from '../utils/dateFormatting';
 import { logFormError, logAIError } from '../lib/error-logging';
 import * as Crypto from 'expo-crypto';
 import type { ImageRef } from '../lib/firebase-image-storage';
+import { useSubscription } from '../../features/subscription';
 
 export interface UseItemFormProps {
   currentSpaceId: string | null;
 }
 
-// Free-tier item cap. No subscription system exists yet, so this always applies.
+// Free-tier item cap. Subscribers (isEntitled) bypass this.
 export const FREE_TIER_ITEM_LIMIT = 30;
 
 export function useItemForm({ currentSpaceId }: UseItemFormProps) {
+  const { isEntitled } = useSubscription();
   const [modalVisible, setModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [name, setName] = useState('');
@@ -62,7 +64,7 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
   const handleSave = async () => {
     console.log('[handleSave] Starting save with state:', { name, description, imageUrl, tags, tagsLength: tags.length, deletableDate });
 
-    if (itemsStoreHelpers.getCount() >= FREE_TIER_ITEM_LIMIT) {
+    if (!isEntitled && itemsStoreHelpers.getCount() >= FREE_TIER_ITEM_LIMIT) {
       Alert.alert(
         'Free limit reached',
         `You've reached the free limit of ${FREE_TIER_ITEM_LIMIT} items. Upgrade support is coming soon.`
@@ -223,6 +225,11 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
   const handleAIHelper = async (extraInfo: string) => {
     if (!imageUrl) {
       Alert.alert('No Image', 'Please add an image first to use AI helper.');
+      return;
+    }
+
+    if (!isEntitled) {
+      Alert.alert('Subscription required', 'AI helper is a premium feature. Upgrade support is coming soon.');
       return;
     }
 

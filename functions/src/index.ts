@@ -29,6 +29,19 @@ function currentYearMonth(): string {
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
+async function requireEntitled(uid: string): Promise<void> {
+  const db = getFirestore();
+  const snap = await db.doc(`users/${uid}`).get();
+  const status = snap.exists ? snap.data()?.status : 'free';
+
+  if (status !== 'active' && status !== 'grace_period') {
+    throw new HttpsError(
+      'permission-denied',
+      'AI features require an active subscription.'
+    );
+  }
+}
+
 async function checkAndIncrementQuota(uid: string, field: string, limit: number): Promise<void> {
   const db = getFirestore();
   const usageRef = db.doc(`users/${uid}/aiUsage/${currentYearMonth()}`);
@@ -75,6 +88,7 @@ export const analyzeItemImage = onCall(
       throw new HttpsError('invalid-argument', 'imageBase64 is required.');
     }
 
+    await requireEntitled(request.auth.uid);
     await checkAndIncrementQuota(request.auth.uid, 'imageAnalysisCount', MONTHLY_IMAGE_ANALYSIS_LIMIT);
 
     const requestPayload = {
@@ -165,6 +179,7 @@ export const searchItemsAI = onCall(
       throw new HttpsError('invalid-argument', 'items must be an array.');
     }
 
+    await requireEntitled(request.auth.uid);
     await checkAndIncrementQuota(request.auth.uid, 'searchCount', MONTHLY_SEARCH_LIMIT);
 
     const prompt = buildSearchPrompt(query, items);

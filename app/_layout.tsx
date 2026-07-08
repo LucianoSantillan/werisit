@@ -12,6 +12,7 @@ import { log } from '../src/shared/lib/error-logging';
 import { AlertProvider } from '../src/shared/contexts/AlertContext';
 import { AuthProvider, useAuth } from '../src/features/auth';
 import { HouseholdProvider, useHousehold } from '../src/features/household';
+import { SubscriptionProvider } from '../src/features/subscription';
 import { FirestoreSync } from '../src/features/sync/FirestoreSync';
 import { useFakeDataPrompt } from '../src/dev-utils/useFakeDataPrompt';
 
@@ -167,12 +168,14 @@ export default function RootLayout() {
   return (
     <RootErrorBoundary>
       <AuthProvider>
-        <HouseholdProvider>
-          <FirestoreSync />
-          <AlertProvider>
-            <AppGate />
-          </AlertProvider>
-        </HouseholdProvider>
+        <SubscriptionProvider>
+          <HouseholdProvider>
+            <FirestoreSync />
+            <AlertProvider>
+              <AppGate />
+            </AlertProvider>
+          </HouseholdProvider>
+        </SubscriptionProvider>
       </AuthProvider>
     </RootErrorBoundary>
   );

@@ -7,6 +7,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
 import { StoredSpace } from '../../features/spaces/spacesStore';
 import { searchItemsWithAI } from '../../features/ai-analysis/aiSearch';
+import { useSubscription } from '../../features/subscription';
 import { ItemActionsMenu, type ItemActionsMenuRef } from '../../widgets/item-actions-menu';
 import { MoveItemModal, MoveSpaceModal, BulkMoveItemsModal } from '../../widgets/move-modal';
 import { useItemFiltersAndOrdering } from '../../shared/hooks';
@@ -18,6 +19,7 @@ import { styles } from './SpacesItemsListPage.styles';
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const router = useRouter();
   const { showAlert, getQueuedAlert, clearQueuedAlert } = useAlert();
+  const { isEntitled } = useSubscription();
   const navigationRef = useRef<NavigationSectionRef>(null);
   const fullScreenImageRef = useRef<FullScreenImageHandlerRef>(null);
   const spaceFormRef = useRef<SpaceFormModalsRef>(null);
@@ -82,6 +84,10 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   // Handle AI search
   const handleAISearch = useCallback(async () => {
     if (!searchQuery.trim() || isAISearching) return;
+    if (!isEntitled) {
+      Alert.alert('Subscription required', 'AI search is a premium feature. Upgrade support is coming soon.');
+      return;
+    }
     setIsAISearching(true);
     try {
       const allItems = itemsStoreHelpers.getAllItems().filter((item) => !item.deletedAt);
@@ -111,7 +117,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     } finally {
       setIsAISearching(false);
     }
-  }, [searchQuery, isAISearching]);
+  }, [searchQuery, isAISearching, isEntitled]);
 
   // Show queued alert when page is focused
   useFocusEffect(() => {
