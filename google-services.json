@@ -51,6 +51,88 @@
       },
       "oauth_client": [
         {
+          "client_id": "874911402766-acb8vc4f4hjenmhqr4k333qpp6eq188c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.anonymous.mobile.debug",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "874911402766-srgpna8hua1ggo6ougtes334s20kbpvb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCeUVOZk0W9BmlUn2M03LFWt3exORBsMH0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "874911402766-srgpna8hua1ggo6ougtes334s20kbpvb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:874911402766:android:4d5c03dc5467b03508255f",
+        "android_client_info": {
+          "package_name": "com.werisit.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "874911402766-1mhfr256p7qbt8adlp0til8o838fclca.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.werisit.app",
+            "certificate_hash": "537ccb9da5808fae1c5b007c18700034b74af2ac"
+          }
+        },
+        {
+          "client_id": "874911402766-srgpna8hua1ggo6ougtes334s20kbpvb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCeUVOZk0W9BmlUn2M03LFWt3exORBsMH0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "874911402766-srgpna8hua1ggo6ougtes334s20kbpvb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:874911402766:android:57b317e7f89ac5c308255f",
+        "android_client_info": {
+          "package_name": "com.werisit.app.debug"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "874911402766-jd5go7r10p13dmiq4ccqhl6tpvjb6stc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.werisit.app.debug",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
           "client_id": "874911402766-srgpna8hua1ggo6ougtes334s20kbpvb.apps.googleusercontent.com",
           "client_type": 3
         }
