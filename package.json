@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "scripts": {
-    "eas-build-pre-install": "node scripts/eas-build-pre-install.js",
     "eas-build-post-install": "node scripts/write-env-from-eas.js",
     "android:debug:device": "node scripts/android-debug-device.js",
     "android:debug:emulator": "node scripts/android-debug-emulator.js",
@@ -18,8 +17,10 @@
     "android:release:device": "node scripts/android-release-device.js",
     "android:release:prebuild": "node scripts/android-release-prebuild.js",
     "android:release:build": "node scripts/android-release-build.js",
+    "android:release:bundle": "node scripts/android-release-bundle.js",
     "android:release:install": "node scripts/android-release-install.js",
     "android:release:prebuild-build-install": "node scripts/android-release-prebuild-build-install.js",
+    "android:release:prebuild-bundle": "node scripts/android-release-prebuild-bundle.js",
     "android:release:build-install": "node scripts/android-release-build.js && node scripts/android-release-install.js",
     "android:release:eas": "eas build --profile production --platform android",
     "test:e2e": "./run-tests.sh",

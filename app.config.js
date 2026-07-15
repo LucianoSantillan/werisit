@@ -27,16 +27,17 @@ module.exports = {
     },
     ios: {
       supportsTablet: true,
-      bundleIdentifier: IS_DEBUG ? 'com.anonymous.mobile.debug' : 'com.anonymous.mobile',
+      bundleIdentifier: IS_DEBUG ? 'com.werisit.app.debug' : 'com.werisit.app',
     },
     android: {
+      versionCode: 2,
       adaptiveIcon: {
         foregroundImage: path.join(projectRoot, 'assets', 'adaptive-icon.png'),
         backgroundColor: '#ffffff',
       },
       edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
-      package: IS_DEBUG ? 'com.anonymous.mobile.debug' : 'com.anonymous.mobile',
+      package: IS_DEBUG ? 'com.werisit.app.debug' : 'com.werisit.app',
       permissions: ['POST_NOTIFICATIONS'],
       googleServicesFile: path.join(projectRoot, 'google-services.json'),
     },
