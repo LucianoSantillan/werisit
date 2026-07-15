@@ -9,4 +9,6 @@ declare module '@env' {
   /** Named DB (e.g. debug). Omit or empty = (default). */
   export const FIREBASE_FIRESTORE_DATABASE: string | undefined;
   export const GOOGLE_WEB_CLIENT_ID: string;
+  export const REVENUECAT_API_KEY_ANDROID: string;
+  export const ANDROID_PREMIUM_SUBSCRIPTION_ID: string;
 }
