@@ -13,6 +13,7 @@ console.log(`
 
 const opts = { cwd: mobileRoot, stdio: 'inherit' };
 
+execSync('node scripts/bump-android-version-code.js', opts);
 execSync('node scripts/android-release-prebuild.js', opts);
 execSync('node scripts/android-release-bundle.js', opts);
 
