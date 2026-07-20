@@ -85,7 +85,14 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const handleAISearch = useCallback(async () => {
     if (!searchQuery.trim() || isAISearching) return;
     if (!isEntitled) {
-      Alert.alert('Subscription required', 'AI search is a premium feature. Upgrade support is coming soon.');
+      Alert.alert(
+        'Subscription required',
+        'AI search is a premium feature.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Upgrade', onPress: () => router.push('/subscription') },
+        ]
+      );
       return;
     }
     setIsAISearching(true);

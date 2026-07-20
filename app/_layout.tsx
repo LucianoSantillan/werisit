@@ -144,6 +144,14 @@ function AppGate() {
           presentation: 'card',
         }}
       />
+      <Stack.Screen
+        name="subscription"
+        options={{
+          headerShown: true,
+          title: 'Premium',
+          presentation: 'modal',
+        }}
+      />
     </Stack>
   );
 }

@@ -1,11 +1,13 @@
-import { onCall, HttpsError } from 'firebase-functions/v2/https';
+import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { logger as functionsLogger } from 'firebase-functions';
 
 initializeApp();
 
 const openaiApiKey = defineSecret('OPENAI_API_KEY');
+const revenueCatWebhookSecret = defineSecret('REVENUECAT_WEBHOOK_SECRET');
 
 // Ceilings are intentionally generous placeholders for a personal-use app;
 // tune once real usage patterns are known.
@@ -227,5 +229,66 @@ export const searchItemsAI = onCall(
     const validIds = ids.filter((id) => validItemIds.has(id));
 
     return { ids: validIds, totalTokens, prompt };
+  }
+);
+
+type SubscriptionStatus = 'free' | 'active' | 'expired' | 'grace_period';
+
+// RevenueCat event types: https://www.revenuecat.com/docs/webhooks/event-types-and-fields
+const ACTIVE_EVENT_TYPES = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION']);
+const GRACE_PERIOD_EVENT_TYPES = new Set(['BILLING_ISSUE']);
+const EXPIRED_EVENT_TYPES = new Set(['EXPIRATION']);
+
+interface RevenueCatEvent {
+  type: string;
+  app_user_id: string;
+  product_id: string;
+  store: string;
+  expiration_at_ms: number | null;
+}
+
+function statusForEventType(type: string): SubscriptionStatus | null {
+  if (ACTIVE_EVENT_TYPES.has(type)) return 'active';
+  if (GRACE_PERIOD_EVENT_TYPES.has(type)) return 'grace_period';
+  if (EXPIRED_EVENT_TYPES.has(type)) return 'expired';
+  return null;
+}
+
+export const revenueCatWebhook = onRequest(
+  { secrets: [revenueCatWebhookSecret] },
+  async (req, res) => {
+    if (req.headers.authorization !== revenueCatWebhookSecret.value()) {
+      res.status(401).send('Unauthorized');
+      return;
+    }
+
+    const event = (req.body as { event?: RevenueCatEvent })?.event;
+    if (!event?.app_user_id || !event.type) {
+      res.status(400).send('Malformed event');
+      return;
+    }
+
+    const status = statusForEventType(event.type);
+    if (!status) {
+      // Event type we don't track (e.g. CANCELLATION, which only schedules a
+      // future EXPIRATION — entitlement stays active until that fires).
+      functionsLogger.info(`[revenueCatWebhook] Ignoring event type ${event.type}`);
+      res.status(200).send('Ignored');
+      return;
+    }
+
+    const db = getFirestore();
+    await db.doc(`users/${event.app_user_id}`).set(
+      {
+        status,
+        productId: event.product_id ?? null,
+        expiresAt: event.expiration_at_ms ? new Date(event.expiration_at_ms).toISOString() : null,
+        platform: event.store === 'PLAY_STORE' ? 'android' : null,
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    res.status(200).send('OK');
   }
 );
