@@ -30,7 +30,7 @@ module.exports = {
       bundleIdentifier: IS_DEBUG ? 'com.werisit.app.debug' : 'com.werisit.app',
     },
     android: {
-      versionCode: 3,
+      versionCode: 4,
       adaptiveIcon: {
         foregroundImage: path.join(projectRoot, 'assets', 'adaptive-icon.png'),
         backgroundColor: '#ffffff',
