@@ -88,11 +88,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "874911402766-1mhfr256p7qbt8adlp0til8o838fclca.apps.googleusercontent.com",
+          "client_id": "874911402766-9bq1t444bp9pa23qo0psfrn5gepc5koj.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.werisit.app",
-            "certificate_hash": "537ccb9da5808fae1c5b007c18700034b74af2ac"
+            "certificate_hash": "0ed48663d37459ee5b2c6251567795fce9b2331b"
           }
         },
         {
