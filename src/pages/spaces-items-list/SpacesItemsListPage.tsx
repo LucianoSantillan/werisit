@@ -84,6 +84,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   // Handle AI search
   const handleAISearch = useCallback(async () => {
     if (!searchQuery.trim() || isAISearching) return;
+    console.log('[handleAISearch] gate check', { isEntitled });
     if (!isEntitled) {
       Alert.alert(
         'Subscription required',

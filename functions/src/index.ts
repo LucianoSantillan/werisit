@@ -35,8 +35,12 @@ async function requireEntitled(uid: string): Promise<void> {
   const db = getFirestore();
   const snap = await db.doc(`users/${uid}`).get();
   const status = snap.exists ? snap.data()?.status : 'free';
+  const entitled = status === 'active' || status === 'grace_period';
 
-  if (status !== 'active' && status !== 'grace_period') {
+  console.log('[requireEntitled] decision', { uid, docExists: snap.exists, status, entitled });
+  functionsLogger.info('[requireEntitled] decision', { uid, docExists: snap.exists, status, entitled });
+
+  if (!entitled) {
     throw new HttpsError(
       'permission-denied',
       'AI features require an active subscription.'

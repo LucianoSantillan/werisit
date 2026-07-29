@@ -228,6 +228,8 @@ export function useItemForm({ currentSpaceId }: UseItemFormProps) {
       return;
     }
 
+    console.log('[handleAIHelper] gate check', { isEntitled });
+
     if (!isEntitled) {
       Alert.alert('Subscription required', 'AI helper is a premium feature. Upgrade support is coming soon.');
       return;

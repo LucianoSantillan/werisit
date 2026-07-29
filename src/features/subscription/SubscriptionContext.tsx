@@ -33,6 +33,11 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
     loginPurchases(user.uid).catch((error) => log.error(error, '[Subscription] loginPurchases failed'));
 
     const unsubscribe = subscriptionService.onSubscriptionChanged(user.uid, (subscription: Subscription) => {
+      console.log('[Subscription] resolved', {
+        uid: user.uid,
+        status: subscription.status,
+        entitled: isEntitled(subscription),
+      });
       setState({ subscription, isLoading: false });
     });
 
