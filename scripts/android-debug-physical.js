@@ -14,6 +14,40 @@ const { execSync, spawn } = require('child_process');
 
 const PORT = '8082';
 
+// Kill whatever holds PORT, no matter what process it is, so Expo never
+// falls back to skipping the dev server because of a stale Metro process.
+function killPort(port) {
+  try {
+    if (process.platform === 'win32') {
+      const out = execSync(`netstat -ano | findstr :${port}`).toString();
+      const pids = new Set(
+        out.split('\n')
+          .map(line => line.trim().split(/\s+/).pop())
+          .filter(pid => pid && /^\d+$/.test(pid))
+      );
+      for (const pid of pids) {
+        try {
+          execSync(`taskkill /PID ${pid} /F`);
+          console.log(`🔪 Killed process ${pid} on port ${port}`);
+        } catch (e) {}
+      }
+    } else {
+      const out = execSync(`lsof -ti tcp:${port}`).toString();
+      const pids = out.split('\n').map(p => p.trim()).filter(Boolean);
+      for (const pid of pids) {
+        try {
+          execSync(`kill -9 ${pid}`);
+          console.log(`🔪 Killed process ${pid} on port ${port}`);
+        } catch (e) {}
+      }
+    }
+  } catch (e) {
+    // No process on that port, nothing to do.
+  }
+}
+
+killPort(PORT);
+
 // Find physical device (any non-emulator device)
 const devices = execSync('adb devices').toString();
 const physical = devices.split('\n').find(

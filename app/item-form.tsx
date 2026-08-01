@@ -12,11 +12,13 @@ import { parseDateString, formatDateToString, formatDateInput } from '../src/sha
 import { AIExtraInfoModal } from '../src/widgets/item-form-modal/AIExtraInfoModal';
 import { log, logAIError } from '../src/shared/lib/error-logging';
 import { useAlert } from '../src/shared/contexts/AlertContext';
+import { useSubscription } from '../src/features/subscription';
 
 export default function ItemFormScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ itemId?: string; spaceId?: string; mode: 'create' | 'edit' }>();
   const { queueAlert } = useAlert();
+  const { isEntitled } = useSubscription();
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -68,6 +70,18 @@ export default function ItemFormScreen() {
   const handleAIHelper = async (extraInfo: string) => {
     if (!imageUrl) {
       Alert.alert('No Image', 'Please add an image first to use AI helper.');
+      return;
+    }
+
+    if (!isEntitled) {
+      Alert.alert(
+        'Subscription required',
+        'AI Helper is a premium feature.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Upgrade', onPress: () => router.push('/subscription') },
+        ]
+      );
       return;
     }
 
@@ -142,8 +156,25 @@ export default function ItemFormScreen() {
     setQuantity(1);
   };
 
+  const FREE_TIER_ITEM_LIMIT = 30;
+
   const saveItem = async () => {
     console.log('[saveItem] Starting save with state:', { name, description, imageUrl, tags, tagsLength: tags.length, deletableDate });
+
+    if (!isEditMode && !isEntitled) {
+      const activeItemCount = itemsStoreHelpers.getAllItems().filter((item) => !item.deletedAt).length;
+      if (activeItemCount >= FREE_TIER_ITEM_LIMIT) {
+        Alert.alert(
+          'Subscription required',
+          `Free plan is limited to ${FREE_TIER_ITEM_LIMIT} items. Upgrade to add more.`,
+          [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Upgrade', onPress: () => router.push('/subscription') },
+          ]
+        );
+        return false;
+      }
+    }
 
     // Validate item before saving
     const images = imageUrl ? [imageUrl] : undefined;
