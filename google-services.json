@@ -96,6 +96,14 @@
           }
         },
         {
+          "client_id": "874911402766-s8j5ifugj62djsp1pbg9kdoaveg0dc3c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.werisit.app",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
           "client_id": "874911402766-srgpna8hua1ggo6ougtes334s20kbpvb.apps.googleusercontent.com",
           "client_type": 3
         }

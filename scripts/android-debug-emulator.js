@@ -31,7 +31,8 @@ const child = spawn('expo', ['run:android', '--variant', 'debug', '--device', de
     APP_VARIANT: 'debug',
     ANDROID_SERIAL: serial
   },
-  stdio: 'inherit'
+  stdio: 'inherit',
+  shell: true
 });
 
 child.on('exit', (code) => process.exit(code || 0));
