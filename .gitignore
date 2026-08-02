@@ -49,3 +49,6 @@ yarn-error.*
 # test screenshots (do not ignore app assets - needed for EAS prebuild)
 *.png
 !assets/*.png
+
+# reports (local only)
+/reports/
