@@ -30,7 +30,7 @@ module.exports = {
       bundleIdentifier: 'com.werisit.app',
     },
     android: {
-      versionCode: 13,
+      versionCode: 17,
       adaptiveIcon: {
         foregroundImage: path.join(projectRoot, 'assets', 'adaptive-icon.png'),
         backgroundColor: '#ffffff',
@@ -51,6 +51,7 @@ module.exports = {
     plugins: [
       '@react-native-google-signin/google-signin',
       './plugins/withReleaseSigning',
+      './plugins/withPlayPublisher',
     ],
   },
 };

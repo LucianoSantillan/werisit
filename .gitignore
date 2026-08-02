@@ -20,6 +20,8 @@ keystore.properties
 *.p12
 *.key
 *.mobileprovision
+*-service-account*.json
+items-d4904-*.json
 
 # Metro
 .metro-health-check*
