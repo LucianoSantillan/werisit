@@ -8,6 +8,7 @@ initializeApp();
 
 const openaiApiKey = defineSecret('OPENAI_API_KEY');
 const revenueCatWebhookSecret = defineSecret('REVENUECAT_WEBHOOK_SECRET');
+const revenueCatSecretKey = defineSecret('REVENUECAT_SECRET_KEY');
 
 // Ceilings are intentionally generous placeholders for a personal-use app;
 // tune once real usage patterns are known.
@@ -294,5 +295,77 @@ export const revenueCatWebhook = onRequest(
     );
 
     res.status(200).send('OK');
+  }
+);
+
+const PREMIUM_ENTITLEMENT_ID = 'wereisit Pro';
+
+interface RevenueCatEntitlement {
+  expires_date: string | null;
+  grace_period_expires_date: string | null;
+  product_identifier: string;
+}
+
+interface RevenueCatSubscription {
+  store: string;
+}
+
+interface RevenueCatSubscriberResponse {
+  subscriber: {
+    entitlements: Record<string, RevenueCatEntitlement>;
+    subscriptions: Record<string, RevenueCatSubscription>;
+  };
+}
+
+function statusForEntitlement(entitlement: RevenueCatEntitlement | undefined): SubscriptionStatus {
+  if (!entitlement) return 'free';
+
+  const now = Date.now();
+  const expiresAt = entitlement.expires_date ? Date.parse(entitlement.expires_date) : null;
+  const gracePeriodExpiresAt = entitlement.grace_period_expires_date
+    ? Date.parse(entitlement.grace_period_expires_date)
+    : null;
+
+  if (expiresAt !== null && expiresAt > now) return 'active';
+  if (gracePeriodExpiresAt !== null && gracePeriodExpiresAt > now) return 'grace_period';
+  return 'expired';
+}
+
+export const reconcileSubscription = onCall(
+  { secrets: [revenueCatSecretKey] },
+  async (request) => {
+    const uid = request.auth?.uid;
+    if (!uid) {
+      throw new HttpsError('unauthenticated', 'Sign in required.');
+    }
+
+    const response = await fetch(`https://api.revenuecat.com/v1/subscribers/${uid}`, {
+      headers: { Authorization: `Bearer ${revenueCatSecretKey.value()}` },
+    });
+
+    if (!response.ok) {
+      const body = await response.text();
+      functionsLogger.error('[reconcileSubscription] RevenueCat API error', { uid, status: response.status, body });
+      throw new HttpsError('internal', 'Failed to fetch subscription status from RevenueCat.');
+    }
+
+    const data = (await response.json()) as RevenueCatSubscriberResponse;
+    const entitlement = data.subscriber.entitlements?.[PREMIUM_ENTITLEMENT_ID];
+    const status = statusForEntitlement(entitlement);
+    const subscription = entitlement ? data.subscriber.subscriptions?.[entitlement.product_identifier] : undefined;
+
+    const db = getFirestore();
+    await db.doc(`users/${uid}`).set(
+      {
+        status,
+        productId: entitlement?.product_identifier ?? null,
+        expiresAt: entitlement?.expires_date ?? null,
+        platform: subscription?.store === 'play_store' ? 'android' : null,
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    return { status };
   }
 );
