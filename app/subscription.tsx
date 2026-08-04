@@ -2,9 +2,19 @@ import { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { httpsCallable } from 'firebase/functions';
 import type { PurchasesPackage } from 'react-native-purchases';
-import { useSubscription, getPremiumOffering, purchasePremium, restorePurchases } from '../src/features/subscription';
+import {
+  useSubscription,
+  getPremiumOffering,
+  purchasePremium,
+  restorePurchases,
+  isAlreadyActiveError,
+} from '../src/features/subscription';
 import { log } from '../src/shared/lib/error-logging';
+import { functions } from '../src/shared/lib/firebase';
+
+const reconcileSubscriptionFn = httpsCallable<void, { status: string }>(functions, 'reconcileSubscription');
 
 export default function SubscriptionScreen() {
   const router = useRouter();
@@ -28,6 +38,16 @@ export default function SubscriptionScreen() {
       Alert.alert('Success', 'Subscription active!');
       router.back();
     } catch (error) {
+      if (isAlreadyActiveError(error)) {
+        try {
+          await reconcileSubscriptionFn();
+          Alert.alert('Success', 'Subscription active!');
+          router.back();
+          return;
+        } catch (reconcileError) {
+          log.error(reconcileError, 'Reconciliation after already-active purchase error failed');
+        }
+      }
       log.error(error, 'Purchase failed');
       Alert.alert('Purchase failed', error instanceof Error ? error.message : 'Please try again.');
     } finally {
@@ -39,6 +59,11 @@ export default function SubscriptionScreen() {
     setRestoring(true);
     try {
       await restorePurchases();
+      try {
+        await reconcileSubscriptionFn();
+      } catch (reconcileError) {
+        log.error(reconcileError, 'Reconciliation after restore failed');
+      }
       Alert.alert('Restored', 'Purchases restored.');
     } catch (error) {
       log.error(error, 'Restore failed');
