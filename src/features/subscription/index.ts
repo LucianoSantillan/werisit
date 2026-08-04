@@ -7,4 +7,5 @@ export {
   getPremiumOffering,
   purchasePremium,
   restorePurchases,
+  isAlreadyActiveError,
 } from './purchases';

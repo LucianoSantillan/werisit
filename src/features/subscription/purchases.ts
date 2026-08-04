@@ -1,4 +1,9 @@
-import Purchases, { LOG_LEVEL, type CustomerInfo, type PurchasesOffering } from 'react-native-purchases';
+import Purchases, {
+  LOG_LEVEL,
+  PURCHASES_ERROR_CODE,
+  type CustomerInfo,
+  type PurchasesOffering,
+} from 'react-native-purchases';
 import { REVENUECAT_API_KEY_ANDROID, ANDROID_PREMIUM_SUBSCRIPTION_ID } from '@env';
 import { log } from '../../shared/lib/error-logging';
 
@@ -57,4 +62,22 @@ export async function purchasePremium(): Promise<CustomerInfo> {
 
 export async function restorePurchases(): Promise<CustomerInfo> {
   return Purchases.restorePurchases();
+}
+
+/**
+ * True when a purchase failed because the entitlement is already active on
+ * RevenueCat's side (e.g. our webhook missed the original event). Checks the
+ * SDK error code first, falling back to message matching in case the code
+ * isn't populated by the installed SDK version.
+ */
+export function isAlreadyActiveError(error: unknown): boolean {
+  if (error && typeof error === 'object' && 'code' in error) {
+    const code = (error as { code?: unknown }).code;
+    if (code === PURCHASES_ERROR_CODE.PRODUCT_ALREADY_PURCHASED_ERROR) {
+      return true;
+    }
+  }
+
+  const message = error instanceof Error ? error.message : String(error);
+  return /already\s*(active|purchased|subscribed)/i.test(message);
 }
