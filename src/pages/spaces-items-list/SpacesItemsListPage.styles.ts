@@ -721,23 +721,6 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
   },
-  selectionModeButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#f0f0f0',
-    borderWidth: 1,
-    borderColor: '#e0e0e0',
-  },
-  selectionModeButtonActive: {
-    backgroundColor: '#E3F2FD',
-    borderColor: '#2196F3',
-  },
-  selectionModeButtonText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#333',
-  },
   selectedCount: {
     fontSize: 14,
     fontWeight: '600',

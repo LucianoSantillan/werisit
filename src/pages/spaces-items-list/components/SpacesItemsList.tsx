@@ -24,6 +24,7 @@ interface SpacesItemsListProps {
   selectionMode: boolean;
   selectedItemIds: Set<string>;
   onToggleItemSelection: (itemId: string) => void;
+  onStartSelection: (itemId: string) => void;
 }
 
 export function SpacesItemsList({
@@ -38,6 +39,7 @@ export function SpacesItemsList({
   selectionMode,
   selectedItemIds,
   onToggleItemSelection,
+  onStartSelection,
 }: SpacesItemsListProps) {
   const router = useRouter();
   const spaces = spacesStore$.spaces.get();
@@ -77,8 +79,15 @@ export function SpacesItemsList({
             });
           }
         }}
-        onLongPress={(item) => itemActionsMenuRef.current?.showActions(item)}
+        onLongPress={(item) => {
+          if (selectionMode) {
+            onToggleItemSelection(item.id);
+          } else {
+            onStartSelection(item.id);
+          }
+        }}
         onImagePress={(imageUrl) => fullScreenImageRef.current?.showImage(imageUrl)}
+        onOpenActions={(item) => itemActionsMenuRef.current?.showActions(item)}
         onQuantityIncrement={(item) => itemsStoreHelpers.incrementQuantity(item.id)}
         onQuantityDecrement={(item) => itemsStoreHelpers.decrementQuantity(item.id)}
         spaceBreadcrumb={spaceBreadcrumb}

@@ -60,6 +60,7 @@ describe('SpacesItemsList', () => {
   const mockSpaceActionsMenuRef = { current: null };
   const mockItemActionsMenuRef = { current: null };
   const mockOnToggleItemSelection = jest.fn();
+  const mockOnStartSelection = jest.fn();
 
   const spaces: Record<string, StoredSpace> = {
     'top-level-space-1': {
@@ -113,6 +114,7 @@ describe('SpacesItemsList', () => {
         selectionMode={false}
         selectedItemIds={new Set()}
         onToggleItemSelection={mockOnToggleItemSelection}
+        onStartSelection={mockOnStartSelection}
       />
     );
 
@@ -147,6 +149,7 @@ describe('SpacesItemsList', () => {
         selectionMode={false}
         selectedItemIds={new Set()}
         onToggleItemSelection={mockOnToggleItemSelection}
+        onStartSelection={mockOnStartSelection}
       />
     );
 
@@ -186,6 +189,7 @@ describe('SpacesItemsList', () => {
         selectionMode={false}
         selectedItemIds={new Set()}
         onToggleItemSelection={mockOnToggleItemSelection}
+        onStartSelection={mockOnStartSelection}
       />
     );
 
@@ -228,6 +232,7 @@ describe('SpacesItemsList', () => {
         selectionMode={false}
         selectedItemIds={new Set()}
         onToggleItemSelection={mockOnToggleItemSelection}
+        onStartSelection={mockOnStartSelection}
       />
     );
 
@@ -266,6 +271,7 @@ describe('SpacesItemsList', () => {
         selectionMode={false}
         selectedItemIds={new Set()}
         onToggleItemSelection={mockOnToggleItemSelection}
+        onStartSelection={mockOnStartSelection}
       />
     );
 

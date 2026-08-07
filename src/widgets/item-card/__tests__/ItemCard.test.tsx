@@ -28,6 +28,7 @@ describe('ItemCard', () => {
   const mockOnPress = jest.fn();
   const mockOnLongPress = jest.fn();
   const mockOnImagePress = jest.fn();
+  const mockOnOpenActions = jest.fn();
 
   const baseItem: StoredItem = {
     id: 'item-1',
@@ -55,6 +56,7 @@ describe('ItemCard', () => {
         onPress={mockOnPress}
         onLongPress={mockOnLongPress}
         onImagePress={mockOnImagePress}
+        onOpenActions={mockOnOpenActions}
       />
     );
 
@@ -73,6 +75,7 @@ describe('ItemCard', () => {
         onPress={mockOnPress}
         onLongPress={mockOnLongPress}
         onImagePress={mockOnImagePress}
+        onOpenActions={mockOnOpenActions}
       />
     );
 
@@ -95,6 +98,7 @@ describe('ItemCard', () => {
         onPress={mockOnPress}
         onLongPress={mockOnLongPress}
         onImagePress={mockOnImagePress}
+        onOpenActions={mockOnOpenActions}
       />
     );
 
@@ -127,6 +131,7 @@ describe('ItemCard', () => {
         onPress={mockOnPress}
         onLongPress={mockOnLongPress}
         onImagePress={mockOnImagePress}
+        onOpenActions={mockOnOpenActions}
       />
     );
 
@@ -157,11 +162,7 @@ describe('ItemCard', () => {
     );
   });
 
-  it('should render Edit button with icon and label when quantity controls are shown', () => {
-    // Arrange
-    const mockOnQuantityIncrement = jest.fn();
-    const mockOnQuantityDecrement = jest.fn();
-
+  it('should render the kebab menu button', () => {
     // Act
     render(
       <ItemCard
@@ -169,21 +170,17 @@ describe('ItemCard', () => {
         onPress={mockOnPress}
         onLongPress={mockOnLongPress}
         onImagePress={mockOnImagePress}
-        onQuantityIncrement={mockOnQuantityIncrement}
-        onQuantityDecrement={mockOnQuantityDecrement}
+        onOpenActions={mockOnOpenActions}
       />
     );
 
     // Assert
-    expect(screen.getByText('Edit')).toBeTruthy();
-    expect(screen.getByText('✎')).toBeTruthy();
+    expect(screen.getByText('⋮')).toBeTruthy();
   });
 
-  it('should call onPress when Edit button is tapped, without triggering -/+ handlers', async () => {
+  it('should call onOpenActions when kebab button is tapped', async () => {
     // Arrange
     const user = userEvent.setup();
-    const mockOnQuantityIncrement = jest.fn();
-    const mockOnQuantityDecrement = jest.fn();
 
     render(
       <ItemCard
@@ -191,19 +188,34 @@ describe('ItemCard', () => {
         onPress={mockOnPress}
         onLongPress={mockOnLongPress}
         onImagePress={mockOnImagePress}
-        onQuantityIncrement={mockOnQuantityIncrement}
-        onQuantityDecrement={mockOnQuantityDecrement}
+        onOpenActions={mockOnOpenActions}
       />
     );
 
     // Act
-    const editButton = screen.getByText('Edit');
-    await user.press(editButton);
+    const kebabButton = screen.getByText('⋮');
+    await user.press(kebabButton);
 
     // Assert
-    expect(mockOnPress).toHaveBeenCalledWith(baseItem);
-    expect(mockOnQuantityIncrement).not.toHaveBeenCalled();
-    expect(mockOnQuantityDecrement).not.toHaveBeenCalled();
+    expect(mockOnOpenActions).toHaveBeenCalledWith(baseItem);
+    expect(mockOnPress).not.toHaveBeenCalled();
+  });
+
+  it('should hide the kebab menu button in selection mode', () => {
+    // Act
+    render(
+      <ItemCard
+        item={baseItem}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+        onOpenActions={mockOnOpenActions}
+        selectionMode
+      />
+    );
+
+    // Assert
+    expect(screen.queryByText('⋮')).toBeNull();
   });
 
   it('should not render Qty pill or Out of Stock text', () => {
@@ -217,6 +229,7 @@ describe('ItemCard', () => {
         onPress={mockOnPress}
         onLongPress={mockOnLongPress}
         onImagePress={mockOnImagePress}
+        onOpenActions={mockOnOpenActions}
       />
     );
 
@@ -236,6 +249,7 @@ describe('ItemCard', () => {
         onPress={mockOnPress}
         onLongPress={mockOnLongPress}
         onImagePress={mockOnImagePress}
+        onOpenActions={mockOnOpenActions}
       />
     );
 

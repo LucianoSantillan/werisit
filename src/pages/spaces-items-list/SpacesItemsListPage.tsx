@@ -47,16 +47,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setAiMatchedIds(null);
   }, [searchQuery]);
 
-  // Toggle selection mode
-  const toggleSelectionMode = () => {
-    setSelectionMode(!selectionMode);
-    if (selectionMode) {
-      // Clear selections when exiting selection mode
-      setSelectedItemIds(new Set());
-    }
+  // Start selection mode from a long-press on an item
+  const startSelection = (itemId: string) => {
+    setSelectionMode(true);
+    setSelectedItemIds(new Set([itemId]));
   };
 
-  // Toggle item selection
+  // Toggle item selection; auto-exits selection mode once nothing is selected
   const toggleItemSelection = (itemId: string) => {
     setSelectedItemIds(prev => {
       const newSet = new Set(prev);
@@ -64,6 +61,9 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         newSet.delete(itemId);
       } else {
         newSet.add(itemId);
+      }
+      if (newSet.size === 0) {
+        setSelectionMode(false);
       }
       return newSet;
     });
@@ -202,19 +202,11 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       />
 
       {/* Selection Mode Header */}
-      <View style={styles.selectionHeader}>
-        <TouchableOpacity
-          style={[styles.selectionModeButton, selectionMode && styles.selectionModeButtonActive]}
-          onPress={toggleSelectionMode}
-        >
-          <Text style={styles.selectionModeButtonText}>
-            {selectionMode ? '✓ Selection Mode' : '☐ Select Items'}
-          </Text>
-        </TouchableOpacity>
-        {selectionMode && selectedItemIds.size > 0 && (
+      {selectionMode && selectedItemIds.size > 0 && (
+        <View style={styles.selectionHeader}>
           <Text style={styles.selectedCount}>{selectedItemIds.size} selected</Text>
-        )}
-      </View>
+        </View>
+      )}
 
       {/* Bulk Actions Menu - shown when items are selected */}
       {selectionMode && selectedItemIds.size > 0 && (
@@ -241,6 +233,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         selectionMode={selectionMode}
         selectedItemIds={selectedItemIds}
         onToggleItemSelection={toggleItemSelection}
+        onStartSelection={startSelection}
       />
 
       {/* Floating Action Buttons */}

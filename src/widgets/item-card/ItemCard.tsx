@@ -12,6 +12,7 @@ interface ItemCardProps {
   onPress: (item: StoredItem) => void;
   onLongPress: (item: StoredItem) => void;
   onImagePress: (imageUri: string) => void;
+  onOpenActions: (item: StoredItem) => void;
   onQuantityIncrement?: (item: StoredItem) => void;
   onQuantityDecrement?: (item: StoredItem) => void;
   spaceBreadcrumb?: string;
@@ -20,7 +21,7 @@ interface ItemCardProps {
   onToggleSelection?: () => void;
 }
 
-export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImagePress, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb, selectionMode = false, isSelected = false, onToggleSelection }: ItemCardProps) {
+export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImagePress, onOpenActions, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb, selectionMode = false, isSelected = false, onToggleSelection }: ItemCardProps) {
   const [locationModalVisible, setLocationModalVisible] = useState(false);
   // Format deletableDate to dd/mm/yy
   const formatDeletableDate = (date: string | Date | undefined): string | null => {
@@ -119,6 +120,17 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
                 searchQuery={searchQuery}
                 style={[styles.itemName, item.retired && styles.itemNameRetired]}
               />
+              {!selectionMode && (
+                <TouchableOpacity
+                  style={styles.kebabButton}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    onOpenActions(item);
+                  }}
+                >
+                  <Text style={styles.kebabButtonText}>⋮</Text>
+                </TouchableOpacity>
+              )}
             </View>
             {spaceBreadcrumb && (
               <View style={styles.breadcrumbContainer}>
@@ -157,16 +169,6 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
                   }}
                 >
                   <Text style={styles.quantityControlButtonText}>+</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.editButton}
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    onPress(item);
-                  }}
-                >
-                  <Text style={styles.editButtonIcon}>✎</Text>
-                  <Text style={styles.editButtonText}>Edit</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -322,22 +324,14 @@ const styles = StyleSheet.create({
     minWidth: 30,
     textAlign: 'center',
   },
-  editButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginLeft: 'auto',
-    paddingVertical: 6,
+  kebabButton: {
+    paddingVertical: 4,
     paddingHorizontal: 8,
   },
-  editButtonIcon: {
-    fontSize: 18,
-    color: '#2196F3',
-  },
-  editButtonText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#2196F3',
+  kebabButtonText: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#666',
   },
   itemCardSelected: {
     borderWidth: 2,

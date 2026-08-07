@@ -24,6 +24,24 @@ const avdRaw = execSync(`adb -s ${serial} emu avd name`).toString();
 const deviceName = avdRaw.split('\n')[0].trim();
 console.log(`\n📱 Targeting emulator: ${deviceName} (${serial}) on Metro port ${PORT}\n`);
 
+// Free the Metro port if a stale process is still holding it (avoids the
+// interactive "Use port 8082 instead?" prompt from Expo CLI).
+try {
+  const netstatOut = execSync(`netstat -ano | findstr :${PORT} | findstr LISTENING`).toString();
+  const pids = new Set(
+    netstatOut
+      .split('\n')
+      .map(line => line.trim().split(/\s+/).pop())
+      .filter(Boolean)
+  );
+  for (const pid of pids) {
+    execSync(`taskkill /F /PID ${pid}`);
+    console.log(`🔪 Freed port ${PORT} (was PID ${pid})`);
+  }
+} catch {
+  // Nothing listening on PORT — nothing to free.
+}
+
 const child = spawn('expo', ['run:android', '--variant', 'debug', '--device', deviceName], {
   env: {
     ...process.env,
