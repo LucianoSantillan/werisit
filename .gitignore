@@ -53,3 +53,5 @@ firebase-debug.log
 
 # reports (local only)
 /reports/
+
+.atl/
