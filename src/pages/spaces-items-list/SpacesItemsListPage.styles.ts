@@ -736,13 +736,18 @@ export const styles = StyleSheet.create({
     gap: 12,
   },
   bulkActionButton: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
     backgroundColor: '#2196F3',
     gap: 8,
+  },
+  bulkActionButtonDanger: {
+    backgroundColor: '#ff4444',
   },
   bulkActionIcon: {
     fontSize: 18,

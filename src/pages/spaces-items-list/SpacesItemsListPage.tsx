@@ -82,6 +82,28 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setSelectionMode(false);
   };
 
+  // Handle bulk delete
+  const handleBulkDelete = () => {
+    if (selectedItemIds.size === 0) return;
+    const count = selectedItemIds.size;
+    Alert.alert(
+      'Delete Items',
+      `Are you sure you want to delete ${count} item${count > 1 ? 's' : ''}?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete',
+          style: 'destructive',
+          onPress: () => {
+            selectedItemIds.forEach((id) => itemsStoreHelpers.markAsDeleted(id));
+            setSelectedItemIds(new Set());
+            setSelectionMode(false);
+          },
+        },
+      ]
+    );
+  };
+
   // Handle AI search
   const handleAISearch = useCallback(async () => {
     if (!searchQuery.trim() || isAISearching) return;
@@ -217,6 +239,13 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
           >
             <Text style={styles.bulkActionIcon}>📁</Text>
             <Text style={styles.bulkActionText}>Move to Space</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.bulkActionButton, styles.bulkActionButtonDanger]}
+            onPress={handleBulkDelete}
+          >
+            <Text style={styles.bulkActionIcon}>🗑️</Text>
+            <Text style={styles.bulkActionText}>Delete</Text>
           </TouchableOpacity>
         </View>
       )}
