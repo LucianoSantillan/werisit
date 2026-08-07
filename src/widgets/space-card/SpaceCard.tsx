@@ -4,7 +4,7 @@ import { StoredSpace } from '../../features/spaces/spacesStore';
 import { logger } from '../../shared/lib/file-logger';
 import { useEffect } from 'react';
 import { HighlightedText } from '../../shared/components/HighlightedText';
-import { useItemCount } from '../../shared/hooks';
+import { useItemCount } from '../quantity-hooks';
 
 interface SpaceCardProps {
   space: StoredSpace;

@@ -1,7 +1,8 @@
 import { forwardRef, useImperativeHandle } from 'react';
 import { View, TouchableOpacity, Text, ScrollView, StyleSheet } from 'react-native';
 import { observer } from '@legendapp/state/react';
-import { useBreadcrumbNavigation, useItemCount, type BreadcrumbNavigationRef } from '../../../shared/hooks';
+import { useBreadcrumbNavigation, type BreadcrumbNavigationRef } from '../../../shared/hooks';
+import { useTotalQuantity } from '../../../widgets/quantity-hooks';
 
 interface BreadcrumbsProps {
   isSearching: boolean;
@@ -24,7 +25,7 @@ const BreadcrumbsComponent = forwardRef<BreadcrumbsRef, BreadcrumbsProps>(
     currentSpaceId,
   });
 
-  const itemCount = useItemCount(currentSpaceId);
+  const totalQuantity = useTotalQuantity(currentSpaceId);
 
   // Expose methods to parent via ref
   useImperativeHandle(ref, () => ({
@@ -58,7 +59,8 @@ const BreadcrumbsComponent = forwardRef<BreadcrumbsRef, BreadcrumbsProps>(
           ))}
         </ScrollView>
         <View style={styles.itemCountBadge}>
-          <Text style={styles.itemCountText}>{itemCount}</Text>
+          <Text style={styles.itemCountIcon}>📦</Text>
+          <Text style={styles.itemCountText}>{totalQuantity}</Text>
         </View>
       </View>
     </View>
@@ -98,13 +100,18 @@ const styles = StyleSheet.create({
     color: '#999',
   },
   itemCountBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     backgroundColor: '#007AFF',
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 2,
     marginLeft: 8,
     minWidth: 24,
-    alignItems: 'center',
+  },
+  itemCountIcon: {
+    fontSize: 11,
   },
   itemCountText: {
     color: '#fff',

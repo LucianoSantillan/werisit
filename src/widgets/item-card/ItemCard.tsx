@@ -38,10 +38,7 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
 
   const formattedDeletableDate = formatDeletableDate(item.deletableDate);
 
-  // Determine quantity badge style
   const quantity = item.quantity ?? 0;
-  const isOutOfStock = quantity === 0;
-  const isLowStock = quantity > 0 && quantity <= 5;
 
   // Get location hierarchy for modal
   const locationPath = getLocationHierarchy(item);
@@ -122,16 +119,6 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
                 searchQuery={searchQuery}
                 style={[styles.itemName, item.retired && styles.itemNameRetired]}
               />
-              <View style={[
-                styles.quantityBadge,
-                isOutOfStock && styles.quantityBadgeOutOfStock,
-                isLowStock && styles.quantityBadgeLowStock,
-              ]}>
-                <Text style={styles.quantityBadgeText}>
-                  {isOutOfStock ? 'Out of Stock' : `Qty: ${quantity}`}
-                </Text>
-              </View>
-              <Text style={styles.editIcon}>✎</Text>
             </View>
             {spaceBreadcrumb && (
               <View style={styles.breadcrumbContainer}>
@@ -141,15 +128,6 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
             )}
             {item.description && (
               <Text style={styles.itemDescription}>{item.description}</Text>
-            )}
-            {item.tags && item.tags.length > 0 && (
-              <View style={styles.itemTagsContainer}>
-                {item.tags.map((tag: string, index: number) => (
-                  <View key={index} style={styles.itemTag}>
-                    <Text style={styles.itemTagText}>{tag}</Text>
-                  </View>
-                ))}
-              </View>
             )}
             <Text style={styles.itemDate}>
               Created: {new Date(item.createdAt).toLocaleDateString()}
@@ -179,6 +157,16 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
                   }}
                 >
                   <Text style={styles.quantityControlButtonText}>+</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.editButton}
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    onPress(item);
+                  }}
+                >
+                  <Text style={styles.editButtonIcon}>✎</Text>
+                  <Text style={styles.editButtonText}>Edit</Text>
                 </TouchableOpacity>
               </View>
             )}
@@ -248,11 +236,6 @@ const styles = StyleSheet.create({
   itemNameRetired: {
     color: '#999',
   },
-  editIcon: {
-    fontSize: 18,
-    color: '#2196F3',
-    marginLeft: 8,
-  },
   breadcrumbContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -296,24 +279,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontWeight: '500',
   },
-  itemTagsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginTop: 6,
-    marginBottom: 4,
-  },
-  itemTag: {
-    backgroundColor: '#E3F2FD',
-    borderRadius: 12,
-    paddingVertical: 3,
-    paddingHorizontal: 8,
-  },
-  itemTagText: {
-    fontSize: 11,
-    color: '#1976D2',
-    fontWeight: '500',
-  },
   cardRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -326,24 +291,6 @@ const styles = StyleSheet.create({
   },
   cardContentRight: {
     flex: 1,
-  },
-  quantityBadge: {
-    backgroundColor: '#4CAF50',
-    borderRadius: 12,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    marginHorizontal: 8,
-  },
-  quantityBadgeLowStock: {
-    backgroundColor: '#FF9800',
-  },
-  quantityBadgeOutOfStock: {
-    backgroundColor: '#f44336',
-  },
-  quantityBadgeText: {
-    color: '#fff',
-    fontSize: 11,
-    fontWeight: '600',
   },
   quantityControls: {
     flexDirection: 'row',
@@ -374,6 +321,23 @@ const styles = StyleSheet.create({
     color: '#333',
     minWidth: 30,
     textAlign: 'center',
+  },
+  editButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginLeft: 'auto',
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+  },
+  editButtonIcon: {
+    fontSize: 18,
+    color: '#2196F3',
+  },
+  editButtonText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: '#2196F3',
   },
   itemCardSelected: {
     borderWidth: 2,

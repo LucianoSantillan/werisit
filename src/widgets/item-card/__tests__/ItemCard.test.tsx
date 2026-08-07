@@ -156,4 +156,91 @@ describe('ItemCard', () => {
       expect.objectContaining({ visible: false })
     );
   });
+
+  it('should render Edit button with icon and label when quantity controls are shown', () => {
+    // Arrange
+    const mockOnQuantityIncrement = jest.fn();
+    const mockOnQuantityDecrement = jest.fn();
+
+    // Act
+    render(
+      <ItemCard
+        item={baseItem}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+        onQuantityIncrement={mockOnQuantityIncrement}
+        onQuantityDecrement={mockOnQuantityDecrement}
+      />
+    );
+
+    // Assert
+    expect(screen.getByText('Edit')).toBeTruthy();
+    expect(screen.getByText('✎')).toBeTruthy();
+  });
+
+  it('should call onPress when Edit button is tapped, without triggering -/+ handlers', async () => {
+    // Arrange
+    const user = userEvent.setup();
+    const mockOnQuantityIncrement = jest.fn();
+    const mockOnQuantityDecrement = jest.fn();
+
+    render(
+      <ItemCard
+        item={baseItem}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+        onQuantityIncrement={mockOnQuantityIncrement}
+        onQuantityDecrement={mockOnQuantityDecrement}
+      />
+    );
+
+    // Act
+    const editButton = screen.getByText('Edit');
+    await user.press(editButton);
+
+    // Assert
+    expect(mockOnPress).toHaveBeenCalledWith(baseItem);
+    expect(mockOnQuantityIncrement).not.toHaveBeenCalled();
+    expect(mockOnQuantityDecrement).not.toHaveBeenCalled();
+  });
+
+  it('should not render Qty pill or Out of Stock text', () => {
+    // Arrange
+    const outOfStockItem: StoredItem = { ...baseItem, quantity: 0 };
+
+    // Act
+    render(
+      <ItemCard
+        item={outOfStockItem}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+      />
+    );
+
+    // Assert
+    expect(screen.queryByText('Out of Stock')).toBeNull();
+    expect(screen.queryByText(/Qty:/)).toBeNull();
+  });
+
+  it('should not render tag pills regardless of item.tags', () => {
+    // Arrange
+    const itemWithTags: StoredItem = { ...baseItem, tags: ['fragile', 'kitchen'] };
+
+    // Act
+    render(
+      <ItemCard
+        item={itemWithTags}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+      />
+    );
+
+    // Assert
+    expect(screen.queryByText('fragile')).toBeNull();
+    expect(screen.queryByText('kitchen')).toBeNull();
+  });
 });

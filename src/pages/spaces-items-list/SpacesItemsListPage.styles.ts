@@ -706,7 +706,10 @@ export const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     paddingHorizontal: 16,
     paddingTop: 8,
+    paddingBottom: 8,
     backgroundColor: '#fff',
+    borderBottomWidth: 1,
+    borderBottomColor: '#ddd',
   },
   selectionHeader: {
     flexDirection: 'row',
