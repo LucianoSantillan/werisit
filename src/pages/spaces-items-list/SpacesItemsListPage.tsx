@@ -14,6 +14,7 @@ import { useItemFiltersAndOrdering } from '../../shared/hooks';
 import type { FilterType, OrderType, FilterScope } from '../../shared/hooks';
 import { useAlert } from '../../shared/contexts/AlertContext';
 import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef, SpaceActionsMenu, type SpaceActionsMenuRef, SpacesItemsList } from './components';
+import { UserSidebar } from '../../widgets/user-sidebar';
 import { styles } from './SpacesItemsListPage.styles';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
@@ -161,6 +162,11 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Top Bar - user sidebar trigger */}
+      <View style={styles.topBar}>
+        <UserSidebar />
+      </View>
+
       {/* Navigation Section - handles breadcrumbs and search */}
       <NavigationSection
         ref={navigationRef}

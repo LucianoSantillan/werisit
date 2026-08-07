@@ -701,6 +701,13 @@ export const styles = StyleSheet.create({
     color: '#666',
     marginTop: 4,
   },
+  topBar: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    backgroundColor: '#fff',
+  },
   selectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
