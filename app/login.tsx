@@ -35,6 +35,10 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
+        <View style={styles.logoBadge}>
+          <Text style={styles.logoEmoji}>📦</Text>
+        </View>
+
         <Text style={styles.title}>{t('login.appName')}</Text>
         <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
 
@@ -44,7 +48,7 @@ export default function LoginScreen() {
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color="#333" />
+            <ActivityIndicator color="#1a1a1a" />
           ) : (
             <Text style={styles.googleButtonText}>{t('login.signInWithGoogle')}</Text>
           )}
@@ -57,7 +61,7 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#f4f1fb',
   },
   content: {
     flex: 1,
@@ -65,16 +69,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 32,
   },
+  logoBadge: {
+    width: 88,
+    height: 88,
+    borderRadius: 24,
+    backgroundColor: '#fff',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 24,
+    elevation: 3,
+    shadowColor: '#5b4b8a',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+  },
+  logoEmoji: {
+    fontSize: 44,
+  },
   title: {
-    fontSize: 32,
-    fontWeight: '700',
-    color: '#333',
+    fontSize: 30,
+    fontWeight: '800',
+    color: '#2b2145',
     marginBottom: 8,
+    letterSpacing: 0.2,
   },
   subtitle: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 48,
+    fontSize: 15,
+    color: '#6f6689',
+    marginBottom: 56,
+    textAlign: 'center',
   },
   googleButton: {
     flexDirection: 'row',
@@ -82,23 +105,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 12,
-    paddingVertical: 14,
+    borderColor: '#e8e4f3',
+    borderRadius: 16,
+    paddingVertical: 16,
     paddingHorizontal: 24,
     width: '100%',
     elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    shadowColor: '#5b4b8a',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
   },
   googleButtonDisabled: {
-    opacity: 0.7,
+    opacity: 0.6,
   },
   googleButtonText: {
     fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
+    fontWeight: '700',
+    color: '#1a1a1a',
   },
 });

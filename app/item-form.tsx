@@ -440,21 +440,7 @@ export default function ItemFormScreen() {
             )}
           </View>
 
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>{t('itemForm.deletableDateLabel')}</Text>
-            <TextInput
-              style={styles.input}
-              value={deletableDate}
-              onChangeText={handleDeletableDateChange}
-              placeholder={t('itemForm.deletableDatePlaceholder')}
-              placeholderTextColor="#999"
-              keyboardType="numeric"
-              maxLength={8}
-            />
-            <Text style={styles.dateHint}>
-              {t('itemForm.deletableDateHint')}
-            </Text>
-          </View>
+          {/* Expiration date input hidden temporarily — not working correctly */}
 
           {isEditMode && (
             <View style={styles.inputContainer}>

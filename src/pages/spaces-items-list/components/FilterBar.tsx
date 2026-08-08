@@ -42,14 +42,7 @@ export function FilterBar({
             {t('filterBar.retired')}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.filterButton, filterType === 'expired' && styles.filterButtonActive]}
-          onPress={() => onFilterChange('expired')}
-        >
-          <Text style={[styles.filterButtonText, filterType === 'expired' && styles.filterButtonTextActive]}>
-            {t('filterBar.expired')}
-          </Text>
-        </TouchableOpacity>
+        {/* Expired filter hidden temporarily — not working correctly */}
       </View>
 
       {/* Scope section - only shown when filter is retired or expired */}
@@ -75,17 +68,7 @@ export function FilterBar({
         </View>
       )}
 
-      <View style={styles.orderSection}>
-        <Text style={styles.sectionLabel}>{t('filterBar.orderLabel')}</Text>
-        <TouchableOpacity
-          style={[styles.orderButton, orderType === 'deletableDate' && styles.orderButtonActive]}
-          onPress={() => onOrderChange(orderType === 'deletableDate' ? 'none' : 'deletableDate')}
-        >
-          <Text style={[styles.orderButtonText, orderType === 'deletableDate' && styles.orderButtonTextActive]}>
-            {orderType === 'deletableDate' ? '📅 ✓' : '📅'}
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {/* Order-by-date filter hidden temporarily — not working correctly */}
     </View>
   );
 }
