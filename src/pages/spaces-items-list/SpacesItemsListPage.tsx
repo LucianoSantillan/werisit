@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Text, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { observer } from '@legendapp/state/react';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { useFocusEffect } from '@react-navigation/native';
 import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
 import { StoredSpace } from '../../features/spaces/spacesStore';
@@ -18,6 +19,7 @@ import { UserSidebar } from '../../widgets/user-sidebar';
 import { styles } from './SpacesItemsListPage.styles';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { showAlert, getQueuedAlert, clearQueuedAlert } = useAlert();
   const { isEntitled } = useSubscription();
@@ -87,12 +89,12 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     if (selectedItemIds.size === 0) return;
     const count = selectedItemIds.size;
     Alert.alert(
-      'Delete Items',
-      `Are you sure you want to delete ${count} item${count > 1 ? 's' : ''}?`,
+      t('spacesItemsList.deleteItemsTitle'),
+      t('spacesItemsList.deleteItemsMessage', { count }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: () => {
             selectedItemIds.forEach((id) => itemsStoreHelpers.markAsDeleted(id));
@@ -110,11 +112,11 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     console.log('[handleAISearch] gate check', { isEntitled });
     if (!isEntitled) {
       Alert.alert(
-        'Subscription required',
-        'AI search is a premium feature.',
+        t('itemForm.subscriptionRequiredTitle'),
+        t('spacesItemsList.aiSearchPremiumMessage'),
         [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Upgrade', onPress: () => router.push('/subscription') },
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('itemForm.upgrade'), onPress: () => router.push('/subscription') },
         ]
       );
       return;
@@ -130,20 +132,20 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       const { ids, totalTokens, prompt } = await searchItemsWithAI(searchQuery, searchableItems);
       setAiMatchedIds(ids);
       Alert.alert(
-        'AI Search',
-        `Found ${ids.length} item(s).\nTokens used: ${totalTokens}`,
+        t('spacesItemsList.aiSearchTitle'),
+        t('spacesItemsList.aiSearchResultMessage', { count: ids.length, tokens: totalTokens }),
         [
           {
-            text: 'View Prompt',
-            onPress: () => Alert.alert('Prompt Sent to OpenAI', prompt),
+            text: t('spacesItemsList.viewPromptAction'),
+            onPress: () => Alert.alert(t('spacesItemsList.promptSentTitle'), prompt),
           },
-          { text: 'OK' },
+          { text: t('common.ok') },
         ]
       );
     } catch (error) {
       Alert.alert(
-        'AI Search Error',
-        error instanceof Error ? error.message : 'Failed to perform AI search.'
+        t('spacesItemsList.aiSearchErrorTitle'),
+        error instanceof Error ? error.message : t('spacesItemsList.aiSearchErrorMessage')
       );
     } finally {
       setIsAISearching(false);
@@ -226,7 +228,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       {/* Selection Mode Header */}
       {selectionMode && selectedItemIds.size > 0 && (
         <View style={styles.selectionHeader}>
-          <Text style={styles.selectedCount}>{selectedItemIds.size} selected</Text>
+          <Text style={styles.selectedCount}>{t('spacesItemsList.selectedCount', { count: selectedItemIds.size })}</Text>
         </View>
       )}
 
@@ -238,14 +240,14 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
             onPress={handleBulkMove}
           >
             <Text style={styles.bulkActionIcon}>📁</Text>
-            <Text style={styles.bulkActionText}>Move to Space</Text>
+            <Text style={styles.bulkActionText}>{t('spacesItemsList.moveToSpace')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.bulkActionButton, styles.bulkActionButtonDanger]}
             onPress={handleBulkDelete}
           >
             <Text style={styles.bulkActionIcon}>🗑️</Text>
-            <Text style={styles.bulkActionText}>Delete</Text>
+            <Text style={styles.bulkActionText}>{t('common.delete')}</Text>
           </TouchableOpacity>
         </View>
       )}

@@ -2,10 +2,11 @@
 import '../config/sentry';
 
 import { Stack, useRouter, useSegments } from 'expo-router';
-import React, { Component, useEffect } from 'react';
+import React, { Component, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import * as Sentry from '@sentry/react-native';
+import { useTranslation } from 'react-i18next';
 import { setUUIDGenerator } from '../src/entities';
 import { requestNotificationPermissions } from '../src/features/notifications';
 import { log } from '../src/shared/lib/error-logging';
@@ -15,6 +16,7 @@ import { HouseholdProvider, useHousehold } from '../src/features/household';
 import { SubscriptionProvider } from '../src/features/subscription';
 import { FirestoreSync } from '../src/features/sync/FirestoreSync';
 import { useFakeDataPrompt } from '../src/dev-utils/useFakeDataPrompt';
+import i18n, { initI18n } from '../src/i18n';
 
 // Configure UUID generator for the shared package
 setUUIDGenerator(() => Crypto.randomUUID());
@@ -38,7 +40,7 @@ class RootErrorBoundary extends Component<
     if (this.state.error) {
       return (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#f5f5f5' }}>
-          <Text style={{ color: '#c00', textAlign: 'center' }}>Something went wrong. Check logcat or Sentry.</Text>
+          <Text style={{ color: '#c00', textAlign: 'center' }}>{i18n.t('rootLayout.errorBoundaryMessage')}</Text>
           <Text style={{ marginTop: 8, fontSize: 12, color: '#666' }}>{this.state.error.message}</Text>
         </View>
       );
@@ -48,6 +50,7 @@ class RootErrorBoundary extends Component<
 }
 
 function AppGate() {
+  const { t } = useTranslation();
   const { status: authStatus } = useAuth();
   const { status: householdStatus } = useHousehold();
   const segments = useSegments();
@@ -104,7 +107,7 @@ function AppGate() {
         name="item-form"
         options={{
           headerShown: true,
-          title: 'Item',
+          title: t('itemForm.screenTitle'),
           presentation: 'card',
         }}
       />
@@ -112,7 +115,7 @@ function AppGate() {
         name="subscription"
         options={{
           headerShown: true,
-          title: 'Premium',
+          title: t('subscription.screenTitle'),
           presentation: 'modal',
         }}
       />
@@ -123,6 +126,11 @@ function AppGate() {
 export default function RootLayout() {
   // Prompt for fake data population in development mode
   // useFakeDataPrompt();
+  const [i18nReady, setI18nReady] = useState(false);
+
+  useEffect(() => {
+    initI18n().finally(() => setI18nReady(true));
+  }, []);
 
   useEffect(() => {
     Sentry.captureMessage('App started', { level: 'info' });
@@ -136,6 +144,14 @@ export default function RootLayout() {
       log.error(error, 'Failed to request notification permissions');
     });
   }, []);
+
+  if (!i18nReady) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f5f5f5' }}>
+        <ActivityIndicator size="large" color="#2196F3" />
+      </View>
+    );
+  }
 
   return (
     <RootErrorBoundary>

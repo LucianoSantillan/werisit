@@ -1,5 +1,6 @@
 import { JSX, useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { StoredSpace, spacesStore$ } from '../../features/spaces/spacesStore';
 import { itemsStoreHelpers } from '../../features/items/itemsStore';
 import { styles } from './MoveItemModal.styles';
@@ -10,6 +11,7 @@ export interface BulkMoveItemsModalProps {
 }
 
 export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps) {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
 
@@ -48,7 +50,7 @@ export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps
       });
     });
 
-    Alert.alert('Success', `Moved ${itemIds.length} item(s) successfully.`);
+    Alert.alert(t('subscription.successTitle'), t('bulkMoveItemsModal.movedSuccessMessage', { count: itemIds.length }));
     handleClose();
   };
 
@@ -125,7 +127,7 @@ export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps
       <View style={styles.modalOverlay}>
         <View style={styles.spaceTreeModal}>
           <View style={styles.spaceTreeHeader}>
-            <Text style={styles.spaceTreeTitle}>Move {itemIds.length} Item(s) to Space</Text>
+            <Text style={styles.spaceTreeTitle}>{t('bulkMoveItemsModal.title', { count: itemIds.length })}</Text>
             <TouchableOpacity onPress={handleClose}>
               <Text style={styles.spaceTreeCloseButton}>✕</Text>
             </TouchableOpacity>
@@ -140,7 +142,7 @@ export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps
                 <View style={styles.expandButtonPlaceholder} />
                 <Text style={styles.spaceTreeIcon}>🏠</Text>
                 <Text style={styles.spaceTreeName}>
-                  Home
+                  {t('moveItemModal.home')}
                 </Text>
               </View>
             </TouchableOpacity>

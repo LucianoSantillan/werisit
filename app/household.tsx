@@ -11,11 +11,13 @@ import {
   ScrollView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { log } from '../src/shared/lib/error-logging';
 import { useHousehold } from '../src/features/household';
 import { useAuth } from '../src/features/auth';
 
 function CreateOrJoinView() {
+  const { t } = useTranslation();
   const { createHousehold, joinHousehold } = useHousehold();
   const { signOut } = useAuth();
   const [householdName, setHouseholdName] = useState('');
@@ -31,7 +33,7 @@ function CreateOrJoinView() {
       await createHousehold(name);
     } catch (error) {
       log.error(error, 'Failed to create household');
-      Alert.alert('Error', 'Could not create household. Please try again.');
+      Alert.alert(t('common.error'), t('household.createErrorMessage'));
     } finally {
       setLoading(false);
     }
@@ -46,9 +48,9 @@ function CreateOrJoinView() {
     } catch (error: any) {
       log.error(error, 'Failed to join household');
       const message = error?.message?.includes('No household found')
-        ? 'Invalid invite code. Please check and try again.'
-        : 'Could not join household. Please try again.';
-      Alert.alert('Error', message);
+        ? t('household.invalidInviteCodeMessage')
+        : t('household.joinErrorMessage');
+      Alert.alert(t('common.error'), message);
     } finally {
       setLoading(false);
     }
@@ -56,15 +58,15 @@ function CreateOrJoinView() {
 
   return (
     <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>Welcome!</Text>
-      <Text style={styles.subtitle}>Create or join a household to get started</Text>
+      <Text style={styles.title}>{t('household.welcomeTitle')}</Text>
+      <Text style={styles.subtitle}>{t('household.welcomeSubtitle')}</Text>
 
       {/* Create section */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Create a Household</Text>
+        <Text style={styles.sectionTitle}>{t('household.createSectionTitle')}</Text>
         <TextInput
           style={styles.input}
-          placeholder="Household name"
+          placeholder={t('household.householdNamePlaceholder')}
           value={householdName}
           onChangeText={setHouseholdName}
           editable={!loading}
@@ -77,7 +79,7 @@ function CreateOrJoinView() {
           {loading ? (
             <ActivityIndicator color="#fff" />
           ) : (
-            <Text style={styles.primaryButtonText}>Create</Text>
+            <Text style={styles.primaryButtonText}>{t('household.create')}</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -85,16 +87,16 @@ function CreateOrJoinView() {
       {/* Divider */}
       <View style={styles.divider}>
         <View style={styles.dividerLine} />
-        <Text style={styles.dividerText}>or</Text>
+        <Text style={styles.dividerText}>{t('household.orDivider')}</Text>
         <View style={styles.dividerLine} />
       </View>
 
       {/* Join section */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Join a Household</Text>
+        <Text style={styles.sectionTitle}>{t('household.joinSectionTitle')}</Text>
         <TextInput
           style={styles.input}
-          placeholder="Invite code"
+          placeholder={t('household.inviteCodePlaceholder')}
           value={inviteCode}
           onChangeText={setInviteCode}
           autoCapitalize="characters"
@@ -108,7 +110,7 @@ function CreateOrJoinView() {
           {loading ? (
             <ActivityIndicator color="#2196F3" />
           ) : (
-            <Text style={styles.secondaryButtonText}>Join</Text>
+            <Text style={styles.secondaryButtonText}>{t('household.join')}</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -121,7 +123,7 @@ function CreateOrJoinView() {
             await signOut();
           } catch (error) {
             log.error(error, 'Sign out failed');
-            Alert.alert('Error', 'Could not sign out.');
+            Alert.alert(t('common.error'), t('household.signOutErrorMessage'));
           } finally {
             setSigningOut(false);
           }
@@ -131,7 +133,7 @@ function CreateOrJoinView() {
         {signingOut ? (
           <ActivityIndicator color="#e53935" />
         ) : (
-          <Text style={styles.dangerButtonText}>Sign out</Text>
+          <Text style={styles.dangerButtonText}>{t('sidebar.signOut')}</Text>
         )}
       </TouchableOpacity>
     </ScrollView>
@@ -139,6 +141,7 @@ function CreateOrJoinView() {
 }
 
 function ActiveHouseholdView() {
+  const { t } = useTranslation();
   const { household, leaveHousehold, regenerateInviteCode } = useHousehold();
   const { user, signOut } = useAuth();
   const [loading, setLoading] = useState(false);
@@ -149,7 +152,7 @@ function ActiveHouseholdView() {
   const handleShare = async () => {
     try {
       await Share.share({
-        message: `Join my household "${household.name}" on Items Manager! Use invite code: ${household.inviteCode}`,
+        message: t('household.shareMessage', { name: household.name, code: household.inviteCode }),
       });
     } catch {}
   };
@@ -160,7 +163,7 @@ function ActiveHouseholdView() {
       await regenerateInviteCode();
     } catch (error) {
       log.error(error, 'Failed to regenerate code');
-      Alert.alert('Error', 'Could not regenerate invite code.');
+      Alert.alert(t('common.error'), t('household.regenerateErrorMessage'));
     } finally {
       setLoading(false);
     }
@@ -168,12 +171,12 @@ function ActiveHouseholdView() {
 
   const handleLeave = () => {
     Alert.alert(
-      'Leave Household',
-      `Are you sure you want to leave "${household.name}"?`,
+      t('household.leaveHouseholdTitle'),
+      t('household.leaveHouseholdMessage', { name: household.name }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Leave',
+          text: t('household.leave'),
           style: 'destructive',
           onPress: async () => {
             setLoading(true);
@@ -181,7 +184,7 @@ function ActiveHouseholdView() {
               await leaveHousehold();
             } catch (error) {
               log.error(error, 'Failed to leave household');
-              Alert.alert('Error', 'Could not leave household.');
+              Alert.alert(t('common.error'), t('household.leaveErrorMessage'));
             } finally {
               setLoading(false);
             }
@@ -197,7 +200,7 @@ function ActiveHouseholdView() {
 
       {/* Invite code */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Invite Code</Text>
+        <Text style={styles.sectionTitle}>{t('household.inviteCodeLabel')}</Text>
         <View style={styles.codeContainer}>
           <Text style={styles.codeText}>{household.inviteCode}</Text>
         </View>
@@ -206,14 +209,14 @@ function ActiveHouseholdView() {
             style={[styles.button, styles.primaryButton, { flex: 1, marginRight: 8 }]}
             onPress={handleShare}
           >
-            <Text style={styles.primaryButtonText}>Share</Text>
+            <Text style={styles.primaryButtonText}>{t('household.share')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.button, styles.secondaryButton, { flex: 1 }, loading && styles.buttonDisabled]}
             onPress={handleRegenerate}
             disabled={loading}
           >
-            <Text style={styles.secondaryButtonText}>New Code</Text>
+            <Text style={styles.secondaryButtonText}>{t('household.newCode')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -221,13 +224,13 @@ function ActiveHouseholdView() {
       {/* Members */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>
-          Members ({household.members.length})
+          {t('household.membersLabel', { count: household.members.length })}
         </Text>
         {household.members.map((memberId) => (
           <View key={memberId} style={styles.memberRow}>
             <Text style={styles.memberText}>
-              {memberId === user?.uid ? 'You' : memberId}
-              {memberId === household.createdBy ? ' (owner)' : ''}
+              {memberId === user?.uid ? t('household.you') : memberId}
+              {memberId === household.createdBy ? ` (${t('household.owner')})` : ''}
             </Text>
           </View>
         ))}
@@ -239,7 +242,7 @@ function ActiveHouseholdView() {
         onPress={handleLeave}
         disabled={loading}
       >
-        <Text style={styles.dangerButtonText}>Leave Household</Text>
+        <Text style={styles.dangerButtonText}>{t('household.leaveHouseholdTitle')}</Text>
       </TouchableOpacity>
 
       {/* Sign out */}
@@ -251,7 +254,7 @@ function ActiveHouseholdView() {
             await signOut();
           } catch (error) {
             log.error(error, 'Sign out failed');
-            Alert.alert('Error', 'Could not sign out.');
+            Alert.alert(t('common.error'), t('household.signOutErrorMessage'));
           } finally {
             setSigningOut(false);
           }
@@ -261,7 +264,7 @@ function ActiveHouseholdView() {
         {signingOut ? (
           <ActivityIndicator color="#e53935" />
         ) : (
-          <Text style={styles.dangerButtonText}>Sign out</Text>
+          <Text style={styles.dangerButtonText}>{t('sidebar.signOut')}</Text>
         )}
       </TouchableOpacity>
     </ScrollView>

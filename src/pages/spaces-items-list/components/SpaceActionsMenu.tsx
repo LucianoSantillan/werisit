@@ -1,5 +1,6 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Modal, TouchableOpacity, View, Text, StyleSheet, Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { spacesStoreHelpers, StoredSpace } from '../../../features/spaces/spacesStore';
 import { itemsStoreHelpers, itemsStore$ } from '../../../features/items/itemsStore';
 
@@ -14,6 +15,7 @@ interface SpaceActionsMenuProps {
 
 export const SpaceActionsMenu = forwardRef<SpaceActionsMenuRef, SpaceActionsMenuProps>(
   function SpaceActionsMenu({ onEdit, onMove }, ref) {
+    const { t } = useTranslation();
     const [modalVisible, setModalVisible] = useState(false);
     const [selectedSpace, setSelectedSpace] = useState<StoredSpace | null>(null);
 
@@ -56,27 +58,27 @@ export const SpaceActionsMenu = forwardRef<SpaceActionsMenuRef, SpaceActionsMenu
       const totalSpaces = allSpaceIds.length;
       const totalItems = itemsInSpaces.length;
 
-      let message = `Are you sure you want to delete "${space.name}"?`;
+      let message = t('spaceActionsMenu.deleteConfirmMessage', { name: space.name });
       if (totalSpaces > 1 || totalItems > 0) {
-        message += '\n\nThis will also delete:';
+        message += t('spaceActionsMenu.deleteCascadeHeader');
         if (totalSpaces > 1) {
-          message += `\n• ${totalSpaces - 1} nested space${totalSpaces - 1 === 1 ? '' : 's'}`;
+          message += t('spaceActionsMenu.nestedSpacesLine', { count: totalSpaces - 1 });
         }
         if (totalItems > 0) {
-          message += `\n• ${totalItems} item${totalItems === 1 ? '' : 's'}`;
+          message += t('spaceActionsMenu.itemsLine', { count: totalItems });
         }
       }
 
       Alert.alert(
-        'Delete Space',
+        t('spaceActionsMenu.deleteTitle'),
         message,
         [
           {
-            text: 'Cancel',
+            text: t('common.cancel'),
             style: 'cancel',
           },
           {
-            text: 'Delete',
+            text: t('common.delete'),
             style: 'destructive',
             onPress: () => {
               // Delete the space and all descendant spaces
@@ -117,7 +119,7 @@ export const SpaceActionsMenu = forwardRef<SpaceActionsMenuRef, SpaceActionsMenu
               activeOpacity={0.7}
             >
               <Text style={styles.itemActionIcon}>✎</Text>
-              <Text style={styles.itemActionText}>Edit</Text>
+              <Text style={styles.itemActionText}>{t('spaceActionsMenu.edit')}</Text>
             </TouchableOpacity>
 
             <View style={styles.itemActionDivider} />
@@ -128,7 +130,7 @@ export const SpaceActionsMenu = forwardRef<SpaceActionsMenuRef, SpaceActionsMenu
               activeOpacity={0.7}
             >
               <Text style={styles.itemActionIcon}>📁</Text>
-              <Text style={styles.itemActionText}>Move to Space</Text>
+              <Text style={styles.itemActionText}>{t('spacesItemsList.moveToSpace')}</Text>
             </TouchableOpacity>
 
             <View style={styles.itemActionDivider} />
@@ -139,7 +141,7 @@ export const SpaceActionsMenu = forwardRef<SpaceActionsMenuRef, SpaceActionsMenu
               activeOpacity={0.7}
             >
               <Text style={styles.itemActionIconDanger}>🗑</Text>
-              <Text style={styles.itemActionTextDanger}>Delete</Text>
+              <Text style={styles.itemActionTextDanger}>{t('common.delete')}</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>

@@ -1,10 +1,12 @@
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
 import { observer } from '@legendapp/state/react';
+import { useTranslation } from 'react-i18next';
 import { StoredSpace } from '../../features/spaces/spacesStore';
 import { logger } from '../../shared/lib/file-logger';
 import { useEffect } from 'react';
 import { HighlightedText } from '../../shared/components/HighlightedText';
 import { useItemCount } from '../quantity-hooks';
+import i18n from '../../i18n';
 
 interface SpaceCardProps {
   space: StoredSpace;
@@ -16,6 +18,7 @@ interface SpaceCardProps {
 }
 
 export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onImagePress, parentPath }: SpaceCardProps) {
+  const { t } = useTranslation();
   const itemCount = useItemCount(space.id);
 
   useEffect(() => {
@@ -85,11 +88,11 @@ export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', 
             {parentPath && (
               <View style={styles.parentPathContainer}>
                 <Text style={styles.parentPathIcon}>📂</Text>
-                <Text style={styles.parentPathText}>In: {parentPath}</Text>
+                <Text style={styles.parentPathText}>{t('spaceCard.parentPathLabel', { path: parentPath })}</Text>
               </View>
             )}
             <Text style={styles.spaceDate}>
-              {new Date(space.createdAt).toLocaleDateString()}
+              {new Date(space.createdAt).toLocaleDateString(i18n.language)}
             </Text>
           </View>
         </View>

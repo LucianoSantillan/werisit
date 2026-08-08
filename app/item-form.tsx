@@ -2,6 +2,7 @@ import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Item } from '../src/entities';
 import * as Crypto from 'expo-crypto';
 import { itemsStoreHelpers } from '../src/features/items/itemsStore';
@@ -15,6 +16,7 @@ import { useAlert } from '../src/shared/contexts/AlertContext';
 import { useSubscription } from '../src/features/subscription';
 
 export default function ItemFormScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{ itemId?: string; spaceId?: string; mode: 'create' | 'edit' }>();
   const { queueAlert } = useAlert();
@@ -69,17 +71,17 @@ export default function ItemFormScreen() {
 
   const handleAIHelper = async (extraInfo: string) => {
     if (!imageUrl) {
-      Alert.alert('No Image', 'Please add an image first to use AI helper.');
+      Alert.alert(t('itemForm.noImageTitle'), t('itemForm.noImageMessage'));
       return;
     }
 
     if (!isEntitled) {
       Alert.alert(
-        'Subscription required',
-        'AI Helper is a premium feature.',
+        t('itemForm.subscriptionRequiredTitle'),
+        t('itemForm.aiHelperPremiumMessage'),
         [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Upgrade', onPress: () => router.push('/subscription') },
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('itemForm.upgrade'), onPress: () => router.push('/subscription') },
         ]
       );
       return;
@@ -118,8 +120,8 @@ export default function ItemFormScreen() {
         extra: { screen: 'item-form', operation: 'AI analyze' },
       });
       Alert.alert(
-        'AI Helper Failed',
-        error instanceof Error ? error.message : 'Could not analyze the image. Please try again or fill manually.'
+        t('itemForm.aiHelperFailedTitle'),
+        error instanceof Error ? error.message : t('itemForm.aiHelperFailedMessage')
       );
     } finally {
       setIsAnalyzingImage(false);
@@ -130,11 +132,11 @@ export default function ItemFormScreen() {
     const trimmedTag = tagInput.trim();
     if (trimmedTag && !tags.includes(trimmedTag)) {
       if (tags.length >= 20) {
-        Alert.alert('Tag Limit', 'Maximum 20 tags allowed');
+        Alert.alert(t('itemForm.tagLimitTitle'), t('itemForm.tagLimitMessage'));
         return;
       }
       if (trimmedTag.length > 30) {
-        Alert.alert('Tag Too Long', 'Tag must be less than 30 characters');
+        Alert.alert(t('itemForm.tagTooLongTitle'), t('itemForm.tagTooLongMessage'));
         return;
       }
       setTags([...tags, trimmedTag]);
@@ -165,11 +167,11 @@ export default function ItemFormScreen() {
       const activeItemCount = itemsStoreHelpers.getAllItems().filter((item) => !item.deletedAt).length;
       if (activeItemCount >= FREE_TIER_ITEM_LIMIT) {
         Alert.alert(
-          'Subscription required',
-          `Free plan is limited to ${FREE_TIER_ITEM_LIMIT} items. Upgrade to add more.`,
+          t('itemForm.subscriptionRequiredTitle'),
+          t('itemForm.freeTierLimitMessage', { limit: FREE_TIER_ITEM_LIMIT }),
           [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Upgrade', onPress: () => router.push('/subscription') },
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('itemForm.upgrade'), onPress: () => router.push('/subscription') },
           ]
         );
         return false;
@@ -195,7 +197,7 @@ export default function ItemFormScreen() {
     if (!validationResult.success && validationResult.errors) {
       // Show validation errors
       const errorMessages = validationResult.errors.map(err => err.message);
-      Alert.alert('Validation Error', errorMessages.join('\n'));
+      Alert.alert(t('itemForm.validationErrorTitle'), errorMessages.join('\n'));
       return false;
     }
 
@@ -246,8 +248,8 @@ export default function ItemFormScreen() {
         // Queue alert to update space status if item was created in a space
         if (params.spaceId) {
           queueAlert({
-            message: 'Item added! Update space status?',
-            actionText: 'Update Status',
+            message: t('itemForm.itemAddedMessage'),
+            actionText: t('itemForm.updateStatusAction'),
             data: { spaceId: params.spaceId },
           });
         }
@@ -276,7 +278,12 @@ export default function ItemFormScreen() {
         },
       });
 
-      Alert.alert('Error', `${isEditMode ? 'Failed to update item' : 'Failed to create item'}: ${errorMessage}`);
+      Alert.alert(
+        t('common.error'),
+        isEditMode
+          ? t('itemForm.saveErrorUpdate', { error: errorMessage })
+          : t('itemForm.saveErrorCreate', { error: errorMessage })
+      );
       return false;
     }
   };
@@ -312,12 +319,12 @@ export default function ItemFormScreen() {
       >
         <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Name</Text>
+            <Text style={styles.label}>{t('itemForm.nameLabel')}</Text>
             <TextInput
               style={[styles.input, styles.nameInput]}
               value={name}
               onChangeText={setName}
-              placeholder="Enter name"
+              placeholder={t('itemForm.namePlaceholder')}
               placeholderTextColor="#999"
               multiline
               numberOfLines={2}
@@ -326,12 +333,12 @@ export default function ItemFormScreen() {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Description</Text>
+            <Text style={styles.label}>{t('itemForm.descriptionLabel')}</Text>
             <TextInput
               style={[styles.input, styles.textArea]}
               value={description}
               onChangeText={setDescription}
-              placeholder="Enter description"
+              placeholder={t('itemForm.descriptionPlaceholder')}
               placeholderTextColor="#999"
               multiline
               numberOfLines={3}
@@ -340,7 +347,7 @@ export default function ItemFormScreen() {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Quantity</Text>
+            <Text style={styles.label}>{t('itemForm.quantityLabel')}</Text>
             <View style={styles.quantityRow}>
               <TouchableOpacity
                 style={styles.quantityButton}
@@ -367,7 +374,7 @@ export default function ItemFormScreen() {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Photo</Text>
+            <Text style={styles.label}>{t('itemForm.photoLabel')}</Text>
             {imageUrl ? (
               <View>
                 <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
@@ -375,7 +382,7 @@ export default function ItemFormScreen() {
                   style={styles.clearImageButton}
                   onPress={clearImage}
                 >
-                  <Text style={styles.clearImageText}>✕ Clear Photo</Text>
+                  <Text style={styles.clearImageText}>✕ {t('itemForm.clearPhoto')}</Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -383,7 +390,7 @@ export default function ItemFormScreen() {
                 style={styles.photoButton}
                 onPress={handlePickImage}
               >
-                <Text style={styles.photoButtonText}>+ Add Photo</Text>
+                <Text style={styles.photoButtonText}>+ {t('itemForm.addPhoto')}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -395,19 +402,19 @@ export default function ItemFormScreen() {
               disabled={isAnalyzingImage}
             >
               <Text style={styles.aiHelperText}>
-                {isAnalyzingImage ? '✨ Analyzing...' : '✨ AI Helper'}
+                {isAnalyzingImage ? `✨ ${t('itemForm.aiHelperAnalyzing')}` : `✨ ${t('itemForm.aiHelper')}`}
               </Text>
             </TouchableOpacity>
           )}
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Tags</Text>
+            <Text style={styles.label}>{t('itemForm.tagsLabel')}</Text>
             <View style={styles.tagInputRow}>
               <TextInput
                 style={[styles.input, styles.tagInput]}
                 value={tagInput}
                 onChangeText={setTagInput}
-                placeholder="Add tag"
+                placeholder={t('itemForm.tagPlaceholder')}
                 placeholderTextColor="#999"
                 onSubmitEditing={handleAddTag}
                 returnKeyType="done"
@@ -434,18 +441,18 @@ export default function ItemFormScreen() {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Deletable Date (Optional)</Text>
+            <Text style={styles.label}>{t('itemForm.deletableDateLabel')}</Text>
             <TextInput
               style={styles.input}
               value={deletableDate}
               onChangeText={handleDeletableDateChange}
-              placeholder="DD/MM/YY (e.g., 31/10/25)"
+              placeholder={t('itemForm.deletableDatePlaceholder')}
               placeholderTextColor="#999"
               keyboardType="numeric"
               maxLength={8}
             />
             <Text style={styles.dateHint}>
-              Enter the date when this item can be deleted or is no longer needed
+              {t('itemForm.deletableDateHint')}
             </Text>
           </View>
 
@@ -453,9 +460,9 @@ export default function ItemFormScreen() {
             <View style={styles.inputContainer}>
               <View style={styles.switchRow}>
                 <View style={styles.switchLabelContainer}>
-                  <Text style={styles.label}>Retired/Taken</Text>
+                  <Text style={styles.label}>{t('itemForm.retiredLabel')}</Text>
                   <Text style={styles.switchDescription}>
-                    Mark item as retired or taken
+                    {t('itemForm.retiredDescription')}
                   </Text>
                 </View>
                 <Switch
@@ -474,7 +481,7 @@ export default function ItemFormScreen() {
             style={[styles.button, styles.cancelButton]}
             onPress={handleCancel}
           >
-            <Text style={styles.cancelButtonText}>Cancel</Text>
+            <Text style={styles.cancelButtonText}>{t('common.cancel')}</Text>
           </TouchableOpacity>
 
           {/* {!isEditMode && (
@@ -491,7 +498,7 @@ export default function ItemFormScreen() {
             onPress={handleSave}
           >
             <Text style={styles.saveButtonText}>
-              {isEditMode ? 'Update' : 'Save'}
+              {isEditMode ? t('itemForm.update') : t('common.save')}
             </Text>
           </TouchableOpacity>
         </View>

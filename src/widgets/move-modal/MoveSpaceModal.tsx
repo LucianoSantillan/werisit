@@ -1,5 +1,6 @@
 import { JSX, useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { spacesStoreHelpers, StoredSpace, spacesStore$ } from '../../features/spaces/spacesStore';
 import { styles } from './MoveItemModal.styles';
 
@@ -8,6 +9,7 @@ export interface MoveSpaceModalProps {
 }
 
 export function MoveSpaceModal({ space }: MoveSpaceModalProps) {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
 
@@ -57,19 +59,19 @@ export function MoveSpaceModal({ space }: MoveSpaceModalProps) {
     // Check if trying to move to current location
     const currentParentId = space.parentSpaceId || null;
     if (currentParentId === targetSpaceId) {
-      Alert.alert('Already There', 'This space is already in this location.');
+      Alert.alert(t('moveItemModal.alreadyThereTitle'), t('moveSpaceModal.alreadyThereMessage'));
       return;
     }
 
     // Prevent moving a space into itself
     if (targetSpaceId === space.id) {
-      Alert.alert('Invalid Move', 'Cannot move a space into itself.');
+      Alert.alert(t('moveSpaceModal.invalidMoveTitle'), t('moveSpaceModal.cannotMoveIntoItselfMessage'));
       return;
     }
 
     // Prevent moving a space into one of its descendants (circular reference)
     if (targetSpaceId && isDescendantOf(targetSpaceId, space.id)) {
-      Alert.alert('Invalid Move', 'Cannot move a space into one of its own child spaces.');
+      Alert.alert(t('moveSpaceModal.invalidMoveTitle'), t('moveSpaceModal.cannotMoveIntoChildMessage'));
       return;
     }
 
@@ -140,9 +142,9 @@ export function MoveSpaceModal({ space }: MoveSpaceModalProps) {
               </Text>
               <Text style={styles.spaceTreeId}>({spaceItem.visibleId})</Text>
             </View>
-            {isCurrentSpace && <Text style={styles.currentBadge}>(current)</Text>}
-            {isSpaceBeingMoved && <Text style={styles.currentBadge}>(this space)</Text>}
-            {isDescendant && <Text style={styles.currentBadge}>(child)</Text>}
+            {isCurrentSpace && <Text style={styles.currentBadge}>{t('moveItemModal.current')}</Text>}
+            {isSpaceBeingMoved && <Text style={styles.currentBadge}>{t('moveSpaceModal.thisSpace')}</Text>}
+            {isDescendant && <Text style={styles.currentBadge}>{t('moveSpaceModal.child')}</Text>}
           </View>
         </TouchableOpacity>
         {hasChildren && isExpanded && (
@@ -164,7 +166,7 @@ export function MoveSpaceModal({ space }: MoveSpaceModalProps) {
       <View style={styles.modalOverlay}>
         <View style={styles.spaceTreeModal}>
           <View style={styles.spaceTreeHeader}>
-            <Text style={styles.spaceTreeTitle}>Move Space</Text>
+            <Text style={styles.spaceTreeTitle}>{t('moveSpaceModal.title')}</Text>
             <TouchableOpacity onPress={handleClose}>
               <Text style={styles.spaceTreeCloseButton}>✕</Text>
             </TouchableOpacity>
@@ -182,9 +184,9 @@ export function MoveSpaceModal({ space }: MoveSpaceModalProps) {
                 <View style={styles.expandButtonPlaceholder} />
                 <Text style={styles.spaceTreeIcon}>🏠</Text>
                 <Text style={[styles.spaceTreeName, !space?.parentSpaceId && styles.spaceTreeNameCurrent]}>
-                  Home
+                  {t('moveItemModal.home')}
                 </Text>
-                {!space?.parentSpaceId && <Text style={styles.currentBadge}>(current)</Text>}
+                {!space?.parentSpaceId && <Text style={styles.currentBadge}>{t('moveItemModal.current')}</Text>}
               </View>
             </TouchableOpacity>
 

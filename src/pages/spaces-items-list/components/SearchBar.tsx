@@ -1,4 +1,5 @@
 import { View, TouchableOpacity, Text, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 interface SearchBarProps {
   searchQuery: string;
@@ -9,6 +10,8 @@ interface SearchBarProps {
 }
 
 export function SearchBar({ searchQuery, onSearchQueryChange, onResetToHome, onAISearch, isAISearching }: SearchBarProps) {
+  const { t } = useTranslation();
+
   // Handle clear search
   const handleClearSearch = () => {
     onSearchQueryChange('');
@@ -22,7 +25,7 @@ export function SearchBar({ searchQuery, onSearchQueryChange, onResetToHome, onA
         style={styles.searchInput}
         value={searchQuery}
         onChangeText={onSearchQueryChange}
-        placeholder="Search..."
+        placeholder={t('searchBar.placeholder')}
         placeholderTextColor="#999"
       />
       {searchQuery.length > 0 && (
@@ -34,7 +37,7 @@ export function SearchBar({ searchQuery, onSearchQueryChange, onResetToHome, onA
           {isAISearching ? (
             <ActivityIndicator size="small" color="#fff" />
           ) : (
-            <Text style={styles.aiSearchText}>AI</Text>
+            <Text style={styles.aiSearchText}>{t('searchBar.aiLabel')}</Text>
           )}
         </TouchableOpacity>
       )}

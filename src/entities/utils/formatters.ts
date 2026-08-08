@@ -1,8 +1,10 @@
+import i18n from '../../i18n';
+
 /**
- * Format a date to a readable string
+ * Format a date to a readable string, following the active app language
  */
 export function formatDate(date: Date): string {
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(i18n.language, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',

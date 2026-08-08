@@ -1,5 +1,6 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Modal, TouchableOpacity, View, Text, StyleSheet, Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
 
 export interface ItemActionsMenuRef {
@@ -13,6 +14,7 @@ interface ItemActionsMenuProps {
 
 export const ItemActionsMenu = forwardRef<ItemActionsMenuRef, ItemActionsMenuProps>(
   function ItemActionsMenu({ onEdit, onMove }, ref) {
+    const { t } = useTranslation();
     const [modalVisible, setModalVisible] = useState(false);
     const [selectedItem, setSelectedItem] = useState<StoredItem | null>(null);
 
@@ -43,15 +45,15 @@ export const ItemActionsMenu = forwardRef<ItemActionsMenuRef, ItemActionsMenuPro
 
     const handleDelete = (item: StoredItem) => {
       Alert.alert(
-        'Delete Item',
-        `Are you sure you want to delete "${item.name}"?`,
+        t('itemActionsMenu.deleteTitle'),
+        t('itemActionsMenu.deleteConfirmMessage', { name: item.name }),
         [
           {
-            text: 'Cancel',
+            text: t('common.cancel'),
             style: 'cancel',
           },
           {
-            text: 'Delete',
+            text: t('common.delete'),
             style: 'destructive',
             onPress: () => {
               itemsStoreHelpers.markAsDeleted(item.id);
@@ -84,7 +86,7 @@ export const ItemActionsMenu = forwardRef<ItemActionsMenuRef, ItemActionsMenuPro
               activeOpacity={0.7}
             >
               <Text style={styles.itemActionIcon}>✎</Text>
-              <Text style={styles.itemActionText}>Edit</Text>
+              <Text style={styles.itemActionText}>{t('spaceActionsMenu.edit')}</Text>
             </TouchableOpacity>
 
             <View style={styles.itemActionDivider} />
@@ -95,7 +97,7 @@ export const ItemActionsMenu = forwardRef<ItemActionsMenuRef, ItemActionsMenuPro
               activeOpacity={0.7}
             >
               <Text style={styles.itemActionIcon}>📁</Text>
-              <Text style={styles.itemActionText}>Move to Space</Text>
+              <Text style={styles.itemActionText}>{t('spacesItemsList.moveToSpace')}</Text>
             </TouchableOpacity>
 
             <View style={styles.itemActionDivider} />
@@ -107,7 +109,7 @@ export const ItemActionsMenu = forwardRef<ItemActionsMenuRef, ItemActionsMenuPro
             >
               <Text style={styles.itemActionIcon}>{selectedItem?.retired ? '↩' : '📤'}</Text>
               <Text style={styles.itemActionText}>
-                {selectedItem?.retired ? 'Mark as Active' : 'Mark as Retired'}
+                {selectedItem?.retired ? t('itemActionsMenu.markAsActive') : t('itemActionsMenu.markAsRetired')}
               </Text>
             </TouchableOpacity>
 
@@ -119,7 +121,7 @@ export const ItemActionsMenu = forwardRef<ItemActionsMenuRef, ItemActionsMenuPro
               activeOpacity={0.7}
             >
               <Text style={styles.itemActionIconDanger}>🗑</Text>
-              <Text style={styles.itemActionTextDanger}>Delete</Text>
+              <Text style={styles.itemActionTextDanger}>{t('common.delete')}</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { httpsCallable } from 'firebase/functions';
 import type { PurchasesPackage } from 'react-native-purchases';
 import {
@@ -17,6 +18,7 @@ import { functions } from '../src/shared/lib/firebase';
 const reconcileSubscriptionFn = httpsCallable<void, { status: string }>(functions, 'reconcileSubscription');
 
 export default function SubscriptionScreen() {
+  const { t } = useTranslation();
   const router = useRouter();
   const { isEntitled } = useSubscription();
   const [pkg, setPkg] = useState<PurchasesPackage | null>(null);
@@ -35,13 +37,13 @@ export default function SubscriptionScreen() {
     setPurchasing(true);
     try {
       await purchasePremium();
-      Alert.alert('Success', 'Subscription active!');
+      Alert.alert(t('subscription.successTitle'), t('subscription.subscriptionActiveMessage'));
       router.back();
     } catch (error) {
       if (isAlreadyActiveError(error)) {
         try {
           await reconcileSubscriptionFn();
-          Alert.alert('Success', 'Subscription active!');
+          Alert.alert(t('subscription.successTitle'), t('subscription.subscriptionActiveMessage'));
           router.back();
           return;
         } catch (reconcileError) {
@@ -49,7 +51,7 @@ export default function SubscriptionScreen() {
         }
       }
       log.error(error, 'Purchase failed');
-      Alert.alert('Purchase failed', error instanceof Error ? error.message : 'Please try again.');
+      Alert.alert(t('subscription.purchaseFailedTitle'), error instanceof Error ? error.message : t('subscription.tryAgainMessage'));
     } finally {
       setPurchasing(false);
     }
@@ -64,10 +66,10 @@ export default function SubscriptionScreen() {
       } catch (reconcileError) {
         log.error(reconcileError, 'Reconciliation after restore failed');
       }
-      Alert.alert('Restored', 'Purchases restored.');
+      Alert.alert(t('subscription.restoredTitle'), t('subscription.purchasesRestoredMessage'));
     } catch (error) {
       log.error(error, 'Restore failed');
-      Alert.alert('Restore failed', error instanceof Error ? error.message : 'Please try again.');
+      Alert.alert(t('subscription.restoreFailedTitle'), error instanceof Error ? error.message : t('subscription.tryAgainMessage'));
     } finally {
       setRestoring(false);
     }
@@ -76,11 +78,11 @@ export default function SubscriptionScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>Premium</Text>
-        <Text style={styles.subtitle}>Unlock AI search and image analysis</Text>
+        <Text style={styles.title}>{t('subscription.screenTitle')}</Text>
+        <Text style={styles.subtitle}>{t('subscription.subtitle')}</Text>
 
         {isEntitled ? (
-          <Text style={styles.activeText}>You're already subscribed.</Text>
+          <Text style={styles.activeText}>{t('subscription.alreadySubscribed')}</Text>
         ) : loadingOffering ? (
           <ActivityIndicator size="large" color="#2196F3" style={styles.loader} />
         ) : pkg ? (
@@ -97,12 +99,12 @@ export default function SubscriptionScreen() {
               {purchasing ? (
                 <ActivityIndicator color="#fff" />
               ) : (
-                <Text style={styles.primaryButtonText}>Subscribe</Text>
+                <Text style={styles.primaryButtonText}>{t('subscription.subscribe')}</Text>
               )}
             </TouchableOpacity>
           </>
         ) : (
-          <Text style={styles.errorText}>No subscription available right now.</Text>
+          <Text style={styles.errorText}>{t('subscription.noSubscriptionAvailable')}</Text>
         )}
 
         <TouchableOpacity
@@ -113,7 +115,7 @@ export default function SubscriptionScreen() {
           {restoring ? (
             <ActivityIndicator color="#2196F3" />
           ) : (
-            <Text style={styles.secondaryButtonText}>Restore purchases</Text>
+            <Text style={styles.secondaryButtonText}>{t('subscription.restorePurchases')}</Text>
           )}
         </TouchableOpacity>
       </View>

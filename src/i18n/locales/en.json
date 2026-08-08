@@ -1,0 +1,219 @@
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "ok": "OK",
+    "error": "Error",
+    "loading": "Loading..."
+  },
+  "login": {
+    "appName": "Items Manager",
+    "subtitle": "Sign in to get started",
+    "signInWithGoogle": "Sign in with Google",
+    "signInFailedTitle": "Sign In Failed",
+    "signInFailedMessage": "Could not sign in with Google. Please try again."
+  },
+  "itemForm": {
+    "screenTitle": "Item",
+    "nameLabel": "Name",
+    "namePlaceholder": "Enter name",
+    "descriptionLabel": "Description",
+    "descriptionPlaceholder": "Enter description",
+    "quantityLabel": "Quantity",
+    "photoLabel": "Photo",
+    "clearPhoto": "Clear Photo",
+    "addPhoto": "Add Photo",
+    "aiHelperAnalyzing": "Analyzing...",
+    "aiHelper": "AI Helper",
+    "tagsLabel": "Tags",
+    "tagPlaceholder": "Add tag",
+    "deletableDateLabel": "Deletable Date (Optional)",
+    "deletableDatePlaceholder": "DD/MM/YY (e.g., 31/10/25)",
+    "deletableDateHint": "Enter the date when this item can be deleted or is no longer needed",
+    "retiredLabel": "Retired/Taken",
+    "retiredDescription": "Mark item as retired or taken",
+    "update": "Update",
+    "noImageTitle": "No Image",
+    "noImageMessage": "Please add an image first to use AI helper.",
+    "subscriptionRequiredTitle": "Subscription required",
+    "aiHelperPremiumMessage": "AI Helper is a premium feature.",
+    "upgrade": "Upgrade",
+    "aiHelperFailedTitle": "AI Helper Failed",
+    "aiHelperFailedMessage": "Could not analyze the image. Please try again or fill manually.",
+    "tagLimitTitle": "Tag Limit",
+    "tagLimitMessage": "Maximum 20 tags allowed",
+    "tagTooLongTitle": "Tag Too Long",
+    "tagTooLongMessage": "Tag must be less than 30 characters",
+    "freeTierLimitMessage": "Free plan is limited to {{limit}} items. Upgrade to add more.",
+    "validationErrorTitle": "Validation Error",
+    "itemAddedMessage": "Item added! Update space status?",
+    "updateStatusAction": "Update Status",
+    "saveErrorUpdate": "Failed to update item: {{error}}",
+    "saveErrorCreate": "Failed to create item: {{error}}"
+  },
+  "subscription": {
+    "screenTitle": "Premium",
+    "subtitle": "Unlock AI search and image analysis",
+    "alreadySubscribed": "You're already subscribed.",
+    "subscribe": "Subscribe",
+    "noSubscriptionAvailable": "No subscription available right now.",
+    "restorePurchases": "Restore purchases",
+    "successTitle": "Success",
+    "subscriptionActiveMessage": "Subscription active!",
+    "purchaseFailedTitle": "Purchase failed",
+    "tryAgainMessage": "Please try again.",
+    "restoredTitle": "Restored",
+    "purchasesRestoredMessage": "Purchases restored.",
+    "restoreFailedTitle": "Restore failed"
+  },
+  "rootLayout": {
+    "errorBoundaryMessage": "Something went wrong. Check logcat or Sentry."
+  },
+  "spaceCard": {
+    "parentPathLabel": "In: {{path}}"
+  },
+  "itemCard": {
+    "viewLocation": "View Location",
+    "createdLabel": "Created: {{date}}",
+    "deletableLabel": "Deletable: {{date}}"
+  },
+  "itemActionsMenu": {
+    "deleteTitle": "Delete Item",
+    "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"?",
+    "markAsActive": "Mark as Active",
+    "markAsRetired": "Mark as Retired"
+  },
+  "aiExtraInfoModal": {
+    "title": "AI Image Analysis",
+    "description": "Provide additional context about the item to help the AI generate better suggestions. You can include quantity, brand, model, material, condition, or any other details not visible in the image.",
+    "inputLabel": "Extra Information (Optional)",
+    "inputPlaceholder": "Example: 3 batteries, Brand: Duracell, Condition: New",
+    "analyze": "Analyze"
+  },
+  "locationHierarchyModal": {
+    "titlePrefix": "Locatn: {{itemName}}",
+    "noLocationAssigned": "No location assigned",
+    "levelLabel": "Level {{number}}",
+    "finalLocationBadge": "Final Location",
+    "noImage": "No image",
+    "idLabel": "ID: {{id}}",
+    "contains": "Contains"
+  },
+  "moveItemModal": {
+    "alreadyThereTitle": "Already There",
+    "alreadyThereMessage": "This item is already in this location.",
+    "home": "Home",
+    "current": "(current)"
+  },
+  "moveSpaceModal": {
+    "alreadyThereMessage": "This space is already in this location.",
+    "invalidMoveTitle": "Invalid Move",
+    "cannotMoveIntoItselfMessage": "Cannot move a space into itself.",
+    "cannotMoveIntoChildMessage": "Cannot move a space into one of its own child spaces.",
+    "title": "Move Space",
+    "thisSpace": "(this space)",
+    "child": "(child)"
+  },
+  "bulkMoveItemsModal": {
+    "movedSuccessMessage_one": "Moved {{count}} item successfully.",
+    "movedSuccessMessage_other": "Moved {{count}} items successfully.",
+    "title_one": "Move {{count}} Item to Space",
+    "title_other": "Move {{count}} Items to Space"
+  },
+  "spaceActionsMenu": {
+    "edit": "Edit",
+    "deleteTitle": "Delete Space",
+    "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"?",
+    "deleteCascadeHeader": "\n\nThis will also delete:",
+    "nestedSpacesLine_one": "\n• {{count}} nested space",
+    "nestedSpacesLine_other": "\n• {{count}} nested spaces",
+    "itemsLine_one": "\n• {{count}} item",
+    "itemsLine_other": "\n• {{count}} items"
+  },
+  "spaceFormModals": {
+    "createTitle": "Create New Space",
+    "editTitle": "Edit Space",
+    "nameLabel": "Name",
+    "namePlaceholder": "Enter space name",
+    "imageLabel": "Image (Optional)",
+    "clearImage": "Clear Image",
+    "addImage": "Add Image",
+    "statusImageLabel": "Status Image (Optional)",
+    "statusImageHint": "Shows how full the space is",
+    "clearStatusImage": "Clear Status Image",
+    "addStatusImage": "Add Status Image",
+    "create": "Create"
+  },
+  "searchBar": {
+    "placeholder": "Search...",
+    "aiLabel": "AI"
+  },
+  "spacesItemsList": {
+    "selectedCount": "{{count}} selected",
+    "moveToSpace": "Move to Space",
+    "deleteItemsTitle": "Delete Items",
+    "deleteItemsMessage_one": "Are you sure you want to delete {{count}} item?",
+    "deleteItemsMessage_other": "Are you sure you want to delete {{count}} items?",
+    "aiSearchPremiumMessage": "AI search is a premium feature.",
+    "aiSearchTitle": "AI Search",
+    "aiSearchResultMessage": "Found {{count}} item(s).\nTokens used: {{tokens}}",
+    "viewPromptAction": "View Prompt",
+    "promptSentTitle": "Prompt Sent to OpenAI",
+    "aiSearchErrorTitle": "AI Search Error",
+    "aiSearchErrorMessage": "Failed to perform AI search.",
+    "emptyTitleSearch": "Nothing found",
+    "emptyTitleFiltered": "No items match this filter",
+    "emptyTitleDefault": "No spaces or items yet",
+    "emptySubtitleSearch": "Try a different search",
+    "emptySubtitleFiltered": "Try a different filter",
+    "emptySubtitleDefault": "Tap + to add your first space or item"
+  },
+  "filterBar": {
+    "filterLabel": "Filter:",
+    "all": "All",
+    "retired": "Retired",
+    "expired": "Expired",
+    "scopeLabel": "Scope:",
+    "scopeCurrent": "In this space",
+    "scopeEverywhere": "Everywhere",
+    "orderLabel": "Order:"
+  },
+  "household": {
+    "welcomeTitle": "Welcome!",
+    "welcomeSubtitle": "Create or join a household to get started",
+    "createSectionTitle": "Create a Household",
+    "householdNamePlaceholder": "Household name",
+    "create": "Create",
+    "orDivider": "or",
+    "joinSectionTitle": "Join a Household",
+    "inviteCodePlaceholder": "Invite code",
+    "join": "Join",
+    "createErrorMessage": "Could not create household. Please try again.",
+    "invalidInviteCodeMessage": "Invalid invite code. Please check and try again.",
+    "joinErrorMessage": "Could not join household. Please try again.",
+    "signOutErrorMessage": "Could not sign out.",
+    "regenerateErrorMessage": "Could not regenerate invite code.",
+    "leaveHouseholdTitle": "Leave Household",
+    "leaveHouseholdMessage": "Are you sure you want to leave \"{{name}}\"?",
+    "leave": "Leave",
+    "leaveErrorMessage": "Could not leave household.",
+    "shareMessage": "Join my household \"{{name}}\" on Items Manager! Use invite code: {{code}}",
+    "inviteCodeLabel": "Invite Code",
+    "share": "Share",
+    "newCode": "New Code",
+    "membersLabel": "Members ({{count}})",
+    "you": "You",
+    "owner": "owner"
+  },
+  "sidebar": {
+    "signOut": "Sign out",
+    "signOutConfirmTitle": "Sign out",
+    "signOutConfirmMessage": "Are you sure you want to sign out?",
+    "language": "Language",
+    "languageEnglish": "English",
+    "languageSpanish": "Español",
+    "languageSystem": "System default"
+  }
+}

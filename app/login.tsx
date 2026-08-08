@@ -8,10 +8,12 @@ import {
   Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 import { log } from '../src/shared/lib/error-logging';
 import { useAuth } from '../src/features/auth';
 
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const { signInWithGoogle } = useAuth();
   const [loading, setLoading] = useState(false);
 
@@ -24,7 +26,7 @@ export default function LoginScreen() {
       if (error?.code === 'SIGN_IN_CANCELLED') return;
 
       log.error(error, 'Google Sign-In error');
-      Alert.alert('Sign In Failed', 'Could not sign in with Google. Please try again.');
+      Alert.alert(t('login.signInFailedTitle'), t('login.signInFailedMessage'));
     } finally {
       setLoading(false);
     }
@@ -33,8 +35,8 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.title}>Items Manager</Text>
-        <Text style={styles.subtitle}>Sign in to get started</Text>
+        <Text style={styles.title}>{t('login.appName')}</Text>
+        <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
 
         <TouchableOpacity
           style={[styles.googleButton, loading && styles.googleButtonDisabled]}
@@ -44,7 +46,7 @@ export default function LoginScreen() {
           {loading ? (
             <ActivityIndicator color="#333" />
           ) : (
-            <Text style={styles.googleButtonText}>Sign in with Google</Text>
+            <Text style={styles.googleButtonText}>{t('login.signInWithGoogle')}</Text>
           )}
         </TouchableOpacity>
       </View>

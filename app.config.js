@@ -50,6 +50,7 @@ module.exports = {
     },
     plugins: [
       '@react-native-google-signin/google-signin',
+      'expo-localization',
       './plugins/withReleaseSigning',
       './plugins/withPlayPublisher',
     ],

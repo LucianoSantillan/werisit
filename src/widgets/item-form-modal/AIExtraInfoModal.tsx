@@ -1,5 +1,6 @@
 import { Modal, View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface AIExtraInfoModalProps {
   visible: boolean;
@@ -12,6 +13,7 @@ export function AIExtraInfoModal({
   onCancel,
   onSubmit,
 }: AIExtraInfoModalProps) {
+  const { t } = useTranslation();
   const [extraInfo, setExtraInfo] = useState('');
 
   const handleSubmit = () => {
@@ -35,19 +37,18 @@ export function AIExtraInfoModal({
         style={styles.modalOverlay}
       >
         <View style={styles.modalContent}>
-          <Text style={styles.modalTitle}>AI Image Analysis</Text>
+          <Text style={styles.modalTitle}>{t('aiExtraInfoModal.title')}</Text>
           <Text style={styles.modalDescription}>
-            Provide additional context about the item to help the AI generate better suggestions.
-            You can include quantity, brand, model, material, condition, or any other details not visible in the image.
+            {t('aiExtraInfoModal.description')}
           </Text>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Extra Information (Optional)</Text>
+            <Text style={styles.label}>{t('aiExtraInfoModal.inputLabel')}</Text>
             <TextInput
               style={[styles.input, styles.textArea]}
               value={extraInfo}
               onChangeText={setExtraInfo}
-              placeholder="Example: 3 batteries, Brand: Duracell, Condition: New"
+              placeholder={t('aiExtraInfoModal.inputPlaceholder')}
               placeholderTextColor="#999"
               multiline
               numberOfLines={4}
@@ -61,7 +62,7 @@ export function AIExtraInfoModal({
               style={[styles.button, styles.cancelButton]}
               onPress={handleCancel}
             >
-              <Text style={styles.cancelButtonText}>Cancel</Text>
+              <Text style={styles.cancelButtonText}>{t('common.cancel')}</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -69,7 +70,7 @@ export function AIExtraInfoModal({
               onPress={handleSubmit}
             >
               <Text style={styles.submitButtonText}>
-                Analyze
+                {t('aiExtraInfoModal.analyze')}
               </Text>
             </TouchableOpacity>
           </View>

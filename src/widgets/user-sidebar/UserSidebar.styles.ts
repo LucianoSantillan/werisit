@@ -56,6 +56,37 @@ export const styles = StyleSheet.create({
     color: '#666',
     marginBottom: 32,
   },
+  languageLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#999',
+    textTransform: 'uppercase',
+    marginBottom: 8,
+  },
+  languageOptions: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 32,
+  },
+  languageOption: {
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
+  languageOptionActive: {
+    borderColor: '#2196F3',
+    backgroundColor: '#e3f2fd',
+  },
+  languageOptionText: {
+    fontSize: 14,
+    color: '#333',
+  },
+  languageOptionTextActive: {
+    color: '#2196F3',
+    fontWeight: '600',
+  },
   signOutButton: {
     paddingVertical: 12,
     paddingHorizontal: 16,

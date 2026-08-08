@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable, Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth';
+import { getCurrentLanguage, setAppLanguage, type AppLanguage } from '../../i18n';
 import { styles } from './UserSidebar.styles';
 
 function getInitials(displayName: string | undefined, email: string): string {
@@ -14,8 +16,10 @@ function getInitials(displayName: string | undefined, email: string): string {
 }
 
 export function UserSidebar() {
+  const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const [visible, setVisible] = useState(false);
+  const [language, setLanguage] = useState<AppLanguage>(getCurrentLanguage());
 
   if (!user) {
     return null;
@@ -24,10 +28,10 @@ export function UserSidebar() {
   const initials = getInitials(user.displayName, user.email);
 
   const handleSignOut = () => {
-    Alert.alert('Sign out', 'Are you sure you want to sign out?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('sidebar.signOutConfirmTitle'), t('sidebar.signOutConfirmMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Sign out',
+        text: t('sidebar.signOut'),
         style: 'destructive',
         onPress: () => {
           setVisible(false);
@@ -35,6 +39,11 @@ export function UserSidebar() {
         },
       },
     ]);
+  };
+
+  const handleSelectLanguage = (nextLanguage: AppLanguage) => {
+    setAppLanguage(nextLanguage);
+    setLanguage(nextLanguage);
   };
 
   return (
@@ -59,8 +68,39 @@ export function UserSidebar() {
                 <Text style={styles.displayName}>{user.displayName}</Text>
               )}
               <Text style={styles.email}>{user.email}</Text>
+
+              <Text style={styles.languageLabel}>{t('sidebar.language')}</Text>
+              <View style={styles.languageOptions}>
+                <TouchableOpacity
+                  style={[styles.languageOption, language === 'en' && styles.languageOptionActive]}
+                  onPress={() => handleSelectLanguage('en')}
+                >
+                  <Text
+                    style={[
+                      styles.languageOptionText,
+                      language === 'en' && styles.languageOptionTextActive,
+                    ]}
+                  >
+                    {t('sidebar.languageEnglish')}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.languageOption, language === 'es' && styles.languageOptionActive]}
+                  onPress={() => handleSelectLanguage('es')}
+                >
+                  <Text
+                    style={[
+                      styles.languageOptionText,
+                      language === 'es' && styles.languageOptionTextActive,
+                    ]}
+                  >
+                    {t('sidebar.languageSpanish')}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
               <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
-                <Text style={styles.signOutButtonText}>Sign out</Text>
+                <Text style={styles.signOutButtonText}>{t('sidebar.signOut')}</Text>
               </TouchableOpacity>
             </View>
           </View>

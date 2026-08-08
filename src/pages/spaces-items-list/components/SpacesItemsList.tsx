@@ -1,5 +1,6 @@
 import { FlatList, View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { StoredItem, itemsStoreHelpers } from '../../../features/items/itemsStore';
 import { spacesStore$ } from '../../../features/spaces/spacesStore';
 import { ItemCard } from '../../../widgets/item-card';
@@ -42,6 +43,7 @@ export function SpacesItemsList({
   onStartSelection,
 }: SpacesItemsListProps) {
   const router = useRouter();
+  const { t } = useTranslation();
   const spaces = spacesStore$.spaces.get();
   const isSearchMode = searchQuery.trim().length > 0 || (filterType !== 'all' && filterScope === 'everywhere');
 
@@ -107,10 +109,18 @@ export function SpacesItemsList({
       ListEmptyComponent={
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyText}>
-            {searchQuery ? 'Nothing found' : filterType !== 'all' ? 'No items match this filter' : 'No spaces or items yet'}
+            {searchQuery
+              ? t('spacesItemsList.emptyTitleSearch')
+              : filterType !== 'all'
+                ? t('spacesItemsList.emptyTitleFiltered')
+                : t('spacesItemsList.emptyTitleDefault')}
           </Text>
           <Text style={styles.emptySubtext}>
-            {searchQuery ? 'Try a different search' : filterType !== 'all' ? 'Try a different filter' : 'Tap + to add your first space or item'}
+            {searchQuery
+              ? t('spacesItemsList.emptySubtitleSearch')
+              : filterType !== 'all'
+                ? t('spacesItemsList.emptySubtitleFiltered')
+                : t('spacesItemsList.emptySubtitleDefault')}
           </Text>
         </View>
       }

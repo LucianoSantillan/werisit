@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { StoredItem } from '../../features/items/itemsStore';
 import { logger } from '../../shared/lib/file-logger';
 import { LocationHierarchyModal } from '../location-hierarchy-modal/LocationHierarchyModal';
 import { getLocationHierarchy } from '../../shared/lib/location-helpers';
 import { HighlightedText } from '../../shared/components/HighlightedText';
+import i18n from '../../i18n';
 
 interface ItemCardProps {
   item: StoredItem;
@@ -22,6 +24,7 @@ interface ItemCardProps {
 }
 
 export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImagePress, onOpenActions, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb, selectionMode = false, isSelected = false, onToggleSelection }: ItemCardProps) {
+  const { t } = useTranslation();
   const [locationModalVisible, setLocationModalVisible] = useState(false);
   // Format deletableDate to dd/mm/yy
   const formatDeletableDate = (date: string | Date | undefined): string | null => {
@@ -66,7 +69,7 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
           activeOpacity={0.7}
         >
           <Text style={styles.locationButtonIcon}>📍</Text>
-          <Text style={styles.locationButtonText}>View Location</Text>
+          <Text style={styles.locationButtonText}>{t('itemCard.viewLocation')}</Text>
         </TouchableOpacity>
       )}
 
@@ -142,11 +145,11 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
               <Text style={styles.itemDescription}>{item.description}</Text>
             )}
             <Text style={styles.itemDate}>
-              Created: {new Date(item.createdAt).toLocaleDateString()}
+              {t('itemCard.createdLabel', { date: new Date(item.createdAt).toLocaleDateString(i18n.language) })}
             </Text>
             {formattedDeletableDate && (
               <Text style={styles.itemDeletableDate}>
-                Deletable: {formattedDeletableDate}
+                {t('itemCard.deletableLabel', { date: formattedDeletableDate })}
               </Text>
             )}
             {onQuantityIncrement && onQuantityDecrement && (

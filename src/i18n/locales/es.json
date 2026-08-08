@@ -1,0 +1,219 @@
+{
+  "common": {
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "confirm": "Confirmar",
+    "ok": "Aceptar",
+    "error": "Error",
+    "loading": "Cargando..."
+  },
+  "login": {
+    "appName": "Items Manager",
+    "subtitle": "Inicia sesión para comenzar",
+    "signInWithGoogle": "Iniciar sesión con Google",
+    "signInFailedTitle": "Error al iniciar sesión",
+    "signInFailedMessage": "No se pudo iniciar sesión con Google. Inténtalo de nuevo."
+  },
+  "itemForm": {
+    "screenTitle": "Ítem",
+    "nameLabel": "Nombre",
+    "namePlaceholder": "Ingresa el nombre",
+    "descriptionLabel": "Descripción",
+    "descriptionPlaceholder": "Ingresa la descripción",
+    "quantityLabel": "Cantidad",
+    "photoLabel": "Foto",
+    "clearPhoto": "Quitar foto",
+    "addPhoto": "Agregar foto",
+    "aiHelperAnalyzing": "Analizando...",
+    "aiHelper": "Asistente de IA",
+    "tagsLabel": "Etiquetas",
+    "tagPlaceholder": "Agregar etiqueta",
+    "deletableDateLabel": "Fecha de eliminación (opcional)",
+    "deletableDatePlaceholder": "DD/MM/AA (ej.: 31/10/25)",
+    "deletableDateHint": "Ingresa la fecha en la que este ítem puede eliminarse o ya no es necesario",
+    "retiredLabel": "Retirado/Usado",
+    "retiredDescription": "Marcar el ítem como retirado o usado",
+    "update": "Actualizar",
+    "noImageTitle": "Sin imagen",
+    "noImageMessage": "Agrega una imagen primero para usar el asistente de IA.",
+    "subscriptionRequiredTitle": "Suscripción requerida",
+    "aiHelperPremiumMessage": "El asistente de IA es una función premium.",
+    "upgrade": "Mejorar plan",
+    "aiHelperFailedTitle": "Error del asistente de IA",
+    "aiHelperFailedMessage": "No se pudo analizar la imagen. Inténtalo de nuevo o completa el formulario manualmente.",
+    "tagLimitTitle": "Límite de etiquetas",
+    "tagLimitMessage": "Se permiten un máximo de 20 etiquetas",
+    "tagTooLongTitle": "Etiqueta demasiado larga",
+    "tagTooLongMessage": "La etiqueta debe tener menos de 30 caracteres",
+    "freeTierLimitMessage": "El plan gratuito está limitado a {{limit}} ítems. Mejora tu plan para agregar más.",
+    "validationErrorTitle": "Error de validación",
+    "itemAddedMessage": "¡Ítem agregado! ¿Actualizar el estado del espacio?",
+    "updateStatusAction": "Actualizar estado",
+    "saveErrorUpdate": "Error al actualizar el ítem: {{error}}",
+    "saveErrorCreate": "Error al crear el ítem: {{error}}"
+  },
+  "subscription": {
+    "screenTitle": "Premium",
+    "subtitle": "Desbloquea la búsqueda con IA y el análisis de imágenes",
+    "alreadySubscribed": "Ya tienes una suscripción activa.",
+    "subscribe": "Suscribirse",
+    "noSubscriptionAvailable": "No hay suscripciones disponibles en este momento.",
+    "restorePurchases": "Restaurar compras",
+    "successTitle": "Éxito",
+    "subscriptionActiveMessage": "¡Suscripción activa!",
+    "purchaseFailedTitle": "Error en la compra",
+    "tryAgainMessage": "Inténtalo de nuevo.",
+    "restoredTitle": "Restaurado",
+    "purchasesRestoredMessage": "Compras restauradas.",
+    "restoreFailedTitle": "Error al restaurar"
+  },
+  "rootLayout": {
+    "errorBoundaryMessage": "Algo salió mal. Revisa logcat o Sentry."
+  },
+  "spaceCard": {
+    "parentPathLabel": "En: {{path}}"
+  },
+  "itemCard": {
+    "viewLocation": "Ver ubicación",
+    "createdLabel": "Creado: {{date}}",
+    "deletableLabel": "Eliminable: {{date}}"
+  },
+  "itemActionsMenu": {
+    "deleteTitle": "Eliminar ítem",
+    "deleteConfirmMessage": "¿Estás seguro de que deseas eliminar \"{{name}}\"?",
+    "markAsActive": "Marcar como activo",
+    "markAsRetired": "Marcar como retirado"
+  },
+  "aiExtraInfoModal": {
+    "title": "Análisis de imagen con IA",
+    "description": "Agrega contexto adicional sobre el ítem para ayudar a la IA a generar mejores sugerencias. Puedes incluir cantidad, marca, modelo, material, condición o cualquier otro detalle que no se vea en la imagen.",
+    "inputLabel": "Información adicional (opcional)",
+    "inputPlaceholder": "Ejemplo: 3 pilas, Marca: Duracell, Condición: Nueva",
+    "analyze": "Analizar"
+  },
+  "locationHierarchyModal": {
+    "titlePrefix": "Ubicación: {{itemName}}",
+    "noLocationAssigned": "Sin ubicación asignada",
+    "levelLabel": "Nivel {{number}}",
+    "finalLocationBadge": "Ubicación final",
+    "noImage": "Sin imagen",
+    "idLabel": "ID: {{id}}",
+    "contains": "Contiene"
+  },
+  "moveItemModal": {
+    "alreadyThereTitle": "Ya está aquí",
+    "alreadyThereMessage": "Este ítem ya está en esta ubicación.",
+    "home": "Inicio",
+    "current": "(actual)"
+  },
+  "moveSpaceModal": {
+    "alreadyThereMessage": "Este espacio ya está en esta ubicación.",
+    "invalidMoveTitle": "Movimiento inválido",
+    "cannotMoveIntoItselfMessage": "No se puede mover un espacio dentro de sí mismo.",
+    "cannotMoveIntoChildMessage": "No se puede mover un espacio dentro de uno de sus espacios secundarios.",
+    "title": "Mover espacio",
+    "thisSpace": "(este espacio)",
+    "child": "(secundario)"
+  },
+  "bulkMoveItemsModal": {
+    "movedSuccessMessage_one": "Se movió {{count}} ítem correctamente.",
+    "movedSuccessMessage_other": "Se movieron {{count}} ítems correctamente.",
+    "title_one": "Mover {{count}} ítem a espacio",
+    "title_other": "Mover {{count}} ítems a espacio"
+  },
+  "spaceActionsMenu": {
+    "edit": "Editar",
+    "deleteTitle": "Eliminar espacio",
+    "deleteConfirmMessage": "¿Estás seguro de que deseas eliminar \"{{name}}\"?",
+    "deleteCascadeHeader": "\n\nEsto también eliminará:",
+    "nestedSpacesLine_one": "\n• {{count}} espacio anidado",
+    "nestedSpacesLine_other": "\n• {{count}} espacios anidados",
+    "itemsLine_one": "\n• {{count}} ítem",
+    "itemsLine_other": "\n• {{count}} ítems"
+  },
+  "spaceFormModals": {
+    "createTitle": "Crear nuevo espacio",
+    "editTitle": "Editar espacio",
+    "nameLabel": "Nombre",
+    "namePlaceholder": "Ingresa el nombre del espacio",
+    "imageLabel": "Imagen (opcional)",
+    "clearImage": "Quitar imagen",
+    "addImage": "Agregar imagen",
+    "statusImageLabel": "Imagen de estado (opcional)",
+    "statusImageHint": "Muestra qué tan lleno está el espacio",
+    "clearStatusImage": "Quitar imagen de estado",
+    "addStatusImage": "Agregar imagen de estado",
+    "create": "Crear"
+  },
+  "searchBar": {
+    "placeholder": "Buscar...",
+    "aiLabel": "IA"
+  },
+  "spacesItemsList": {
+    "selectedCount": "{{count}} seleccionados",
+    "moveToSpace": "Mover a espacio",
+    "deleteItemsTitle": "Eliminar ítems",
+    "deleteItemsMessage_one": "¿Estás seguro de que deseas eliminar {{count}} ítem?",
+    "deleteItemsMessage_other": "¿Estás seguro de que deseas eliminar {{count}} ítems?",
+    "aiSearchPremiumMessage": "La búsqueda con IA es una función premium.",
+    "aiSearchTitle": "Búsqueda con IA",
+    "aiSearchResultMessage": "Se encontraron {{count}} ítem(s).\nTokens usados: {{tokens}}",
+    "viewPromptAction": "Ver instrucción",
+    "promptSentTitle": "Instrucción enviada a OpenAI",
+    "aiSearchErrorTitle": "Error de búsqueda con IA",
+    "aiSearchErrorMessage": "No se pudo realizar la búsqueda con IA.",
+    "emptyTitleSearch": "No se encontraron resultados",
+    "emptyTitleFiltered": "Ningún elemento coincide con este filtro",
+    "emptyTitleDefault": "Aún no hay espacios ni elementos",
+    "emptySubtitleSearch": "Intenta con otra búsqueda",
+    "emptySubtitleFiltered": "Intenta con otro filtro",
+    "emptySubtitleDefault": "Toca + para agregar tu primer espacio o elemento"
+  },
+  "filterBar": {
+    "filterLabel": "Filtro:",
+    "all": "Todos",
+    "retired": "Retirados",
+    "expired": "Vencidos",
+    "scopeLabel": "Alcance:",
+    "scopeCurrent": "En este espacio",
+    "scopeEverywhere": "En todos lados",
+    "orderLabel": "Orden:"
+  },
+  "household": {
+    "welcomeTitle": "¡Bienvenido!",
+    "welcomeSubtitle": "Crea o únete a un hogar para comenzar",
+    "createSectionTitle": "Crear un hogar",
+    "householdNamePlaceholder": "Nombre del hogar",
+    "create": "Crear",
+    "orDivider": "o",
+    "joinSectionTitle": "Unirse a un hogar",
+    "inviteCodePlaceholder": "Código de invitación",
+    "join": "Unirse",
+    "createErrorMessage": "No se pudo crear el hogar. Inténtalo de nuevo.",
+    "invalidInviteCodeMessage": "Código de invitación inválido. Verifícalo e inténtalo de nuevo.",
+    "joinErrorMessage": "No se pudo unir al hogar. Inténtalo de nuevo.",
+    "signOutErrorMessage": "No se pudo cerrar sesión.",
+    "regenerateErrorMessage": "No se pudo regenerar el código de invitación.",
+    "leaveHouseholdTitle": "Abandonar hogar",
+    "leaveHouseholdMessage": "¿Estás seguro de que deseas abandonar \"{{name}}\"?",
+    "leave": "Abandonar",
+    "leaveErrorMessage": "No se pudo abandonar el hogar.",
+    "shareMessage": "¡Únete a mi hogar \"{{name}}\" en Items Manager! Usa el código de invitación: {{code}}",
+    "inviteCodeLabel": "Código de invitación",
+    "share": "Compartir",
+    "newCode": "Nuevo código",
+    "membersLabel": "Miembros ({{count}})",
+    "you": "Tú",
+    "owner": "propietario"
+  },
+  "sidebar": {
+    "signOut": "Cerrar sesión",
+    "signOutConfirmTitle": "Cerrar sesión",
+    "signOutConfirmMessage": "¿Estás seguro de que deseas cerrar sesión?",
+    "language": "Idioma",
+    "languageEnglish": "English",
+    "languageSpanish": "Español",
+    "languageSystem": "Predeterminado del sistema"
+  }
+}

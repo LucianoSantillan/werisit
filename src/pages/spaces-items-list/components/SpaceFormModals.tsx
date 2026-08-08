@@ -10,6 +10,7 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useSpaceForm } from '../../../shared/hooks/useSpaceForm';
 import { spacesStoreHelpers, type StoredSpace } from '../../../features/spaces/spacesStore';
 import { styles } from '../SpacesItemsListPage.styles';
@@ -26,6 +27,7 @@ export interface SpaceFormModalsProps {
 
 export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsProps>(
   function SpaceFormModals({ currentSpaceId }, ref) {
+    const { t } = useTranslation();
     const spaceForm = useSpaceForm({ currentSpaceId });
 
     useImperativeHandle(ref, () => ({
@@ -52,22 +54,22 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
           style={styles.modalOverlay}
         >
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Create New Space</Text>
+            <Text style={styles.modalTitle}>{t('spaceFormModals.createTitle')}</Text>
 
             <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
               <View style={styles.inputContainer}>
-                <Text style={styles.label}>Name</Text>
+                <Text style={styles.label}>{t('spaceFormModals.nameLabel')}</Text>
                 <TextInput
                   style={styles.input}
                   value={spaceForm.name}
                   onChangeText={spaceForm.setName}
-                  placeholder="Enter space name"
+                  placeholder={t('spaceFormModals.namePlaceholder')}
                   placeholderTextColor="#999"
                 />
               </View>
 
               <View style={styles.inputContainer}>
-                <Text style={styles.label}>Image (Optional)</Text>
+                <Text style={styles.label}>{t('spaceFormModals.imageLabel')}</Text>
                 {spaceForm.imageUrl ? (
                   <View>
                     <Image source={{ uri: spaceForm.imageUrl }} style={styles.imagePreview} />
@@ -75,7 +77,7 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                       style={styles.clearImageButton}
                       onPress={spaceForm.clearImage}
                     >
-                      <Text style={styles.clearImageText}>✕ Clear Image</Text>
+                      <Text style={styles.clearImageText}>✕ {t('spaceFormModals.clearImage')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : (
@@ -83,14 +85,14 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                     style={styles.photoButton}
                     onPress={spaceForm.handlePickImage}
                   >
-                    <Text style={styles.photoButtonText}>+ Add Image</Text>
+                    <Text style={styles.photoButtonText}>+ {t('spaceFormModals.addImage')}</Text>
                   </TouchableOpacity>
                 )}
               </View>
 
               <View style={styles.inputContainer}>
-                <Text style={styles.label}>Status Image (Optional)</Text>
-                <Text style={styles.labelSubtext}>Shows how full the space is</Text>
+                <Text style={styles.label}>{t('spaceFormModals.statusImageLabel')}</Text>
+                <Text style={styles.labelSubtext}>{t('spaceFormModals.statusImageHint')}</Text>
                 {spaceForm.statusImageUrl ? (
                   <View>
                     <Image source={{ uri: spaceForm.statusImageUrl }} style={styles.imagePreview} />
@@ -98,7 +100,7 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                       style={styles.clearImageButton}
                       onPress={spaceForm.clearStatusImage}
                     >
-                      <Text style={styles.clearImageText}>✕ Clear Status Image</Text>
+                      <Text style={styles.clearImageText}>✕ {t('spaceFormModals.clearStatusImage')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : (
@@ -106,7 +108,7 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                     style={styles.photoButton}
                     onPress={spaceForm.handlePickStatusImage}
                   >
-                    <Text style={styles.photoButtonText}>+ Add Status Image</Text>
+                    <Text style={styles.photoButtonText}>+ {t('spaceFormModals.addStatusImage')}</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -117,14 +119,14 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                 style={[styles.button, styles.cancelButton]}
                 onPress={spaceForm.handleCancel}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={styles.cancelButtonText}>{t('common.cancel')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={[styles.button, styles.saveButton]}
                 onPress={spaceForm.handleSave}
               >
-                <Text style={styles.saveButtonText}>Create</Text>
+                <Text style={styles.saveButtonText}>{t('spaceFormModals.create')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -143,22 +145,22 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
           style={styles.modalOverlay}
         >
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Edit Space</Text>
+            <Text style={styles.modalTitle}>{t('spaceFormModals.editTitle')}</Text>
 
             <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
               <View style={styles.inputContainer}>
-                <Text style={styles.label}>Name</Text>
+                <Text style={styles.label}>{t('spaceFormModals.nameLabel')}</Text>
                 <TextInput
                   style={styles.input}
                   value={spaceForm.name}
                   onChangeText={spaceForm.setName}
-                  placeholder="Enter space name"
+                  placeholder={t('spaceFormModals.namePlaceholder')}
                   placeholderTextColor="#999"
                 />
               </View>
 
               <View style={styles.inputContainer}>
-                <Text style={styles.label}>Image (Optional)</Text>
+                <Text style={styles.label}>{t('spaceFormModals.imageLabel')}</Text>
                 {spaceForm.imageUrl ? (
                   <View>
                     <Image source={{ uri: spaceForm.imageUrl }} style={styles.imagePreview} />
@@ -166,7 +168,7 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                       style={styles.clearImageButton}
                       onPress={spaceForm.clearImage}
                     >
-                      <Text style={styles.clearImageText}>✕ Clear Image</Text>
+                      <Text style={styles.clearImageText}>✕ {t('spaceFormModals.clearImage')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : (
@@ -174,14 +176,14 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                     style={styles.photoButton}
                     onPress={spaceForm.handlePickImage}
                   >
-                    <Text style={styles.photoButtonText}>+ Add Image</Text>
+                    <Text style={styles.photoButtonText}>+ {t('spaceFormModals.addImage')}</Text>
                   </TouchableOpacity>
                 )}
               </View>
 
               <View style={styles.inputContainer}>
-                <Text style={styles.label}>Status Image (Optional)</Text>
-                <Text style={styles.labelSubtext}>Shows how full the space is</Text>
+                <Text style={styles.label}>{t('spaceFormModals.statusImageLabel')}</Text>
+                <Text style={styles.labelSubtext}>{t('spaceFormModals.statusImageHint')}</Text>
                 {spaceForm.statusImageUrl ? (
                   <View>
                     <Image source={{ uri: spaceForm.statusImageUrl }} style={styles.imagePreview} />
@@ -189,7 +191,7 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                       style={styles.clearImageButton}
                       onPress={spaceForm.clearStatusImage}
                     >
-                      <Text style={styles.clearImageText}>✕ Clear Status Image</Text>
+                      <Text style={styles.clearImageText}>✕ {t('spaceFormModals.clearStatusImage')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : (
@@ -197,7 +199,7 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                     style={styles.photoButton}
                     onPress={spaceForm.handlePickStatusImage}
                   >
-                    <Text style={styles.photoButtonText}>+ Add Status Image</Text>
+                    <Text style={styles.photoButtonText}>+ {t('spaceFormModals.addStatusImage')}</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -208,14 +210,14 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                 style={[styles.button, styles.cancelButton]}
                 onPress={spaceForm.handleEditCancel}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={styles.cancelButtonText}>{t('common.cancel')}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={[styles.button, styles.saveButton]}
                 onPress={spaceForm.handleUpdate}
               >
-                <Text style={styles.saveButtonText}>Update</Text>
+                <Text style={styles.saveButtonText}>{t('itemForm.update')}</Text>
               </TouchableOpacity>
             </View>
           </View>

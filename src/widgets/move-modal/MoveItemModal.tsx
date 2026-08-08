@@ -1,5 +1,6 @@
 import { JSX, useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { StoredItem } from '../../features/items/itemsStore';
 import { StoredSpace, spacesStore$ } from '../../features/spaces/spacesStore';
 import { itemsStoreHelpers } from '../../features/items/itemsStore';
@@ -10,6 +11,7 @@ export interface MoveItemModalProps {
 }
 
 export function MoveItemModal({ item }: MoveItemModalProps) {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
 
@@ -43,7 +45,7 @@ export function MoveItemModal({ item }: MoveItemModalProps) {
     // Check if trying to move to current location
     const currentSpaceId = item.spaceId || null;
     if (currentSpaceId === targetSpaceId) {
-      Alert.alert('Already There', 'This item is already in this location.');
+      Alert.alert(t('moveItemModal.alreadyThereTitle'), t('moveItemModal.alreadyThereMessage'));
       return;
     }
 
@@ -108,7 +110,7 @@ export function MoveItemModal({ item }: MoveItemModalProps) {
               </Text>
               <Text style={styles.spaceTreeId}>({space.visibleId})</Text>
             </View>
-            {isCurrentSpace && <Text style={styles.currentBadge}>(current)</Text>}
+            {isCurrentSpace && <Text style={styles.currentBadge}>{t('moveItemModal.current')}</Text>}
           </View>
         </TouchableOpacity>
         {hasChildren && isExpanded && (
@@ -130,7 +132,7 @@ export function MoveItemModal({ item }: MoveItemModalProps) {
       <View style={styles.modalOverlay}>
         <View style={styles.spaceTreeModal}>
           <View style={styles.spaceTreeHeader}>
-            <Text style={styles.spaceTreeTitle}>Move to Space</Text>
+            <Text style={styles.spaceTreeTitle}>{t('spacesItemsList.moveToSpace')}</Text>
             <TouchableOpacity onPress={handleClose}>
               <Text style={styles.spaceTreeCloseButton}>✕</Text>
             </TouchableOpacity>
@@ -148,9 +150,9 @@ export function MoveItemModal({ item }: MoveItemModalProps) {
                 <View style={styles.expandButtonPlaceholder} />
                 <Text style={styles.spaceTreeIcon}>🏠</Text>
                 <Text style={[styles.spaceTreeName, !item?.spaceId && styles.spaceTreeNameCurrent]}>
-                  Home
+                  {t('moveItemModal.home')}
                 </Text>
-                {!item?.spaceId && <Text style={styles.currentBadge}>(current)</Text>}
+                {!item?.spaceId && <Text style={styles.currentBadge}>{t('moveItemModal.current')}</Text>}
               </View>
             </TouchableOpacity>
 

@@ -9,6 +9,7 @@ import {
   ScrollView,
   Dimensions,
 } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { StoredSpace } from '../../features/spaces/spacesStore';
 
 interface LocationLevel {
@@ -29,6 +30,7 @@ export function LocationHierarchyModal({
   locationPath,
   itemName,
 }: LocationHierarchyModalProps) {
+  const { t } = useTranslation();
   const screenWidth = Dimensions.get('window').width;
   const imageWidth = screenWidth * 0.65; // 65% of screen width
   const imageHeight = 200;
@@ -42,7 +44,7 @@ export function LocationHierarchyModal({
       <View style={styles.modalOverlay}>
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Locatn: {itemName}</Text>
+            <Text style={styles.modalTitle}>{t('locationHierarchyModal.titlePrefix', { itemName })}</Text>
             <TouchableOpacity
               onPress={onClose}
               style={styles.closeButton}
@@ -58,7 +60,7 @@ export function LocationHierarchyModal({
           >
             {locationPath.length === 0 ? (
               <View style={styles.emptyContainer}>
-                <Text style={styles.emptyText}>No location assigned</Text>
+                <Text style={styles.emptyText}>{t('locationHierarchyModal.noLocationAssigned')}</Text>
               </View>
             ) : (
               locationPath.map((level, index) => (
@@ -70,10 +72,10 @@ export function LocationHierarchyModal({
                   ]}
                 >
                   <View style={styles.levelHeader}>
-                    <Text style={styles.levelNumber}>Level {index + 1}</Text>
+                    <Text style={styles.levelNumber}>{t('locationHierarchyModal.levelLabel', { number: index + 1 })}</Text>
                     {level.isFinal && (
                       <View style={styles.finalBadge}>
-                        <Text style={styles.finalBadgeText}>Final Location</Text>
+                        <Text style={styles.finalBadgeText}>{t('locationHierarchyModal.finalLocationBadge')}</Text>
                       </View>
                     )}
                   </View>
@@ -87,7 +89,7 @@ export function LocationHierarchyModal({
                   ) : (
                     <View style={[styles.placeholderContainer, { width: imageWidth }]}>
                       <Text style={styles.placeholderIcon}>📦</Text>
-                      <Text style={styles.placeholderText}>No image</Text>
+                      <Text style={styles.placeholderText}>{t('locationHierarchyModal.noImage')}</Text>
                     </View>
                   )}
 
@@ -101,14 +103,14 @@ export function LocationHierarchyModal({
                       {level.space.name}
                     </Text>
                     {level.space.visibleId && (
-                      <Text style={styles.locationId}>ID: {level.space.visibleId}</Text>
+                      <Text style={styles.locationId}>{t('locationHierarchyModal.idLabel', { id: level.space.visibleId })}</Text>
                     )}
                   </View>
 
                   {index < locationPath.length - 1 && (
                     <View style={styles.arrowContainer}>
                       <Text style={styles.arrowIcon}>↓</Text>
-                      <Text style={styles.arrowText}>Contains</Text>
+                      <Text style={styles.arrowText}>{t('locationHierarchyModal.contains')}</Text>
                     </View>
                   )}
                 </View>
