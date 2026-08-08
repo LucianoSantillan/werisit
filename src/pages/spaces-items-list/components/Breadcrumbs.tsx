@@ -75,6 +75,7 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
+    backgroundColor: '#fff',
   },
   breadcrumbRow: {
     flexDirection: 'row',

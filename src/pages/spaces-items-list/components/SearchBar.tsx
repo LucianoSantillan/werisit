@@ -64,6 +64,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     fontSize: 16,
+    backgroundColor: '#fff',
   },
   aiSearchButton: {
     marginLeft: 8,
