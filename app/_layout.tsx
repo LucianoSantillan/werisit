@@ -17,6 +17,7 @@ import { SubscriptionProvider } from '../src/features/subscription';
 import { FirestoreSync } from '../src/features/sync/FirestoreSync';
 import { useFakeDataPrompt } from '../src/dev-utils/useFakeDataPrompt';
 import i18n, { initI18n } from '../src/i18n';
+import { colors } from '../src/shared/theme/colors';
 
 // Configure UUID generator for the shared package
 setUUIDGenerator(() => Crypto.randomUUID());
@@ -39,9 +40,9 @@ class RootErrorBoundary extends Component<
   render() {
     if (this.state.error) {
       return (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: '#f5f5f5' }}>
-          <Text style={{ color: '#c00', textAlign: 'center' }}>{i18n.t('rootLayout.errorBoundaryMessage')}</Text>
-          <Text style={{ marginTop: 8, fontSize: 12, color: '#666' }}>{this.state.error.message}</Text>
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, backgroundColor: colors.background }}>
+          <Text style={{ color: colors.danger, textAlign: 'center' }}>{i18n.t('rootLayout.errorBoundaryMessage')}</Text>
+          <Text style={{ marginTop: 8, fontSize: 12, color: colors.textMuted }}>{this.state.error.message}</Text>
         </View>
       );
     }
@@ -83,8 +84,8 @@ function AppGate() {
 
   if (authStatus === 'loading' || (authStatus === 'authenticated' && householdStatus === 'loading')) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f5f5f5' }}>
-        <ActivityIndicator size="large" color="#2196F3" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
@@ -147,8 +148,8 @@ export default function RootLayout() {
 
   if (!i18nReady) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f5f5f5' }}>
-        <ActivityIndicator size="large" color="#2196F3" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }

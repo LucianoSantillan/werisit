@@ -2,6 +2,7 @@ import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Modal, TouchableOpacity, View, Text, StyleSheet, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
+import { colors } from '../../shared/theme/colors';
 
 export interface ItemActionsMenuRef {
   showActions: (item: StoredItem) => void;
@@ -139,7 +140,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   itemActionsMenu: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     minWidth: 200,
     overflow: 'hidden',
@@ -171,15 +172,15 @@ const styles = StyleSheet.create({
   itemActionText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#333',
+    color: colors.textPrimary,
   },
   itemActionTextDanger: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#ff4444',
+    color: colors.danger,
   },
   itemActionDivider: {
     height: 1,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: colors.border,
   },
 });

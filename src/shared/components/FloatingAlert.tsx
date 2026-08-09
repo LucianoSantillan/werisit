@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
+import { colors } from '../theme/colors';
 
 interface FloatingAlertProps {
   message: string;
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
     zIndex: 9999,
   },
   content: {
-    backgroundColor: '#333',
+    backgroundColor: colors.textPrimary,
     borderRadius: 12,
     padding: 16,
     flexDirection: 'row',
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   actionButton: {
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 8,

@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { HighlightedText } from '../../shared/components/HighlightedText';
 import { useItemCount } from '../quantity-hooks';
 import i18n from '../../i18n';
+import { colors } from '../../shared/theme/colors';
 
 interface SpaceCardProps {
   space: StoredSpace;
@@ -103,7 +104,7 @@ export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', 
 
 const styles = StyleSheet.create({
   spaceCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     marginBottom: 12,
     elevation: 2,
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
     shadowRadius: 1.41,
     overflow: 'hidden',
     borderWidth: 2,
-    borderColor: '#2196F3',
+    borderColor: colors.primary,
   },
   spaceContent: {
     padding: 16,
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   spaceIdBadge: {
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
   spaceName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     flex: 1,
   },
   parentPathContainer: {
@@ -165,12 +166,12 @@ const styles = StyleSheet.create({
   },
   parentPathText: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
   spaceDate: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
   },
   cardRow: {
     flexDirection: 'row',
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   itemCountBadge: {
-    backgroundColor: '#E3F2FD',
+    backgroundColor: colors.primaryLight,
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -194,10 +195,10 @@ const styles = StyleSheet.create({
     minWidth: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#2196F3',
+    borderColor: colors.primary,
   },
   itemCountText: {
-    color: '#2196F3',
+    color: colors.primary,
     fontSize: 12,
     fontWeight: '700',
   },

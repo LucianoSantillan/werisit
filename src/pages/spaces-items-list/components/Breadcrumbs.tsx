@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Text, ScrollView, StyleSheet } from 'react-nati
 import { observer } from '@legendapp/state/react';
 import { useBreadcrumbNavigation, type BreadcrumbNavigationRef } from '../../../shared/hooks';
 import { useTotalQuantity } from '../../../widgets/quantity-hooks';
+import { colors } from '../../../shared/theme/colors';
 
 interface BreadcrumbsProps {
   isSearching: boolean;
@@ -74,8 +75,8 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
-    backgroundColor: '#fff',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.surface,
   },
   breadcrumbRow: {
     flexDirection: 'row',
@@ -90,21 +91,21 @@ const styles = StyleSheet.create({
   },
   breadcrumbText: {
     fontSize: 16,
-    color: '#666',
+    color: colors.textMuted,
   },
   breadcrumbTextActive: {
-    color: '#007AFF',
+    color: colors.primary,
     fontWeight: '600',
   },
   breadcrumbSeparator: {
     fontSize: 16,
-    color: '#999',
+    color: colors.textMuted,
   },
   itemCountBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary,
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 2,

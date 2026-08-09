@@ -7,6 +7,7 @@ import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { logNotificationError, logStorageError } from '../../shared/lib/error-logging';
+import { colors } from '../../shared/theme/colors';
 
 // Storage key for notification IDs
 const NOTIFICATION_IDS_KEY = 'itemNotificationIds';
@@ -44,7 +45,7 @@ export async function requestNotificationPermissions(): Promise<boolean> {
         name: 'Item Expiration',
         importance: Notifications.AndroidImportance.HIGH,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#2196F3',
+        lightColor: colors.primary,
       });
     }
 

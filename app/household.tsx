@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { log } from '../src/shared/lib/error-logging';
 import { useHousehold } from '../src/features/household';
 import { useAuth } from '../src/features/auth';
+import { colors } from '../src/shared/theme/colors';
 
 function CreateOrJoinView() {
   const { t } = useTranslation();
@@ -108,7 +109,7 @@ function CreateOrJoinView() {
           disabled={loading || !inviteCode.trim()}
         >
           {loading ? (
-            <ActivityIndicator color="#2196F3" />
+            <ActivityIndicator color={colors.primary} />
           ) : (
             <Text style={styles.secondaryButtonText}>{t('household.join')}</Text>
           )}
@@ -131,7 +132,7 @@ function CreateOrJoinView() {
         disabled={loading || signingOut}
       >
         {signingOut ? (
-          <ActivityIndicator color="#e53935" />
+          <ActivityIndicator color={colors.danger} />
         ) : (
           <Text style={styles.dangerButtonText}>{t('sidebar.signOut')}</Text>
         )}
@@ -262,7 +263,7 @@ function ActiveHouseholdView() {
         disabled={loading || signingOut}
       >
         {signingOut ? (
-          <ActivityIndicator color="#e53935" />
+          <ActivityIndicator color={colors.danger} />
         ) : (
           <Text style={styles.dangerButtonText}>{t('sidebar.signOut')}</Text>
         )}
@@ -278,7 +279,7 @@ export default function HouseholdScreen() {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#2196F3" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       </SafeAreaView>
     );
@@ -294,7 +295,7 @@ export default function HouseholdScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   center: {
     flex: 1,
@@ -308,12 +309,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#333',
+    color: colors.textPrimary,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 15,
-    color: '#666',
+    color: colors.textMuted,
     textAlign: 'center',
     marginTop: 8,
     marginBottom: 32,
@@ -324,13 +325,13 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#444',
+    color: colors.textPrimary,
     marginBottom: 12,
   },
   input: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 10,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -347,7 +348,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   primaryButton: {
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
   },
   primaryButtonText: {
     color: '#fff',
@@ -355,26 +356,26 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   secondaryButton: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#2196F3',
+    borderColor: colors.primary,
   },
   secondaryButtonText: {
-    color: '#2196F3',
+    color: colors.primary,
     fontSize: 16,
     fontWeight: '600',
   },
   dangerButton: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#e53935',
+    borderColor: colors.danger,
     marginTop: 16,
   },
   signOutButton: {
     marginTop: 12,
   },
   dangerButtonText: {
-    color: '#e53935',
+    color: colors.danger,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -386,17 +387,17 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: '#ddd',
+    backgroundColor: colors.border,
   },
   dividerText: {
     marginHorizontal: 16,
-    color: '#999',
+    color: colors.textMuted,
     fontSize: 14,
   },
   codeContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 10,
     paddingVertical: 16,
     alignItems: 'center',
@@ -405,16 +406,16 @@ const styles = StyleSheet.create({
   codeText: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#2196F3',
+    color: colors.primary,
     letterSpacing: 4,
   },
   row: {
     flexDirection: 'row',
   },
   memberRow: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#eee',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -422,6 +423,6 @@ const styles = StyleSheet.create({
   },
   memberText: {
     fontSize: 15,
-    color: '#333',
+    color: colors.textPrimary,
   },
 });

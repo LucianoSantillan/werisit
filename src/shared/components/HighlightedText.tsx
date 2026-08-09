@@ -1,5 +1,6 @@
 import { Text, StyleSheet, StyleProp, TextStyle } from 'react-native';
 import { getHighlightedSegments } from '../utils/stringUtils';
+import { colors } from '../theme/colors';
 
 interface HighlightedTextProps {
   text: string;
@@ -41,9 +42,9 @@ export function HighlightedText({
 
 const styles = StyleSheet.create({
   fullMatch: {
-    backgroundColor: '#90EE90',
+    backgroundColor: colors.highlightExact,
   },
   partialMatch: {
-    backgroundColor: '#FFFF99',
+    backgroundColor: colors.highlightPartial,
   },
 });

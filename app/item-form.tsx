@@ -14,6 +14,7 @@ import { AIExtraInfoModal } from '../src/widgets/item-form-modal/AIExtraInfoModa
 import { log, logAIError } from '../src/shared/lib/error-logging';
 import { useAlert } from '../src/shared/contexts/AlertContext';
 import { useSubscription } from '../src/features/subscription';
+import { colors } from '../src/shared/theme/colors';
 
 export default function ItemFormScreen() {
   const { t } = useTranslation();
@@ -325,7 +326,7 @@ export default function ItemFormScreen() {
               value={name}
               onChangeText={setName}
               placeholder={t('itemForm.namePlaceholder')}
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.textMuted}
               multiline
               numberOfLines={2}
               textAlignVertical="top"
@@ -339,7 +340,7 @@ export default function ItemFormScreen() {
               value={description}
               onChangeText={setDescription}
               placeholder={t('itemForm.descriptionPlaceholder')}
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.textMuted}
               multiline
               numberOfLines={3}
               textAlignVertical="top"
@@ -415,7 +416,7 @@ export default function ItemFormScreen() {
                 value={tagInput}
                 onChangeText={setTagInput}
                 placeholder={t('itemForm.tagPlaceholder')}
-                placeholderTextColor="#999"
+                placeholderTextColor={colors.textMuted}
                 onSubmitEditing={handleAddTag}
                 returnKeyType="done"
               />
@@ -454,8 +455,8 @@ export default function ItemFormScreen() {
                 <Switch
                   value={retired}
                   onValueChange={setRetired}
-                  trackColor={{ false: '#767577', true: '#81b0ff' }}
-                  thumbColor={retired ? '#2196F3' : '#f4f3f4'}
+                  trackColor={{ false: colors.border, true: colors.primaryLight }}
+                  thumbColor={retired ? colors.primary : '#f4f3f4'}
                 />
               </View>
             </View>
@@ -506,7 +507,7 @@ export default function ItemFormScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   flex: {
     flex: 1,
@@ -521,17 +522,17 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: '#333',
-    backgroundColor: '#fff',
+    color: colors.textPrimary,
+    backgroundColor: colors.surface,
   },
   textArea: {
     minHeight: 80,
@@ -539,17 +540,17 @@ const styles = StyleSheet.create({
   },
   photoButton: {
     borderWidth: 2,
-    borderColor: '#2196F3',
+    borderColor: colors.primary,
     borderStyle: 'dashed',
     borderRadius: 8,
     padding: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8f9fa',
+    backgroundColor: colors.background,
   },
   photoButtonText: {
     fontSize: 16,
-    color: '#2196F3',
+    color: colors.primary,
     fontWeight: '600',
   },
   imagePreview: {
@@ -562,16 +563,16 @@ const styles = StyleSheet.create({
     marginTop: 8,
     padding: 8,
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
     borderRadius: 8,
   },
   clearImageText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '600',
   },
   aiHelperButton: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: colors.aiAccent,
     borderRadius: 8,
     paddingVertical: 14,
     paddingHorizontal: 20,
@@ -597,7 +598,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 8,
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -615,7 +616,7 @@ const styles = StyleSheet.create({
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E3F2FD',
+    backgroundColor: colors.primaryLight,
     borderRadius: 16,
     paddingVertical: 6,
     paddingHorizontal: 12,
@@ -623,17 +624,17 @@ const styles = StyleSheet.create({
   },
   tagText: {
     fontSize: 14,
-    color: '#1976D2',
+    color: colors.primary,
     fontWeight: '500',
   },
   tagRemove: {
     fontSize: 16,
-    color: '#1976D2',
+    color: colors.primary,
     fontWeight: '600',
   },
   dateHint: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     marginTop: 4,
   },
   switchRow: {
@@ -648,16 +649,16 @@ const styles = StyleSheet.create({
   },
   switchDescription: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
     marginTop: 4,
   },
   buttonContainer: {
     flexDirection: 'row',
     gap: 12,
     padding: 20,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderTopWidth: 1,
-    borderTopColor: '#e0e0e0',
+    borderTopColor: colors.border,
   },
   button: {
     flex: 1,
@@ -667,17 +668,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelButton: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
   },
   cancelButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#666',
+    color: colors.textMuted,
   },
   saveButton: {
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
   },
   saveButtonText: {
     fontSize: 16,
@@ -685,7 +686,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   saveAndContinueButton: {
-    backgroundColor: '#4CAF50',
+    backgroundColor: colors.success,
   },
   saveAndContinueButtonText: {
     fontSize: 16,
@@ -704,7 +705,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 8,
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -716,12 +717,12 @@ const styles = StyleSheet.create({
   quantityInput: {
     flex: 1,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 18,
-    color: '#333',
-    backgroundColor: '#fff',
+    color: colors.textPrimary,
+    backgroundColor: colors.surface,
     textAlign: 'center',
     fontWeight: '600',
   },

@@ -1,4 +1,5 @@
 import { Modal, View, TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { colors } from '../../shared/theme/colors';
 
 interface AddActionMenuProps {
   visible: boolean;
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
     paddingBottom: 90,
   },
   menu: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     minWidth: 180,
     elevation: 8,
@@ -80,10 +81,10 @@ const styles = StyleSheet.create({
   menuText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#2196F3',
+    color: colors.primary,
   },
   divider: {
     height: 1,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: colors.border,
   },
 });

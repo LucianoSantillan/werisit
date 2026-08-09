@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native';
+import { colors } from '../../shared/theme/colors';
 
 export const styles = StyleSheet.create({
   modalOverlay: {
@@ -7,7 +8,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   spaceTreeModal: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: '70%',
@@ -27,16 +28,16 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: colors.border,
   },
   spaceTreeTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.textPrimary,
   },
   spaceTreeCloseButton: {
     fontSize: 28,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '300',
   },
   spaceTreeScrollView: {
@@ -46,10 +47,10 @@ export const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingRight: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: colors.border,
   },
   spaceTreeItemCurrent: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
     opacity: 0.6,
   },
   spaceTreeItemContent: {
@@ -70,7 +71,7 @@ export const styles = StyleSheet.create({
   },
   expandIcon: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
   },
   spaceTreeIcon: {
     fontSize: 20,
@@ -84,20 +85,20 @@ export const styles = StyleSheet.create({
   },
   spaceTreeName: {
     fontSize: 16,
-    color: '#333',
+    color: colors.textPrimary,
     fontWeight: '500',
   },
   spaceTreeId: {
     fontSize: 13,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '400',
   },
   spaceTreeNameCurrent: {
-    color: '#999',
+    color: colors.textMuted,
   },
   currentBadge: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
     fontStyle: 'italic',
     marginLeft: 8,
   },

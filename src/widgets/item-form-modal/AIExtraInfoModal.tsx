@@ -1,6 +1,7 @@
 import { Modal, View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { colors } from '../../shared/theme/colors';
 
 interface AIExtraInfoModalProps {
   visible: boolean;
@@ -49,7 +50,7 @@ export function AIExtraInfoModal({
               value={extraInfo}
               onChangeText={setExtraInfo}
               placeholder={t('aiExtraInfoModal.inputPlaceholder')}
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.textMuted}
               multiline
               numberOfLines={4}
               textAlignVertical="top"
@@ -89,7 +90,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 24,
     width: '100%',
@@ -106,12 +107,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.textPrimary,
     marginBottom: 12,
   },
   modalDescription: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     marginBottom: 20,
     lineHeight: 20,
   },
@@ -121,17 +122,17 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     marginBottom: 8,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: '#333',
-    backgroundColor: '#fff',
+    color: colors.textPrimary,
+    backgroundColor: colors.surface,
   },
   textArea: {
     minHeight: 100,
@@ -149,17 +150,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelButton: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
   },
   cancelButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#666',
+    color: colors.textMuted,
   },
   submitButton: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: colors.aiAccent,
   },
   submitButtonText: {
     fontSize: 16,
@@ -167,9 +168,9 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
   disabledButton: {
-    backgroundColor: '#ccc',
+    backgroundColor: colors.border,
   },
   disabledButtonText: {
-    color: '#999',
+    color: colors.textMuted,
   },
 });

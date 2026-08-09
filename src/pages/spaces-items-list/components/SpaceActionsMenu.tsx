@@ -3,6 +3,7 @@ import { Modal, TouchableOpacity, View, Text, StyleSheet, Alert } from 'react-na
 import { useTranslation } from 'react-i18next';
 import { spacesStoreHelpers, StoredSpace } from '../../../features/spaces/spacesStore';
 import { itemsStoreHelpers, itemsStore$ } from '../../../features/items/itemsStore';
+import { colors } from '../../../shared/theme/colors';
 
 export interface SpaceActionsMenuRef {
   showActions: (space: StoredSpace) => void;
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   itemActionsMenu: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     minWidth: 200,
     overflow: 'hidden',
@@ -191,15 +192,15 @@ const styles = StyleSheet.create({
   itemActionText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#333',
+    color: colors.textPrimary,
   },
   itemActionTextDanger: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#ff4444',
+    color: colors.danger,
   },
   itemActionDivider: {
     height: 1,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: colors.border,
   },
 });

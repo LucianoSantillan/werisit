@@ -7,6 +7,7 @@ import { LocationHierarchyModal } from '../location-hierarchy-modal/LocationHier
 import { getLocationHierarchy } from '../../shared/lib/location-helpers';
 import { HighlightedText } from '../../shared/components/HighlightedText';
 import i18n from '../../i18n';
+import { colors } from '../../shared/theme/colors';
 
 interface ItemCardProps {
   item: StoredItem;
@@ -191,7 +192,7 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
 
 const styles = StyleSheet.create({
   itemCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     marginBottom: 12,
     borderWidth: 0,
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     paddingVertical: 10,
     paddingHorizontal: 16,
     gap: 8,
@@ -235,11 +236,11 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     flex: 1,
   },
   itemNameRetired: {
-    color: '#999',
+    color: colors.textMuted,
   },
   breadcrumbContainer: {
     flexDirection: 'row',
@@ -253,7 +254,7 @@ const styles = StyleSheet.create({
   },
   breadcrumbText: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
   retiredBadge: {
@@ -271,16 +272,16 @@ const styles = StyleSheet.create({
   },
   itemDescription: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     marginBottom: 4,
   },
   itemDate: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
   },
   itemDeletableDate: {
     fontSize: 12,
-    color: '#ff9800',
+    color: colors.warning,
     marginTop: 2,
     fontWeight: '500',
   },
@@ -304,13 +305,13 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: colors.border,
   },
   quantityControlButton: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -323,7 +324,7 @@ const styles = StyleSheet.create({
   quantityValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     minWidth: 30,
     textAlign: 'center',
   },
@@ -334,17 +335,17 @@ const styles = StyleSheet.create({
   kebabButtonText: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#666',
+    color: colors.textMuted,
   },
   itemCardSelected: {
     borderWidth: 2,
-    borderColor: '#2196F3',
-    backgroundColor: '#E3F2FD',
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
   },
   itemCardUnselected: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: colors.border,
   },
   checkboxContainer: {
     marginRight: 12,
@@ -355,14 +356,14 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 4,
     borderWidth: 2,
-    borderColor: '#ccc',
-    backgroundColor: '#fff',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxSelected: {
-    backgroundColor: '#2196F3',
-    borderColor: '#2196F3',
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   checkboxIcon: {
     color: '#fff',

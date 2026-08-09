@@ -1,12 +1,13 @@
 import { StyleSheet } from 'react-native';
+import { colors } from '../../../shared/theme/colors';
 
 export const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: colors.border,
     flexDirection: 'column',
     gap: 8,
   },
@@ -27,7 +28,7 @@ export const styles = StyleSheet.create({
   sectionLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#666',
+    color: colors.textMuted,
     marginRight: 8,
   },
   filterButton: {
@@ -35,18 +36,18 @@ export const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 16,
     marginRight: 8,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: colors.border,
   },
   filterButtonActive: {
-    backgroundColor: '#2196F3',
-    borderColor: '#2196F3',
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   filterButtonText: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#666',
+    color: colors.textMuted,
   },
   filterButtonTextActive: {
     color: '#fff',
@@ -56,18 +57,18 @@ export const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 16,
     marginRight: 8,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: colors.border,
   },
   scopeButtonActive: {
-    backgroundColor: '#2196F3',
-    borderColor: '#2196F3',
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   scopeButtonText: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#666',
+    color: colors.textMuted,
   },
   scopeButtonTextActive: {
     color: '#fff',
@@ -76,18 +77,18 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: colors.border,
   },
   orderButtonActive: {
-    backgroundColor: '#2196F3',
-    borderColor: '#2196F3',
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   orderButtonText: {
     fontSize: 13,
     fontWeight: '500',
-    color: '#666',
+    color: colors.textMuted,
   },
   orderButtonTextActive: {
     color: '#fff',

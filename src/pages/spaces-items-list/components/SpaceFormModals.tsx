@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useSpaceForm } from '../../../shared/hooks/useSpaceForm';
 import { spacesStoreHelpers, type StoredSpace } from '../../../features/spaces/spacesStore';
 import { styles } from '../SpacesItemsListPage.styles';
+import { colors } from '../../../shared/theme/colors';
 
 export interface SpaceFormModalsRef {
   openCreateModal: () => void;
@@ -64,7 +65,7 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                   value={spaceForm.name}
                   onChangeText={spaceForm.setName}
                   placeholder={t('spaceFormModals.namePlaceholder')}
-                  placeholderTextColor="#999"
+                  placeholderTextColor={colors.textMuted}
                 />
               </View>
 
@@ -155,7 +156,7 @@ export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsPro
                   value={spaceForm.name}
                   onChangeText={spaceForm.setName}
                   placeholder={t('spaceFormModals.namePlaceholder')}
-                  placeholderTextColor="#999"
+                  placeholderTextColor={colors.textMuted}
                 />
               </View>
 

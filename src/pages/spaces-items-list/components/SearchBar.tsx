@@ -1,5 +1,6 @@
 import { View, TouchableOpacity, Text, TextInput, StyleSheet, ActivityIndicator } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { colors } from '../../../shared/theme/colors';
 
 interface SearchBarProps {
   searchQuery: string;
@@ -26,7 +27,7 @@ export function SearchBar({ searchQuery, onSearchQueryChange, onResetToHome, onA
         value={searchQuery}
         onChangeText={onSearchQueryChange}
         placeholder={t('searchBar.placeholder')}
-        placeholderTextColor="#999"
+        placeholderTextColor={colors.textMuted}
       />
       {searchQuery.length > 0 && (
         <TouchableOpacity
@@ -63,18 +64,18 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 12,
     fontSize: 16,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   aiSearchButton: {
     marginLeft: 8,
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#007AFF',
+    backgroundColor: colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -88,12 +89,12 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
   clearSearchText: {
     fontSize: 18,
-    color: '#666',
+    color: colors.textMuted,
   },
 });

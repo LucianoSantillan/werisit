@@ -1,16 +1,17 @@
 import { StyleSheet, Dimensions } from 'react-native';
+import { colors } from '../../shared/theme/colors';
 
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   breadcrumbContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: colors.border,
     maxHeight: 50,
   },
   breadcrumbItem: {
@@ -19,24 +20,24 @@ export const styles = StyleSheet.create({
   },
   breadcrumbText: {
     fontSize: 14,
-    color: '#2196F3',
+    color: colors.primary,
     fontWeight: '500',
   },
   breadcrumbTextActive: {
-    color: '#333',
+    color: colors.textPrimary,
     fontWeight: '600',
   },
   breadcrumbSeparator: {
     fontSize: 14,
-    color: '#999',
+    color: colors.textMuted,
     marginHorizontal: 4,
   },
   searchContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
   },
@@ -44,25 +45,25 @@ export const styles = StyleSheet.create({
     flex: 1,
     height: 40,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 20,
     paddingHorizontal: 16,
     fontSize: 16,
-    color: '#333',
-    backgroundColor: '#f8f9fa',
+    color: colors.textPrimary,
+    backgroundColor: colors.background,
   },
   clearSearchButton: {
     marginLeft: 8,
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   clearSearchText: {
     fontSize: 16,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '600',
   },
   floatingButtonContainer: {
@@ -77,7 +78,7 @@ export const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 8,
@@ -93,7 +94,7 @@ export const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#FF9800',
+    backgroundColor: colors.warning,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 6,
@@ -118,7 +119,7 @@ export const styles = StyleSheet.create({
     padding: 20,
   },
   modalContent: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 24,
     width: '100%',
@@ -136,7 +137,7 @@ export const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.textPrimary,
     marginBottom: 20,
   },
   scrollView: {
@@ -148,24 +149,24 @@ export const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     marginBottom: 8,
   },
   labelSubtext: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     marginTop: -4,
     marginBottom: 8,
     fontStyle: 'italic',
   },
   input: {
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
-    color: '#333',
-    backgroundColor: '#fff',
+    color: colors.textPrimary,
+    backgroundColor: colors.surface,
   },
   textArea: {
     minHeight: 80,
@@ -173,17 +174,17 @@ export const styles = StyleSheet.create({
   },
   photoButton: {
     borderWidth: 2,
-    borderColor: '#2196F3',
+    borderColor: colors.primary,
     borderStyle: 'dashed',
     borderRadius: 8,
     padding: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f8f9fa',
+    backgroundColor: colors.background,
   },
   photoButtonText: {
     fontSize: 16,
-    color: '#2196F3',
+    color: colors.primary,
     fontWeight: '600',
   },
   imagePreview: {
@@ -196,12 +197,12 @@ export const styles = StyleSheet.create({
     marginTop: 8,
     padding: 8,
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
     borderRadius: 8,
   },
   clearImageText: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '600',
   },
   buttonContainer: {
@@ -216,17 +217,17 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cancelButton: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
   },
   cancelButtonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#666',
+    color: colors.textMuted,
   },
   saveButton: {
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
   },
   saveButtonText: {
     fontSize: 16,
@@ -246,15 +247,15 @@ export const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#999',
+    color: colors.textMuted,
     marginBottom: 8,
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#bbb',
+    color: colors.textMuted,
   },
   itemCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     marginBottom: 12,
     elevation: 2,
@@ -279,15 +280,15 @@ export const styles = StyleSheet.create({
   itemName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     flex: 1,
   },
   itemNameRetired: {
-    color: '#999',
+    color: colors.textMuted,
   },
   editIcon: {
     fontSize: 18,
-    color: '#2196F3',
+    color: colors.primary,
     marginLeft: 8,
   },
   retiredBadge: {
@@ -305,33 +306,33 @@ export const styles = StyleSheet.create({
   },
   itemDescription: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     marginBottom: 4,
   },
   itemDate: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
   },
   itemActions: {
     borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
+    borderTopColor: colors.border,
     paddingHorizontal: 16,
     paddingVertical: 8,
-    backgroundColor: '#fafafa',
+    backgroundColor: colors.background,
   },
   deleteButton: {
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 6,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#ff4444',
+    borderColor: colors.danger,
     alignItems: 'center',
   },
   deleteButtonText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#ff4444',
+    color: colors.danger,
   },
   actionMenuOverlay: {
     position: 'absolute',
@@ -346,7 +347,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 90,
   },
   actionMenu: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     minWidth: 180,
     elevation: 8,
@@ -366,14 +367,14 @@ export const styles = StyleSheet.create({
   actionMenuText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#2196F3',
+    color: colors.primary,
   },
   actionMenuDivider: {
     height: 1,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: colors.border,
   },
   spaceCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     marginBottom: 12,
     elevation: 2,
@@ -386,7 +387,7 @@ export const styles = StyleSheet.create({
     shadowRadius: 1.41,
     overflow: 'hidden',
     borderWidth: 2,
-    borderColor: '#2196F3',
+    borderColor: colors.primary,
   },
   spaceContent: {
     padding: 16,
@@ -406,7 +407,7 @@ export const styles = StyleSheet.create({
     marginRight: 8,
   },
   spaceIdBadge: {
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     borderRadius: 12,
     paddingHorizontal: 10,
     paddingVertical: 4,
@@ -420,12 +421,12 @@ export const styles = StyleSheet.create({
   spaceName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     flex: 1,
   },
   spaceDate: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
   },
   cardRow: {
     flexDirection: 'row',
@@ -467,7 +468,7 @@ export const styles = StyleSheet.create({
     fontWeight: '600',
   },
   aiHelperButton: {
-    backgroundColor: '#8B5CF6',
+    backgroundColor: colors.aiAccent,
     borderRadius: 8,
     paddingVertical: 14,
     paddingHorizontal: 20,
@@ -492,7 +493,7 @@ export const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 8,
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -510,7 +511,7 @@ export const styles = StyleSheet.create({
   tag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#E3F2FD',
+    backgroundColor: colors.primaryLight,
     borderRadius: 16,
     paddingVertical: 6,
     paddingHorizontal: 12,
@@ -518,12 +519,12 @@ export const styles = StyleSheet.create({
   },
   tagText: {
     fontSize: 14,
-    color: '#1976D2',
+    color: colors.primary,
     fontWeight: '500',
   },
   tagRemove: {
     fontSize: 16,
-    color: '#1976D2',
+    color: colors.primary,
     fontWeight: '600',
   },
   itemTagsContainer: {
@@ -534,18 +535,18 @@ export const styles = StyleSheet.create({
     marginBottom: 4,
   },
   itemTag: {
-    backgroundColor: '#E3F2FD',
+    backgroundColor: colors.primaryLight,
     borderRadius: 12,
     paddingVertical: 3,
     paddingHorizontal: 8,
   },
   itemTagText: {
     fontSize: 11,
-    color: '#1976D2',
+    color: colors.primary,
     fontWeight: '500',
   },
   spaceTreeModal: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     maxHeight: '70%',
@@ -566,16 +567,16 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: colors.border,
   },
   spaceTreeTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#333',
+    color: colors.textPrimary,
   },
   spaceTreeCloseButton: {
     fontSize: 28,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: '300',
   },
   spaceTreeScrollView: {
@@ -585,10 +586,10 @@ export const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingRight: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    borderBottomColor: colors.border,
   },
   spaceTreeItemCurrent: {
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
     opacity: 0.6,
   },
   spaceTreeItemContent: {
@@ -609,7 +610,7 @@ export const styles = StyleSheet.create({
   },
   expandIcon: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
   },
   spaceTreeIcon: {
     fontSize: 20,
@@ -617,16 +618,16 @@ export const styles = StyleSheet.create({
   },
   spaceTreeName: {
     fontSize: 16,
-    color: '#333',
+    color: colors.textPrimary,
     fontWeight: '500',
     flex: 1,
   },
   spaceTreeNameCurrent: {
-    color: '#999',
+    color: colors.textMuted,
   },
   currentBadge: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
     fontStyle: 'italic',
     marginLeft: 8,
   },
@@ -638,7 +639,7 @@ export const styles = StyleSheet.create({
     padding: 20,
   },
   itemActionsMenu: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     minWidth: 200,
     overflow: 'hidden',
@@ -670,16 +671,16 @@ export const styles = StyleSheet.create({
   itemActionText: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#333',
+    color: colors.textPrimary,
   },
   itemActionTextDanger: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#ff4444',
+    color: colors.danger,
   },
   itemActionDivider: {
     height: 1,
-    backgroundColor: '#e0e0e0',
+    backgroundColor: colors.border,
   },
   switchRow: {
     flexDirection: 'row',
@@ -693,12 +694,12 @@ export const styles = StyleSheet.create({
   },
   switchDescription: {
     fontSize: 12,
-    color: '#999',
+    color: colors.textMuted,
     marginTop: 4,
   },
   dateHint: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     marginTop: 4,
   },
   topBar: {
@@ -707,9 +708,9 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 8,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#ddd',
+    borderBottomColor: colors.border,
   },
   selectionHeader: {
     flexDirection: 'row',
@@ -717,21 +718,21 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: colors.border,
   },
   selectedCount: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#2196F3',
+    color: colors.primary,
   },
   bulkActionsContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
+    borderBottomColor: colors.border,
     flexDirection: 'row',
     gap: 12,
   },
@@ -743,11 +744,11 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     gap: 8,
   },
   bulkActionButtonDanger: {
-    backgroundColor: '#ff4444',
+    backgroundColor: colors.danger,
   },
   bulkActionIcon: {
     fontSize: 18,

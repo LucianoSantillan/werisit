@@ -14,6 +14,7 @@ import {
 } from '../src/features/subscription';
 import { log } from '../src/shared/lib/error-logging';
 import { functions } from '../src/shared/lib/firebase';
+import { colors } from '../src/shared/theme/colors';
 
 const reconcileSubscriptionFn = httpsCallable<void, { status: string }>(functions, 'reconcileSubscription');
 
@@ -84,7 +85,7 @@ export default function SubscriptionScreen() {
         {isEntitled ? (
           <Text style={styles.activeText}>{t('subscription.alreadySubscribed')}</Text>
         ) : loadingOffering ? (
-          <ActivityIndicator size="large" color="#2196F3" style={styles.loader} />
+          <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />
         ) : pkg ? (
           <>
             <View style={styles.card}>
@@ -113,7 +114,7 @@ export default function SubscriptionScreen() {
           disabled={restoring}
         >
           {restoring ? (
-            <ActivityIndicator color="#2196F3" />
+            <ActivityIndicator color={colors.primary} />
           ) : (
             <Text style={styles.secondaryButtonText}>{t('subscription.restorePurchases')}</Text>
           )}
@@ -126,7 +127,7 @@ export default function SubscriptionScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
+    backgroundColor: colors.background,
   },
   content: {
     flex: 1,
@@ -136,12 +137,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
-    color: '#333',
+    color: colors.textPrimary,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 15,
-    color: '#666',
+    color: colors.textMuted,
     textAlign: 'center',
     marginTop: 8,
     marginBottom: 32,
@@ -151,20 +152,20 @@ const styles = StyleSheet.create({
   },
   activeText: {
     fontSize: 16,
-    color: '#2e7d32',
+    color: colors.success,
     textAlign: 'center',
     marginTop: 24,
   },
   errorText: {
     fontSize: 15,
-    color: '#999',
+    color: colors.textMuted,
     textAlign: 'center',
     marginTop: 24,
   },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
     borderRadius: 10,
     paddingVertical: 20,
     alignItems: 'center',
@@ -173,12 +174,12 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
   },
   cardPrice: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#2196F3',
+    color: colors.primary,
     marginTop: 8,
   },
   button: {
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   primaryButton: {
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
   },
   primaryButtonText: {
     color: '#fff',
@@ -200,12 +201,12 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   secondaryButton: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#2196F3',
+    borderColor: colors.primary,
   },
   secondaryButtonText: {
-    color: '#2196F3',
+    color: colors.primary,
     fontSize: 16,
     fontWeight: '600',
   },

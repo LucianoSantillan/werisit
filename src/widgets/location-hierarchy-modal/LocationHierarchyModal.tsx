@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { StoredSpace } from '../../features/spaces/spacesStore';
+import { colors } from '../../shared/theme/colors';
 
 interface LocationLevel {
   space: StoredSpace;
@@ -131,7 +132,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContainer: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 16,
     width: '90%',
     height: '85%',
@@ -143,13 +144,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e0e0e0',
-    backgroundColor: '#f8f8f8',
+    borderBottomColor: colors.border,
+    backgroundColor: colors.background,
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     flex: 1,
     paddingRight: 8,
   },
@@ -157,18 +158,18 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
   },
   closeButtonText: {
     fontSize: 20,
-    color: '#666',
+    color: colors.textMuted,
     fontWeight: 'bold',
   },
   scrollView: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.surface,
   },
   scrollContent: {
     padding: 16,
@@ -180,20 +181,20 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#999',
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
   locationLevel: {
-    backgroundColor: '#f9f9f9',
+    backgroundColor: colors.background,
     borderRadius: 12,
     padding: 16,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: colors.border,
   },
   locationLevelFinal: {
-    backgroundColor: '#E3F2FD',
-    borderColor: '#2196F3',
+    backgroundColor: colors.primaryLight,
+    borderColor: colors.primary,
     borderWidth: 2,
   },
   levelHeader: {
@@ -205,12 +206,12 @@ const styles = StyleSheet.create({
   levelNumber: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#666',
+    color: colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   finalBadge: {
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
@@ -225,18 +226,18 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 12,
     alignSelf: 'center',
-    backgroundColor: '#e0e0e0',
+    backgroundColor: colors.border,
   },
   placeholderContainer: {
     height: 200,
     borderRadius: 8,
     marginBottom: 12,
     alignSelf: 'center',
-    backgroundColor: '#f0f0f0',
+    backgroundColor: colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#e0e0e0',
+    borderColor: colors.border,
     borderStyle: 'dashed',
   },
   placeholderIcon: {
@@ -246,7 +247,7 @@ const styles = StyleSheet.create({
   },
   placeholderText: {
     fontSize: 14,
-    color: '#999',
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
   locationInfo: {
@@ -255,17 +256,17 @@ const styles = StyleSheet.create({
   locationName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: 4,
   },
   locationNameFinal: {
     fontSize: 18,
-    color: '#2196F3',
+    color: colors.primary,
   },
   locationId: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     fontStyle: 'italic',
   },
   arrowContainer: {
@@ -274,11 +275,11 @@ const styles = StyleSheet.create({
   },
   arrowIcon: {
     fontSize: 24,
-    color: '#2196F3',
+    color: colors.primary,
   },
   arrowText: {
     fontSize: 12,
-    color: '#666',
+    color: colors.textMuted,
     marginTop: 4,
   },
 });

@@ -1,11 +1,12 @@
 import { StyleSheet } from 'react-native';
+import { colors } from '../../shared/theme/colors';
 
 export const styles = StyleSheet.create({
   trigger: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -22,7 +23,7 @@ export const styles = StyleSheet.create({
   sidebar: {
     width: 280,
     height: '100%',
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
   },
   sidebarContent: {
     paddingTop: 60,
@@ -35,7 +36,7 @@ export const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#2196F3',
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 16,
@@ -48,18 +49,18 @@ export const styles = StyleSheet.create({
   displayName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: colors.textPrimary,
     marginBottom: 4,
   },
   email: {
     fontSize: 14,
-    color: '#666',
+    color: colors.textMuted,
     marginBottom: 32,
   },
   languageLabel: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#999',
+    color: colors.textMuted,
     textTransform: 'uppercase',
     marginBottom: 8,
   },
@@ -73,18 +74,18 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#ddd',
+    borderColor: colors.border,
   },
   languageOptionActive: {
-    borderColor: '#2196F3',
-    backgroundColor: '#e3f2fd',
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
   },
   languageOptionText: {
     fontSize: 14,
-    color: '#333',
+    color: colors.textPrimary,
   },
   languageOptionTextActive: {
-    color: '#2196F3',
+    color: colors.primary,
     fontWeight: '600',
   },
   signOutButton: {
@@ -92,12 +93,12 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#ff4444',
+    borderColor: colors.danger,
     alignItems: 'center',
   },
   signOutButtonText: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#ff4444',
+    color: colors.danger,
   },
 });
