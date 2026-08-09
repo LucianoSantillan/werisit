@@ -71,7 +71,6 @@ function calculateTriggerTime(deletableDate: Date): Date | null {
 
   // If trigger time is in the past, don't schedule
   if (trigger <= now) {
-    console.log('Trigger time is in the past, not scheduling notification');
     return null;
   }
 
@@ -146,7 +145,6 @@ export async function cancelItemNotification(itemId: string): Promise<void> {
     if (notificationId) {
       await Notifications.cancelScheduledNotificationAsync(notificationId);
       await removeNotificationId(itemId);
-      console.log(`Cancelled notification ${notificationId} for item ${itemId}`);
     }
   } catch (error) {
     logNotificationError(error, 'cancel', {
@@ -228,9 +226,7 @@ async function removeNotificationId(itemId: string): Promise<void> {
  */
 export async function getAllScheduledNotifications() {
   try {
-    const notifications = await Notifications.getAllScheduledNotificationsAsync();
-    console.log('Scheduled notifications:', notifications);
-    return notifications;
+    return await Notifications.getAllScheduledNotificationsAsync();
   } catch (error) {
     logNotificationError(error, 'schedule', {
       context: { operation: 'get all scheduled' },

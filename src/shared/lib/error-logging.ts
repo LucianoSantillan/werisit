@@ -167,35 +167,3 @@ export function logFormError(
   });
 }
 
-/**
- * Log image information (dimensions and size) to Sentry
- * Useful for monitoring if images are too large
- * Does NOT send the actual image data, only metadata
- */
-export function logImageInfo(
-  operation: 'compressed' | 'original',
-  imageInfo: {
-    width: number;
-    height: number;
-    sizeKB?: number;
-    uri?: string;
-  }
-): void {
-  Sentry.captureMessage(`Image ${operation}`, {
-    level: 'info',
-    contexts: {
-      image: {
-        width: imageInfo.width,
-        height: imageInfo.height,
-        sizeKB: imageInfo.sizeKB,
-        // Don't send actual URI to avoid sending image data
-        hasUri: !!imageInfo.uri,
-      },
-    },
-    tags: {
-      feature: 'image',
-      operation,
-    },
-  });
-}
-

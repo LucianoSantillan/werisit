@@ -173,8 +173,6 @@ function uploadSpaceImages(spaceId: string) {
   }
   if (toUpload.length === 0) return;
 
-  console.log('[spacesStore] Uploading', toUpload.length, 'images for space:', spaceId);
-
   Promise.all(
     toUpload.map(async ({ field, img }) => {
       try {
@@ -221,8 +219,6 @@ function downloadRemoteSpaceImages(spaceId: string) {
     toDownload.push({ field: 'statusImage', img: space.statusImage });
   }
   if (toDownload.length === 0) return;
-
-  console.log('[spacesStore] Downloading', toDownload.length, 'remote images for space:', spaceId);
 
   for (const { field, img } of toDownload) {
     imageStorage.downloadImageToLocal(img.downloadUrl!).then((localUri) => {

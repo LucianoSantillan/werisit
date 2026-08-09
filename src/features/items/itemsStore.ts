@@ -124,8 +124,6 @@ export function applyRemoteItemChanges(changes: RemoteChange<StoredItem>[]) {
     const needsDownload = item.images.filter(img => img.downloadUrl && !localImageExists(img.localUri));
     if (needsDownload.length === 0) return;
 
-    console.log('[itemsStore] Downloading', needsDownload.length, 'remote images for item:', itemId);
-
     for (const img of needsDownload) {
       imageStorage.downloadImageToLocal(img.downloadUrl!).then((localUri) => {
         // Re-read and update only the localUri
@@ -187,8 +185,6 @@ function uploadItemImages(itemId: string) {
 
   const pendingImages = item.images.filter(img => !img.downloadUrl && img.localUri);
   if (pendingImages.length === 0) return;
-
-  console.log('[itemsStore] Uploading', pendingImages.length, 'images for item:', itemId);
 
   Promise.all(
     pendingImages.map(async (img) => {

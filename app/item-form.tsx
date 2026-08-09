@@ -90,11 +90,8 @@ export default function ItemFormScreen() {
 
     try {
       setIsAnalyzingImage(true);
-      console.log('Starting AI analysis with extra info:', extraInfo);
 
       const result = await analyzeImageForItem(imageUrl, extraInfo);
-
-      console.log('AI analysis complete:', result);
 
       // Pre-fill the form with AI suggestions
       setName(result.name);
@@ -162,8 +159,6 @@ export default function ItemFormScreen() {
   const FREE_TIER_ITEM_LIMIT = 30;
 
   const saveItem = async () => {
-    console.log('[saveItem] Starting save with state:', { name, description, imageUrl, tags, tagsLength: tags.length, deletableDate });
-
     if (!isEditMode && !isEntitled) {
       const activeItemCount = itemsStoreHelpers.getAllItems().filter((item) => !item.deletedAt).length;
       if (activeItemCount >= FREE_TIER_ITEM_LIMIT) {
@@ -190,8 +185,6 @@ export default function ItemFormScreen() {
       deletableDate: parsedDate,
       quantity,
     };
-
-    console.log('[saveItem] Validating item with params:', itemParams);
 
     const validationResult = await Item.validate(itemParams);
 
@@ -223,10 +216,7 @@ export default function ItemFormScreen() {
         itemsStoreHelpers.updateItem(params.itemId, updates);
       } else {
         // Create new item
-        console.log('[saveItem] Creating item with params:', itemParams);
         const item = await Item.create(itemParams);
-
-        console.log('[saveItem] Item created:', item.toJSON());
 
         const itemJson = item.toJSON();
         const itemToSave = {
@@ -240,8 +230,6 @@ export default function ItemFormScreen() {
           createdAt: new Date().toISOString(),
           deletableDate: parsedDate?.toISOString(),
         };
-
-        console.log('[saveItem] Saving item to store:', itemToSave);
 
         // Save to Legend store (offline-first local storage)
         itemsStoreHelpers.addItem(itemToSave);

@@ -81,3 +81,14 @@ export function isAlreadyActiveError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
   return /already\s*(active|purchased|subscribed)/i.test(message);
 }
+
+/** True when the user dismissed the purchase/restore flow rather than a real failure. */
+export function isUserCancelledError(error: unknown): boolean {
+  if (error && typeof error === 'object' && 'userCancelled' in error) {
+    return Boolean((error as { userCancelled?: boolean }).userCancelled);
+  }
+  if (error && typeof error === 'object' && 'code' in error) {
+    return (error as { code?: unknown }).code === PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR;
+  }
+  return false;
+}

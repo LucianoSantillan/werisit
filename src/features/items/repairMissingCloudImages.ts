@@ -37,8 +37,6 @@ export async function repairMissingCloudImages(householdId: string): Promise<voi
     if (missing.length === 0) continue;
 
     try {
-      console.log(`[repairMissingCloudImages] Item "${item.name}" (${item.id}): uploading ${missing.length} image(s)`);
-
       const results = await Promise.all(
         missing.map(async (img) => {
           try {
@@ -71,7 +69,6 @@ export async function repairMissingCloudImages(householdId: string): Promise<voi
       });
 
       totalFixed += uploaded.length;
-      console.log(`[repairMissingCloudImages] Fixed ${uploaded.length} image(s) for item "${item.name}"`);
     } catch (error) {
       console.error(`[repairMissingCloudImages] Skipping item "${item.name}" (${item.id}) due to error:`, error);
     }

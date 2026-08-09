@@ -35,11 +35,6 @@ if (valid) {
     environment: __DEV__ ? 'development' : 'production',
     debug: __DEV__, // Verbose transport logs only in dev; release still sends all events
   });
-  Sentry.captureMessage('Sentry initialized', { level: 'info' });
-  Sentry.flush().catch(() => {});
-  if (__DEV__) {
-    console.log('[Sentry] Initialized. Events in Sentry → Discover (filter by level:info or message).');
-  }
 } else {
   const raw = typeof SENTRY_DSN === 'string' ? SENTRY_DSN.trim() : String(SENTRY_DSN);
   console.warn(

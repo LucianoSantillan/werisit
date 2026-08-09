@@ -8,4 +8,5 @@ export {
   purchasePremium,
   restorePurchases,
   isAlreadyActiveError,
+  isUserCancelledError,
 } from './purchases';

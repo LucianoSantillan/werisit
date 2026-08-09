@@ -11,6 +11,7 @@ import {
   purchasePremium,
   restorePurchases,
   isAlreadyActiveError,
+  isUserCancelledError,
 } from '../src/features/subscription';
 import { log } from '../src/shared/lib/error-logging';
 import { functions } from '../src/shared/lib/firebase';
@@ -41,6 +42,9 @@ export default function SubscriptionScreen() {
       Alert.alert(t('subscription.successTitle'), t('subscription.subscriptionActiveMessage'));
       router.back();
     } catch (error) {
+      if (isUserCancelledError(error)) {
+        return;
+      }
       if (isAlreadyActiveError(error)) {
         try {
           await reconcileSubscriptionFn();
@@ -69,6 +73,9 @@ export default function SubscriptionScreen() {
       }
       Alert.alert(t('subscription.restoredTitle'), t('subscription.purchasesRestoredMessage'));
     } catch (error) {
+      if (isUserCancelledError(error)) {
+        return;
+      }
       log.error(error, 'Restore failed');
       Alert.alert(t('subscription.restoreFailedTitle'), error instanceof Error ? error.message : t('subscription.tryAgainMessage'));
     } finally {

@@ -4,7 +4,7 @@ import {
   signOut as firebaseSignOut,
   onAuthStateChanged as firebaseOnAuthStateChanged,
 } from 'firebase/auth';
-import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import { log } from '../../shared/lib/error-logging';
 import { auth } from '../../shared/lib/firebase';
 import { itemsStoreHelpers } from '../items/itemsStore';
@@ -41,12 +41,14 @@ export const authService = {
       const result = await signInWithCredential(auth, credential);
       return toAuthUser(result.user);
     } catch (error) {
-      log.error(error, 'Google Sign-In failure', {
-        extra: {
-          code: (error as { code?: string })?.code,
-          message: (error as Error)?.message,
-        },
-      });
+      if ((error as { code?: string })?.code !== statusCodes.SIGN_IN_CANCELLED) {
+        log.error(error, 'Google Sign-In failure', {
+          extra: {
+            code: (error as { code?: string })?.code,
+            message: (error as Error)?.message,
+          },
+        });
+      }
       throw error;
     }
   },

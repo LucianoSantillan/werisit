@@ -5,7 +5,6 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import React, { Component, useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
-import * as Sentry from '@sentry/react-native';
 import { useTranslation } from 'react-i18next';
 import { setUUIDGenerator } from '../src/entities';
 import { requestNotificationPermissions } from '../src/features/notifications';
@@ -131,12 +130,6 @@ export default function RootLayout() {
 
   useEffect(() => {
     initI18n().finally(() => setI18nReady(true));
-  }, []);
-
-  useEffect(() => {
-    Sentry.captureMessage('App started', { level: 'info' });
-    // Flush so the event is sent immediately (helps confirm Sentry is receiving)
-    Sentry.flush().catch(() => {});
   }, []);
 
   useEffect(() => {

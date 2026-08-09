@@ -2,7 +2,7 @@ import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { Directory, File, Paths } from 'expo-file-system';
-import { logImageError, logImageInfo } from './error-logging';
+import { logImageError } from './error-logging';
 import { logger } from '../../shared/lib/file-logger';
 
 /**
@@ -12,8 +12,6 @@ import { logger } from '../../shared/lib/file-logger';
  */
 export const compressImage = async (uri: string): Promise<string> => {
   try {
-    console.log('[compressImage] Original image URI:', uri);
-
     // Resize to 512px to save storage and reduce AI costs
     const result = await ImageManipulator.manipulateAsync(
       uri,
@@ -23,12 +21,6 @@ export const compressImage = async (uri: string): Promise<string> => {
         compress: 0.7,
       }
     );
-
-    console.log('[compressImage] Compressed image (temp):', {
-      uri: result.uri,
-      width: result.width,
-      height: result.height,
-    });
 
     // Copy to permanent storage to survive app rebuilds
     // Paths.document persists across app rebuilds and is private to the app
@@ -45,21 +37,7 @@ export const compressImage = async (uri: string): Promise<string> => {
     const permanentFile = new File(imagesDir, filename);
     tempFile.copy(permanentFile);
 
-    const permanentUri = permanentFile.uri;
-    console.log('[compressImage] Saved to permanent storage:', permanentUri);
-
-    // Get file size and log image info to Sentry (monitoring if images are too big)
-    const fileSize = permanentFile.size; // in bytes
-    const sizeKB = Math.round(fileSize / 1024);
-
-    logImageInfo('compressed', {
-      width: result.width,
-      height: result.height,
-      sizeKB,
-      uri: permanentUri,
-    });
-
-    return permanentUri;
+    return permanentFile.uri;
   } catch (error) {
     logger.error('Image compression failed', { error, originalUri: uri });
     logImageError(error, 'compress', {
@@ -186,21 +164,12 @@ export const deleteImageFile = async (imageUri: string): Promise<void> => {
   try {
     if (!imageUri) return;
 
-    console.log('[deleteImageFile] Deleting image:', imageUri);
-
     const imageFile = new File(imageUri);
 
     // Only delete if it's in our app's document directory (check with uri string)
     // Don't delete external images or images from other sources
-    if (imageUri.includes(Paths.document.uri)) {
-      if (imageFile.exists) {
-        imageFile.delete();
-        console.log('[deleteImageFile] Image deleted successfully');
-      } else {
-        console.log('[deleteImageFile] Image file does not exist');
-      }
-    } else {
-      console.log('[deleteImageFile] Skipping deletion - not in app storage');
+    if (imageUri.includes(Paths.document.uri) && imageFile.exists) {
+      imageFile.delete();
     }
   } catch (error) {
     logger.error('Failed to delete image file', { error, imageUri });
@@ -218,8 +187,6 @@ export const deleteImageFile = async (imageUri: string): Promise<void> => {
 export const deleteImageFiles = async (imageUris: string[]): Promise<void> => {
   try {
     if (!imageUris || imageUris.length === 0) return;
-
-    console.log('[deleteImageFiles] Deleting', imageUris.length, 'images');
 
     await Promise.all(imageUris.map(uri => deleteImageFile(uri)));
   } catch (error) {
