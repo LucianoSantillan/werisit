@@ -109,7 +109,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   // Handle AI search
   const handleAISearch = useCallback(async () => {
     if (!searchQuery.trim() || isAISearching) return;
-    console.log('[handleAISearch] gate check', { isEntitled });
     if (!isEntitled) {
       Alert.alert(
         t('itemForm.subscriptionRequiredTitle'),
@@ -129,19 +128,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         name: item.name,
         tags: item.tags || [],
       }));
-      const { ids, totalTokens, prompt } = await searchItemsWithAI(searchQuery, searchableItems);
+      const { ids } = await searchItemsWithAI(searchQuery, searchableItems);
       setAiMatchedIds(ids);
-      Alert.alert(
-        t('spacesItemsList.aiSearchTitle'),
-        t('spacesItemsList.aiSearchResultMessage', { count: ids.length, tokens: totalTokens }),
-        [
-          {
-            text: t('spacesItemsList.viewPromptAction'),
-            onPress: () => Alert.alert(t('spacesItemsList.promptSentTitle'), prompt),
-          },
-          { text: t('common.ok') },
-        ]
-      );
     } catch (error) {
       Alert.alert(
         t('spacesItemsList.aiSearchErrorTitle'),
