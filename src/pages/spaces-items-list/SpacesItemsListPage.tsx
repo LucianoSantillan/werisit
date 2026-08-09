@@ -107,7 +107,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   // Handle AI search
   const handleAISearch = useCallback(async () => {
     if (!searchQuery.trim() || isAISearching) return;
-    console.log('[handleAISearch] gate check', { isEntitled });
     if (!isEntitled) {
       Alert.alert(
         'Subscription required',
@@ -127,19 +126,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         name: item.name,
         tags: item.tags || [],
       }));
-      const { ids, totalTokens, prompt } = await searchItemsWithAI(searchQuery, searchableItems);
+      const { ids } = await searchItemsWithAI(searchQuery, searchableItems);
       setAiMatchedIds(ids);
-      Alert.alert(
-        'AI Search',
-        `Found ${ids.length} item(s).\nTokens used: ${totalTokens}`,
-        [
-          {
-            text: 'View Prompt',
-            onPress: () => Alert.alert('Prompt Sent to OpenAI', prompt),
-          },
-          { text: 'OK' },
-        ]
-      );
     } catch (error) {
       Alert.alert(
         'AI Search Error',
