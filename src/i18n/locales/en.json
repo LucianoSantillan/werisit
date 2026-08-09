@@ -56,6 +56,9 @@
   "subscription": {
     "screenTitle": "Premium",
     "subtitle": "Unlock AI search and image analysis",
+    "premiumPlanName": "Premium plan",
+    "featureAiSearch": "AI-powered search",
+    "featureImageAnalysis": "Automatic image analysis",
     "alreadySubscribed": "You're already subscribed.",
     "subscribe": "Subscribe",
     "noSubscriptionAvailable": "No subscription available right now.",

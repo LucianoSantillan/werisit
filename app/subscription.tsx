@@ -89,8 +89,12 @@ export default function SubscriptionScreen() {
         ) : pkg ? (
           <>
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>{pkg.product.title}</Text>
+              <Text style={styles.cardTitle}>{t('subscription.premiumPlanName')}</Text>
               <Text style={styles.cardPrice}>{pkg.product.priceString}</Text>
+              <View style={styles.featureList}>
+                <Text style={styles.featureItem}>✓ {t('subscription.featureAiSearch')}</Text>
+                <Text style={styles.featureItem}>✓ {t('subscription.featureImageAnalysis')}</Text>
+              </View>
             </View>
             <TouchableOpacity
               style={[styles.button, styles.primaryButton, purchasing && styles.buttonDisabled]}
@@ -108,15 +112,11 @@ export default function SubscriptionScreen() {
           <Text style={styles.errorText}>{t('subscription.noSubscriptionAvailable')}</Text>
         )}
 
-        <TouchableOpacity
-          style={[styles.button, styles.secondaryButton, restoring && styles.buttonDisabled]}
-          onPress={handleRestore}
-          disabled={restoring}
-        >
+        <TouchableOpacity onPress={handleRestore} disabled={restoring} style={styles.restoreLink}>
           {restoring ? (
-            <ActivityIndicator color={colors.primary} />
+            <ActivityIndicator size="small" color={colors.textMuted} />
           ) : (
-            <Text style={styles.secondaryButtonText}>{t('subscription.restorePurchases')}</Text>
+            <Text style={styles.restoreLinkText}>{t('subscription.restorePurchases')}</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -166,10 +166,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
-    paddingVertical: 20,
+    borderRadius: 16,
+    paddingVertical: 24,
+    paddingHorizontal: 20,
     alignItems: 'center',
-    marginBottom: 20,
+    marginBottom: 24,
+    shadowColor: colors.textPrimary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.06,
+    shadowRadius: 12,
+    elevation: 2,
   },
   cardTitle: {
     fontSize: 18,
@@ -177,13 +183,22 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   cardPrice: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: '700',
     color: colors.primary,
     marginTop: 8,
   },
+  featureList: {
+    marginTop: 16,
+    alignSelf: 'stretch',
+    gap: 8,
+  },
+  featureItem: {
+    fontSize: 14,
+    color: colors.textMuted,
+  },
   button: {
-    borderRadius: 10,
+    borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
@@ -200,14 +215,15 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-  secondaryButton: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.primary,
+  restoreLink: {
+    marginTop: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
   },
-  secondaryButtonText: {
-    color: colors.primary,
-    fontSize: 16,
-    fontWeight: '600',
+  restoreLinkText: {
+    color: colors.textMuted,
+    fontSize: 13,
+    textDecorationLine: 'underline',
   },
 });

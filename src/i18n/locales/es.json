@@ -56,6 +56,9 @@
   "subscription": {
     "screenTitle": "Premium",
     "subtitle": "Desbloquea la búsqueda con IA y el análisis de imágenes",
+    "premiumPlanName": "Plan Premium",
+    "featureAiSearch": "Búsqueda con IA",
+    "featureImageAnalysis": "Análisis automático de imágenes",
     "alreadySubscribed": "Ya tienes una suscripción activa.",
     "subscribe": "Suscribirse",
     "noSubscriptionAvailable": "No hay suscripciones disponibles en este momento.",
