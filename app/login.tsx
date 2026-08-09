@@ -38,33 +38,37 @@ export default function LoginScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.content}>
-        <View style={styles.logoBadge}>
-          <Image
-            source={require('../assets/icon.png')}
-            style={styles.logoImage}
-            resizeMode="cover"
-          />
+        <View style={styles.headerSection}>
+          <View style={styles.logoBadge}>
+            <Image
+              source={require('../assets/icon.png')}
+              style={styles.logoImage}
+              resizeMode="cover"
+            />
+          </View>
+
+          <Text style={styles.title}>{t('login.appName')}</Text>
+          <Text style={styles.tagline}>{t('login.tagline')}</Text>
         </View>
 
-        <Text style={styles.title}>{t('login.appName')}</Text>
-        <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
+        <View style={styles.footerSection}>
+          <TouchableOpacity
+            style={[styles.googleButton, loading && styles.googleButtonDisabled]}
+            onPress={handleGoogleSignIn}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color={colors.primary} />
+            ) : (
+              <>
+                <FontAwesome name="google" size={18} color={colors.googleBlue} style={styles.googleIcon} />
+                <Text style={styles.googleButtonText}>{t('login.signInWithGoogle')}</Text>
+              </>
+            )}
+          </TouchableOpacity>
 
-        <TouchableOpacity
-          style={[styles.googleButton, loading && styles.googleButtonDisabled]}
-          onPress={handleGoogleSignIn}
-          disabled={loading}
-        >
-          {loading ? (
-            <ActivityIndicator color={colors.primary} />
-          ) : (
-            <>
-              <FontAwesome name="google" size={18} color={colors.googleBlue} style={styles.googleIcon} />
-              <Text style={styles.googleButtonText}>{t('login.signInWithGoogle')}</Text>
-            </>
-          )}
-        </TouchableOpacity>
-
-        <View style={styles.accentDot} />
+          <View style={styles.accentDot} />
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -77,9 +81,19 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 32,
+    paddingVertical: 56,
+  },
+  headerSection: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  footerSection: {
+    width: '100%',
+    alignItems: 'center',
   },
   logoBadge: {
     width: 100,
@@ -107,10 +121,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     letterSpacing: 0.2,
   },
-  subtitle: {
+  tagline: {
     fontSize: 15,
     color: colors.textMuted,
-    marginBottom: 60,
     textAlign: 'center',
   },
   googleButton: {

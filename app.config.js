@@ -7,7 +7,7 @@ const projectRoot = __dirname;
 
 module.exports = {
   expo: {
-    name: IS_DEBUG ? 'mobile-debug' : 'mobile',
+    name: IS_DEBUG ? 'Werisit (Debug)' : 'Werisit',
     slug: 'mobile',
     version: '1.0.0',
     extra: {

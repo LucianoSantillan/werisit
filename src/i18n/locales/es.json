@@ -9,8 +9,8 @@
     "loading": "Cargando..."
   },
   "login": {
-    "appName": "Items Manager",
-    "subtitle": "Inicia sesión para comenzar",
+    "appName": "Werisit",
+    "tagline": "Organiza y encuentra todo lo que tienes, sin importar dónde lo guardes.",
     "signInWithGoogle": "Iniciar sesión con Google",
     "signInFailedTitle": "Error al iniciar sesión",
     "signInFailedMessage": "No se pudo iniciar sesión con Google. Inténtalo de nuevo."
@@ -202,7 +202,7 @@
     "leaveHouseholdMessage": "¿Estás seguro de que deseas abandonar \"{{name}}\"?",
     "leave": "Abandonar",
     "leaveErrorMessage": "No se pudo abandonar el hogar.",
-    "shareMessage": "¡Únete a mi hogar \"{{name}}\" en Items Manager! Usa el código de invitación: {{code}}",
+    "shareMessage": "¡Únete a mi hogar \"{{name}}\" en Werisit! Usa el código de invitación: {{code}}",
     "inviteCodeLabel": "Código de invitación",
     "share": "Compartir",
     "newCode": "Nuevo código",
