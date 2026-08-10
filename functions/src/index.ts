@@ -32,7 +32,7 @@ function currentYearMonth(): string {
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-async function requireEntitled(uid: string): Promise<void> {
+export async function requireEntitled(uid: string): Promise<void> {
   const db = getFirestore();
   const snap = await db.doc(`users/${uid}`).get();
   const status = snap.exists ? snap.data()?.status : 'free';
@@ -49,7 +49,7 @@ async function requireEntitled(uid: string): Promise<void> {
   }
 }
 
-async function checkAndIncrementQuota(uid: string, field: string, limit: number): Promise<void> {
+export async function checkAndIncrementQuota(uid: string, field: string, limit: number): Promise<void> {
   const db = getFirestore();
   const usageRef = db.doc(`users/${uid}/aiUsage/${currentYearMonth()}`);
 
@@ -233,7 +233,7 @@ export const searchItemsAI = onCall(
     const validItemIds = new Set(items.map((item) => item.id));
     const validIds = ids.filter((id) => validItemIds.has(id));
 
-    return { ids: validIds, totalTokens, prompt };
+    return { ids: validIds, totalTokens };
   }
 );
 
