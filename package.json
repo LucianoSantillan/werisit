@@ -28,6 +28,7 @@
     "test:e2e:skip-build": "./run-tests.sh --skip-build",
     "lint": "eslint src --ext .ts,.tsx",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "test:rules": "firebase emulators:exec --only firestore,storage \"jest --config jest.rules.config.js\"",
     "logs:pull": "adb exec-out run-as com.anonymous.mobile.debug cat files/logs/app.log > debug-logs.log",
     "logs:view": "adb exec-out run-as com.anonymous.mobile.debug cat files/logs/app.log",
     "logs:clear": "adb shell run-as com.anonymous.mobile.debug rm -rf files/logs/*.log",
@@ -67,6 +68,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.28.5",
+    "@firebase/rules-unit-testing": "^5.0.1",
     "@testing-library/jest-native": "^5.4.3",
     "@testing-library/react-native": "^13.3.3",
     "@types/jest": "^30.0.0",
