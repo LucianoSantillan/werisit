@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+# ======== graphify START ========
+graphify update . || true
+# ======== graphify END ========
