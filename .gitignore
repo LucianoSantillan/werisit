@@ -31,6 +31,9 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 firebase-debug.log
+firestore-debug.log
+storage-debug.log
+ui-debug.log
 
 # macOS
 .DS_Store
@@ -53,5 +56,8 @@ firebase-debug.log
 
 # reports (local only)
 /reports/
+
+# machine-local error notes (see CLAUDE.md)
+/common-errors/
 
 .atl/
