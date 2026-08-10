@@ -12,7 +12,6 @@ interface SearchableItem {
 export interface AISearchResult {
   ids: string[];
   totalTokens: number;
-  prompt: string;
 }
 
 const searchItemsAIFn = httpsCallable<
