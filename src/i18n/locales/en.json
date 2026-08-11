@@ -210,6 +210,14 @@
     "you": "You",
     "owner": "owner"
   },
+  "imageOperations": {
+    "permissionRequiredTitle": "Permission Required",
+    "mediaLibraryPermissionMessage": "Permission to access camera roll is required!",
+    "cameraPermissionMessage": "Permission to access camera is required!",
+    "pickErrorTitle": "Something Went Wrong",
+    "pickImageErrorMessage": "Could not select the photo. Please try again.",
+    "takePhotoErrorMessage": "Could not take the photo. Please try again."
+  },
   "sidebar": {
     "signOut": "Sign out",
     "signOutConfirmTitle": "Sign out",

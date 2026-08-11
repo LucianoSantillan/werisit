@@ -210,6 +210,14 @@
     "you": "Tú",
     "owner": "propietario"
   },
+  "imageOperations": {
+    "permissionRequiredTitle": "Permiso requerido",
+    "mediaLibraryPermissionMessage": "Se requiere permiso para acceder a la galería.",
+    "cameraPermissionMessage": "Se requiere permiso para acceder a la cámara.",
+    "pickErrorTitle": "Algo salió mal",
+    "pickImageErrorMessage": "No se pudo seleccionar la foto. Inténtalo de nuevo.",
+    "takePhotoErrorMessage": "No se pudo tomar la foto. Inténtalo de nuevo."
+  },
   "sidebar": {
     "signOut": "Cerrar sesión",
     "signOutConfirmTitle": "Cerrar sesión",

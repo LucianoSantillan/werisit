@@ -4,6 +4,7 @@ import * as ImageManipulator from 'expo-image-manipulator';
 import { Directory, File, Paths } from 'expo-file-system';
 import { logImageError } from './error-logging';
 import { logger } from '../../shared/lib/file-logger';
+import i18n from '../../i18n';
 
 /**
  * Compress and resize image for storage and AI analysis
@@ -58,7 +59,10 @@ export const pickImageFromLibrary = async (): Promise<string | null> => {
 
     if (permissionResult.granted === false) {
       logger.warn('Media library permission denied');
-      Alert.alert('Permission Required', 'Permission to access camera roll is required!');
+      Alert.alert(
+        i18n.t('imageOperations.permissionRequiredTitle'),
+        i18n.t('imageOperations.mediaLibraryPermissionMessage')
+      );
       return null;
     }
 
@@ -78,6 +82,10 @@ export const pickImageFromLibrary = async (): Promise<string | null> => {
     return null;
   } catch (error) {
     logger.error('Failed to pick image from library', { error });
+    Alert.alert(
+      i18n.t('imageOperations.pickErrorTitle'),
+      i18n.t('imageOperations.pickImageErrorMessage')
+    );
     return null;
   }
 };
@@ -92,7 +100,10 @@ export const takePhotoWithCamera = async (): Promise<string | null> => {
 
     if (permissionResult.granted === false) {
       logger.warn('Camera permission denied');
-      Alert.alert('Permission Required', 'Permission to access camera is required!');
+      Alert.alert(
+        i18n.t('imageOperations.permissionRequiredTitle'),
+        i18n.t('imageOperations.cameraPermissionMessage')
+      );
       return null;
     }
 
@@ -111,6 +122,10 @@ export const takePhotoWithCamera = async (): Promise<string | null> => {
     return null;
   } catch (error) {
     logger.error('Failed to take photo with camera', { error });
+    Alert.alert(
+      i18n.t('imageOperations.pickErrorTitle'),
+      i18n.t('imageOperations.takePhotoErrorMessage')
+    );
     return null;
   }
 };
