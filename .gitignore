@@ -61,3 +61,6 @@ ui-debug.log
 /common-errors/
 
 .atl/
+
+# graphify graph output (regenerated locally, not tracked to keep PR diffs clean)
+graphify-out/
