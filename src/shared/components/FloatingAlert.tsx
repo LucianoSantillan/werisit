@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { colors } from '../theme/colors';
 
@@ -21,9 +21,12 @@ export function FloatingAlert({
 }: FloatingAlertProps) {
   const slideAnim = useRef(new Animated.Value(0)).current;
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [shouldRender, setShouldRender] = useState(visible);
 
   useEffect(() => {
     if (visible) {
+      setShouldRender(true);
+
       // Slide in animation
       Animated.spring(slideAnim, {
         toValue: 1,
@@ -48,7 +51,9 @@ export function FloatingAlert({
         toValue: 0,
         duration: 200,
         useNativeDriver: true,
-      }).start();
+      }).start(() => {
+        setShouldRender(false);
+      });
     }
   }, [visible, duration]);
 
@@ -58,6 +63,7 @@ export function FloatingAlert({
       duration: 200,
       useNativeDriver: true,
     }).start(() => {
+      setShouldRender(false);
       onDismiss();
     });
   };
@@ -70,7 +76,7 @@ export function FloatingAlert({
     handleDismiss();
   };
 
-  if (!visible && slideAnim._value === 0) {
+  if (!shouldRender) {
     return null;
   }
 

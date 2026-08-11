@@ -1,4 +1,5 @@
 import React from 'react';
+import { Image } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { LocationHierarchyModal } from '../LocationHierarchyModal';
 import { StoredSpace } from '../../../features/spaces/spacesStore';
@@ -114,7 +115,7 @@ describe('LocationHierarchyModal', () => {
       />
     );
 
-    const images = UNSAFE_getAllByType('Image');
+    const images = UNSAFE_getAllByType(Image);
     expect(images).toHaveLength(1);
     expect(images[0].props.source).toEqual({ uri: 'https://example.com/image.jpg' });
   });
