@@ -216,7 +216,9 @@
     "cameraPermissionMessage": "Permission to access camera is required!",
     "pickErrorTitle": "Something Went Wrong",
     "pickImageErrorMessage": "Could not select the photo. Please try again.",
-    "takePhotoErrorMessage": "Could not take the photo. Please try again."
+    "takePhotoErrorMessage": "Could not take the photo. Please try again.",
+    "compressionErrorTitle": "Image Not Optimized",
+    "compressionErrorMessage": "We couldn't optimize this photo, so it'll be saved at full size."
   },
   "sidebar": {
     "signOut": "Sign out",

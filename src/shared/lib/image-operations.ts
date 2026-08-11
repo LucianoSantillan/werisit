@@ -44,6 +44,10 @@ export const compressImage = async (uri: string): Promise<string> => {
     logImageError(error, 'compress', {
       context: { originalUri: uri },
     });
+    Alert.alert(
+      i18n.t('imageOperations.compressionErrorTitle'),
+      i18n.t('imageOperations.compressionErrorMessage')
+    );
     // If compression fails, return original URI
     return uri;
   }

@@ -216,7 +216,9 @@
     "cameraPermissionMessage": "Se requiere permiso para acceder a la cámara.",
     "pickErrorTitle": "Algo salió mal",
     "pickImageErrorMessage": "No se pudo seleccionar la foto. Inténtalo de nuevo.",
-    "takePhotoErrorMessage": "No se pudo tomar la foto. Inténtalo de nuevo."
+    "takePhotoErrorMessage": "No se pudo tomar la foto. Inténtalo de nuevo.",
+    "compressionErrorTitle": "Imagen no optimizada",
+    "compressionErrorMessage": "No se pudo optimizar esta foto, se guardará en su tamaño original."
   },
   "sidebar": {
     "signOut": "Cerrar sesión",
