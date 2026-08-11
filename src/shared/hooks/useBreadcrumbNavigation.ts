@@ -1,5 +1,6 @@
 import { useState, useImperativeHandle, useEffect } from 'react';
 import type { Ref } from 'react';
+import { BackHandler } from 'react-native';
 import { spacesStore$, type StoredSpace } from '../../features/spaces/spacesStore';
 
 interface Breadcrumb {
@@ -80,6 +81,21 @@ export const useBreadcrumbNavigation = ({
       }
     }
   }, [currentSpaceId]);
+
+  // Pop one breadcrumb level on Android hardware/gesture back instead of
+  // falling through to the default nav (which would exit the app, since
+  // entering a space never pushes a real navigation-stack screen)
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (breadcrumbs.length > 1) {
+        navigateToBreadcrumb(breadcrumbs.length - 2);
+        return true;
+      }
+      return false;
+    });
+
+    return () => subscription.remove();
+  }, [breadcrumbs]);
 
   // Expose navigation methods via ref
   useImperativeHandle(ref, () => ({
