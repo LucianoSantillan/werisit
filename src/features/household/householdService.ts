@@ -8,13 +8,18 @@ import {
   query,
   where,
   onSnapshot,
-  arrayUnion,
   arrayRemove,
 } from 'firebase/firestore';
-import { db, auth } from '../../shared/lib/firebase';
+import { httpsCallable } from 'firebase/functions';
+import { db, auth, functions } from '../../shared/lib/firebase';
 import type { Household, HouseholdService } from './types';
 
 const COLLECTION = 'households';
+
+const joinHouseholdByInviteCodeFn = httpsCallable<{ inviteCode: string }, Household>(
+  functions,
+  'joinHouseholdByInviteCode',
+);
 
 function generateInviteCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no ambiguous chars (0/O, 1/I)
@@ -48,29 +53,8 @@ export const householdService: HouseholdService = {
   },
 
   async joinHousehold(inviteCode: string): Promise<Household> {
-    const userId = getCurrentUserId();
-    const q = query(
-      collection(db, COLLECTION),
-      where('inviteCode', '==', inviteCode.toUpperCase().trim()),
-    );
-    const snapshot = await getDocs(q);
-
-    if (snapshot.empty) {
-      throw new Error('No household found with that invite code');
-    }
-
-    const householdDoc = snapshot.docs[0];
-    const household = householdDoc.data() as Household;
-
-    if (household.members.includes(userId)) {
-      return household;
-    }
-
-    await updateDoc(householdDoc.ref, {
-      members: arrayUnion(userId),
-    });
-
-    return { ...household, members: [...household.members, userId] };
+    const { data: household } = await joinHouseholdByInviteCodeFn({ inviteCode });
+    return household;
   },
 
   async leaveHousehold(householdId: string): Promise<void> {

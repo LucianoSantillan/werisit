@@ -168,45 +168,28 @@ describe('households/{householdId}/spaces', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// KNOWN, DEFERRED gaps (NOT bugs to "fix" here)
-//
-// These two Firestore rule gaps were identified during the production-
-// readiness audit and were explicitly deferred by the product owner to a
-// future household-feature milestone (the invite/join flow needs a real
-// redesign, not a quick rules patch). They are tracked in engram, project
-// "items_manager", topic_key "sdd/production-readiness-audit/explore",
-// observation #21 — do not duplicate that tracking elsewhere.
-//
-// They are captured here as `it.skip` (not a passing assertion, and not
-// silently omitted) so the gap stays visible in the test suite and doesn't
-// get "rediscovered" and re-triaged from scratch, without failing CI in the
-// meantime.
-// ---------------------------------------------------------------------------
-describe('KNOWN DEFERRED gaps (see engram items_manager #21)', () => {
-  it.skip(
-    'DEFERRED: denies a non-member from reading a household doc without knowing its inviteCode ' +
-      '(firestore.rules households/{householdId} `allow read: if request.auth != null`, ~line 57 — ' +
-      'any signed-in user can read any household doc today, including its inviteCode)',
-    async () => {
-      await seedHousehold('h1', ['alice']);
-      const bobDb = testEnv.authenticatedContext('bob').firestore();
-      await assertFails(bobDb.doc('households/h1').get());
-    }
-  );
+describe('households/{householdId} membership isolation', () => {
+  it('denies a non-member from reading a household doc', async () => {
+    await seedHousehold('h1', ['alice']);
+    const bobDb = testEnv.authenticatedContext('bob').firestore();
+    await assertFails(bobDb.doc('households/h1').get());
+  });
 
-  it.skip(
-    'DEFERRED: denies joining a household without presenting the correct inviteCode ' +
-      '(firestore.rules isJoin(), ~lines 13-22 — joining only checks that the household doc `id` is ' +
-      'known and that only `members` changed; it never compares a submitted inviteCode against ' +
-      'resource.data.inviteCode)',
-    async () => {
-      await seedHousehold('h1', ['alice']);
-      const bobDb = testEnv.authenticatedContext('bob').firestore();
-      // Bob knows the householdId (e.g. leaked/guessed) but not the real inviteCode.
-      await assertFails(
-        bobDb.doc('households/h1').update({ members: ['alice', 'bob'] })
-      );
-    }
-  );
+  it('allows a member to read their household doc', async () => {
+    await seedHousehold('h1', ['alice']);
+    const aliceDb = testEnv.authenticatedContext('alice').firestore();
+    await assertSucceeds(aliceDb.doc('households/h1').get());
+  });
+
+  it('denies joining a household directly via client write, even without the inviteCode check ' +
+    '(joining now happens exclusively through the joinHouseholdByInviteCode Cloud Function, ' +
+    'which uses the Admin SDK and bypasses these rules)', async () => {
+    await seedHousehold('h1', ['alice']);
+    const bobDb = testEnv.authenticatedContext('bob').firestore();
+    // Bob knows the householdId (e.g. leaked/guessed) but there's no client-side
+    // path to add himself to members anymore.
+    await assertFails(
+      bobDb.doc('households/h1').update({ members: ['alice', 'bob'] })
+    );
+  });
 });

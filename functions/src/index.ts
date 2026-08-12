@@ -331,6 +331,52 @@ function statusForEntitlement(entitlement: RevenueCatEntitlement | undefined): S
   return 'expired';
 }
 
+interface HouseholdData {
+  id: string;
+  name: string;
+  createdBy: string;
+  members: string[];
+  inviteCode: string;
+  createdAt: string;
+}
+
+export const joinHouseholdByInviteCode = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError('unauthenticated', 'Sign in required.');
+  }
+
+  const { inviteCode } = request.data as { inviteCode?: string };
+  if (!inviteCode || typeof inviteCode !== 'string') {
+    throw new HttpsError('invalid-argument', 'inviteCode is required.');
+  }
+
+  const normalizedCode = inviteCode.toUpperCase().trim();
+  const db = getFirestore();
+  const snapshot = await db
+    .collection('households')
+    .where('inviteCode', '==', normalizedCode)
+    .limit(1)
+    .get();
+
+  if (snapshot.empty) {
+    throw new HttpsError('not-found', 'No household found with that invite code.');
+  }
+
+  const householdRef = snapshot.docs[0].ref;
+  const uid = request.auth.uid;
+
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(householdRef);
+    const members = (snap.data()?.members ?? []) as string[];
+    if (!members.includes(uid)) {
+      tx.update(householdRef, { members: FieldValue.arrayUnion(uid) });
+    }
+  });
+
+  const finalSnap = await householdRef.get();
+  return finalSnap.data() as HouseholdData;
+});
+
 export const reconcileSubscription = onCall(
   { secrets: [revenueCatSecretKey] },
   async (request) => {
