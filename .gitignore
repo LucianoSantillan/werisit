@@ -57,9 +57,6 @@ ui-debug.log
 # reports (local only)
 /reports/
 
-# machine-local error notes (see CLAUDE.md)
-/common-errors/
-
 .atl/
 
 # graphify graph output (regenerated locally, not tracked to keep PR diffs clean)

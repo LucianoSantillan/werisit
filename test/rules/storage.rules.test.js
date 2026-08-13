@@ -7,7 +7,12 @@ const {
 } = require('@firebase/rules-unit-testing');
 const { ref, uploadBytes, getBytes } = require('firebase/storage');
 
-const PROJECT_ID = 'werisit-rules-test';
+// Must match the Firebase CLI's ambient default project (`.firebaserc`), not an
+// arbitrary test id: the Storage emulator's cross-service `firestore.get()`
+// calls in storage.rules always resolve against that ambient project, regardless
+// of the projectId passed to initializeTestEnvironment. Still fully local/emulator
+// — no real project data is touched.
+const PROJECT_ID = 'items-d4904';
 const FAKE_IMAGE = new Uint8Array([1, 2, 3, 4]);
 
 let testEnv;
@@ -20,6 +25,11 @@ beforeAll(async () => {
       host: '127.0.0.1',
       port: 9199,
     },
+    firestore: {
+      rules: fs.readFileSync(path.resolve(__dirname, '../../firestore.rules'), 'utf8'),
+      host: '127.0.0.1',
+      port: 8089,
+    },
   });
 });
 
@@ -29,10 +39,25 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await testEnv.clearStorage();
+  await testEnv.clearFirestore();
 });
+
+async function seedHousehold(householdId, members) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await context.firestore().doc(`households/${householdId}`).set({
+      id: householdId,
+      name: 'Home',
+      createdBy: members[0],
+      members,
+      inviteCode: 'ABC123',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    });
+  });
+}
 
 describe('households/{householdId}/images/{imageId}', () => {
   it('allows an authenticated user to upload an image', async () => {
+    await seedHousehold('h1', ['alice']);
     const aliceStorage = testEnv.authenticatedContext('alice').storage();
     await assertSucceeds(
       uploadBytes(ref(aliceStorage, 'households/h1/images/img1.jpg'), FAKE_IMAGE)
@@ -40,6 +65,7 @@ describe('households/{householdId}/images/{imageId}', () => {
   });
 
   it('allows an authenticated user to read an image', async () => {
+    await seedHousehold('h1', ['alice']);
     await testEnv.withSecurityRulesDisabled(async (context) => {
       await uploadBytes(ref(context.storage(), 'households/h1/images/img1.jpg'), FAKE_IMAGE);
     });
@@ -70,35 +96,29 @@ describe('paths outside households/{householdId}/images/{imageId}', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// KNOWN, DEFERRED gap (NOT a bug to "fix" here)
-//
-// storage.rules `households/{householdId}/images/{imageId}` only checks
-// `request.auth != null` — there is no household-membership check at all, so
-// any signed-in user can read or overwrite any other household's images.
-// This was identified during the production-readiness audit and explicitly
-// deferred by the product owner to a future household-feature milestone
-// (fixing it requires the Storage rules to look up Firestore household
-// membership, mirroring firestore.rules items/spaces — a real design change,
-// not a quick patch). Tracked in engram, project "items_manager",
-// topic_key "sdd/production-readiness-audit/explore", observation #21 — do
-// not duplicate that tracking elsewhere.
-//
-// Captured here as `it.skip` (not a passing assertion, and not silently
-// omitted) so the gap stays visible in the test suite without failing CI.
-// ---------------------------------------------------------------------------
-describe('KNOWN DEFERRED gap (see engram items_manager #21)', () => {
-  it.skip(
-    'DEFERRED: denies a non-member from reading or overwriting another household\'s images ' +
-      '(storage.rules households/{householdId}/images/{imageId}, ~lines 7-9 — ' +
-      '`allow read, write: if request.auth != null` has no membership check)',
-    async () => {
-      await testEnv.withSecurityRulesDisabled(async (context) => {
-        await uploadBytes(ref(context.storage(), 'households/h1/images/img1.jpg'), FAKE_IMAGE);
-      });
-      const bobStorage = testEnv.authenticatedContext('bob').storage();
-      await assertFails(getBytes(ref(bobStorage, 'households/h1/images/img1.jpg')));
-      await assertFails(uploadBytes(ref(bobStorage, 'households/h1/images/img1.jpg'), FAKE_IMAGE));
-    }
-  );
+describe('households/{householdId}/images/{imageId} membership isolation', () => {
+  beforeEach(async () => {
+    await seedHousehold('h1', ['alice']);
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await uploadBytes(ref(context.storage(), 'households/h1/images/img1.jpg'), FAKE_IMAGE);
+    });
+  });
+
+  it('denies a non-member from reading another household\'s image', async () => {
+    const bobStorage = testEnv.authenticatedContext('bob').storage();
+    await assertFails(getBytes(ref(bobStorage, 'households/h1/images/img1.jpg')));
+  });
+
+  it('denies a non-member from overwriting another household\'s image', async () => {
+    const bobStorage = testEnv.authenticatedContext('bob').storage();
+    await assertFails(uploadBytes(ref(bobStorage, 'households/h1/images/img1.jpg'), FAKE_IMAGE));
+  });
+
+  it('allows a member to read and overwrite their household\'s image', async () => {
+    const aliceStorage = testEnv.authenticatedContext('alice').storage();
+    await assertSucceeds(getBytes(ref(aliceStorage, 'households/h1/images/img1.jpg')));
+    await assertSucceeds(
+      uploadBytes(ref(aliceStorage, 'households/h1/images/img1.jpg'), FAKE_IMAGE)
+    );
+  });
 });
