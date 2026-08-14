@@ -27,6 +27,14 @@ jest.mock('../../../../shared/lib/file-logger', () => ({
   },
 }));
 
+// Mock the Firebase boundary — itemsStore transitively imports it, and initFirebase()
+// throws at import time without real env vars
+jest.mock('../../../../shared/lib/firebase', () => ({
+  db: {},
+  auth: {},
+  storage: {},
+}));
+
 // Mock SpaceCard
 jest.mock('../../../../widgets/space-card', () => ({
   SpaceCard: ({ space, parentPath }: any) => {

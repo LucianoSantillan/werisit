@@ -96,7 +96,7 @@
     "analyze": "Analyze"
   },
   "locationHierarchyModal": {
-    "titlePrefix": "Locatn: {{itemName}}",
+    "titlePrefix": "Location: {{itemName}}",
     "noLocationAssigned": "No location assigned",
     "levelLabel": "Level {{number}}",
     "finalLocationBadge": "Final Location",

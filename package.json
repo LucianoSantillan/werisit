@@ -23,6 +23,7 @@
     "android:release:prebuild-bundle": "node scripts/android-release-prebuild-bundle.js",
     "android:release:build-install": "node scripts/android-release-build.js && node scripts/android-release-install.js",
     "android:release:eas": "eas build --profile production --platform android",
+    "test": "jest --ci",
     "test:e2e": "./run-tests.sh",
     "test:e2e:single": "./run-tests.sh --test",
     "test:e2e:skip-build": "./run-tests.sh --skip-build",

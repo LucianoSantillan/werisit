@@ -10,11 +10,24 @@ jest.mock('../../../shared/lib/file-logger', () => ({
   },
 }));
 
-// Mock spacesStoreHelpers
+// Mock spacesStoreHelpers and spacesStore$ (read by useItemCount via quantity-hooks)
 jest.mock('../../../features/spaces/spacesStore', () => ({
   spacesStoreHelpers: {
     updateSpace: jest.fn(),
   },
+  spacesStore$: {
+    spaces: {
+      get: jest.fn(() => ({})),
+    },
+  },
+}));
+
+// Mock the Firebase boundary — itemsStore (via quantity-hooks) transitively imports it,
+// and initFirebase() throws at import time without real env vars
+jest.mock('../../../shared/lib/firebase', () => ({
+  db: {},
+  auth: {},
+  storage: {},
 }));
 
 describe('SpaceCard', () => {
