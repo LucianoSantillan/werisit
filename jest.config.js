@@ -3,7 +3,7 @@ module.exports = {
   rootDir: __dirname,
   resolver: '<rootDir>/jest-resolver.js',
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|@react-native-community|expo|@expo|expo-.*|@legendapp/state)/)',
+    'node_modules/(?!(react-native|@react-native|@react-native-community|@react-native-google-signin|expo|@expo|expo-.*|@legendapp/state|react-native-purchases|@revenuecat)/)',
   ],
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   moduleNameMapper: {
@@ -13,6 +13,7 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironment: 'node',
   testMatch: ['**/__tests__/**/*.test.[jt]s?(x)'],
+  testPathIgnorePatterns: ['[\\\\/]node_modules[\\\\/]', '[\\\\/]functions[\\\\/]'],
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
     '!src/**/*.d.ts',
