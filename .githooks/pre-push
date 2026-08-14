@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+# Blocks direct pushes to main. GitHub branch protection isn't available on
+# this private repo without upgrading to GitHub Pro, so this is enforced
+# locally instead. All changes to main must go through a PR.
+
+protected_branch='refs/heads/main'
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+	if [ "$remote_ref" = "$protected_branch" ]; then
+		echo "error: direct push to 'main' is blocked. Push a branch and open a PR instead." >&2
+		exit 1
+	fi
+done
+
+exit 0
