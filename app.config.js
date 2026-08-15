@@ -53,6 +53,15 @@ module.exports = {
       'expo-localization',
       './plugins/withReleaseSigning',
       './plugins/withPlayPublisher',
+      [
+        '@sentry/react-native/expo',
+        {
+          organization: 'luciano-gkz',
+          project: 'react-native',
+          url: 'https://de.sentry.io/', // org lives on EU data residency; default sentry.io would 401
+        },
+      ],
+      './plugins/withSentryNativeAutoInit',
     ],
   },
 };

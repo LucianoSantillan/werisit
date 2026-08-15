@@ -3,6 +3,11 @@ const { spawnSync } = require('child_process');
 
 const mobileRoot = path.resolve(__dirname, '..', '..');
 
+// .env is only read by react-native-dotenv for the JS bundle by default — load it
+// into process.env too so build-time vars (e.g. SENTRY_AUTH_TOKEN for sentry-cli
+// source-map upload) actually reach Gradle.
+require('dotenv').config({ path: path.join(mobileRoot, '.env') });
+
 /**
  * Run a Gradle task in apps/mobile/android (works on Unix and Windows).
  */
