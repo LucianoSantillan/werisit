@@ -13,4 +13,10 @@ while read -r local_ref local_sha remote_ref remote_sha; do
 	fi
 done
 
+echo "Running pre-push checks (lint, typecheck, unit tests)..."
+
+npm run lint || { echo "error: lint failed" >&2; exit 1; }
+npm run check-for-typescript-errors || { echo "error: typecheck failed" >&2; exit 1; }
+npm test || { echo "error: unit tests failed" >&2; exit 1; }
+
 exit 0
