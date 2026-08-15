@@ -10,10 +10,10 @@ const openaiApiKey = defineSecret('OPENAI_API_KEY');
 const revenueCatWebhookSecret = defineSecret('REVENUECAT_WEBHOOK_SECRET');
 const revenueCatSecretKey = defineSecret('REVENUECAT_SECRET_KEY');
 
-// Ceilings are intentionally generous placeholders for a personal-use app;
-// tune once real usage patterns are known.
-const MONTHLY_IMAGE_ANALYSIS_LIMIT = 200;
-const MONTHLY_SEARCH_LIMIT = 500;
+// Ceilings are cost-calibrated for the €0.99/mo subscription price: worst-case
+// OpenAI spend at these caps stays well under the store's net revenue share.
+const MONTHLY_IMAGE_ANALYSIS_LIMIT = 30;
+const MONTHLY_SEARCH_LIMIT = 30;
 
 interface AIImageAnalysisResult {
   name: string;
@@ -99,7 +99,7 @@ export const analyzeItemImage = onCall(
     await checkAndIncrementQuota(request.auth.uid, 'imageAnalysisCount', MONTHLY_IMAGE_ANALYSIS_LIMIT);
 
     const requestPayload = {
-      model: 'gpt-4o',
+      model: 'gpt-4o-mini',
       messages: [
         {
           role: 'user',
