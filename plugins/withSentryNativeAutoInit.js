@@ -28,10 +28,20 @@ function withSentryNativeAutoInit(config) {
   }
 
   return withAndroidManifest(config, (config) => {
+    // Declare xmlns:tools if it isn't already (needed for tools:replace below).
+    config.modResults.manifest.$['xmlns:tools'] = 'http://schemas.android.com/tools';
+
     const mainApplication = AndroidConfig.Manifest.getMainApplicationOrThrow(config.modResults);
 
     AndroidConfig.Manifest.addMetaDataItemToMainApplication(mainApplication, 'io.sentry.auto-init', 'true');
     AndroidConfig.Manifest.addMetaDataItemToMainApplication(mainApplication, 'io.sentry.dsn', dsn.trim());
+
+    // @sentry/react-native's own manifest ships io.sentry.auto-init=false, so the
+    // manifest merger needs to be told our value wins.
+    const autoInitItem = mainApplication['meta-data'].find(
+      (item) => item.$['android:name'] === 'io.sentry.auto-init'
+    );
+    autoInitItem.$['tools:replace'] = 'android:value';
 
     return config;
   });
