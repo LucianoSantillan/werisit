@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { View, TouchableOpacity, Text, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { observer } from '@legendapp/state/react';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
@@ -21,6 +21,7 @@ import { styles } from './SpacesItemsListPage.styles';
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const { t } = useTranslation();
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { showAlert, getQueuedAlert, clearQueuedAlert } = useAlert();
   const { isEntitled } = useSubscription();
   const navigationRef = useRef<NavigationSectionRef>(null);
@@ -256,7 +257,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       />
 
       {/* Floating Action Buttons */}
-      <View style={styles.floatingButtonContainer}>
+      <View style={[styles.floatingButtonContainer, { bottom: 20 + insets.bottom }]}>
         <TouchableOpacity
           style={styles.floatingButtonSpace}
           onPress={() => {
