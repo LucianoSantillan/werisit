@@ -13,6 +13,7 @@
     "android:debug:install": "node scripts/android-debug-install.js",
     "android:debug:prebuild-build-install": "node scripts/android-debug-prebuild-build-install.js",
     "android:debug:build-install": "node scripts/android-debug-build-install.js",
+    "android:check-prebuild-freshness": "node scripts/android-check-prebuild-freshness.js",
     "android:release": "node scripts/android-release-device.js",
     "android:release:device": "node scripts/android-release-device.js",
     "android:release:prebuild": "node scripts/android-release-prebuild.js",

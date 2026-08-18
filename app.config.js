@@ -53,6 +53,7 @@ module.exports = {
       'expo-localization',
       './plugins/withReleaseSigning',
       './plugins/withPlayPublisher',
+      './plugins/withGradleBuildCache',
       [
         '@sentry/react-native/expo',
         {
