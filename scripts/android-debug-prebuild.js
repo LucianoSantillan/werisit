@@ -2,6 +2,7 @@
 
 const { spawnSync } = require('child_process');
 const { mobileRoot } = require('./lib/run-gradle');
+const { saveFingerprint } = require('./lib/check-prebuild-freshness');
 
 const result = spawnSync(
   'npx',
@@ -14,4 +15,8 @@ const result = spawnSync(
   }
 );
 
-process.exit(result.status === null ? 1 : result.status);
+if (result.status !== 0) {
+  process.exit(result.status === null ? 1 : result.status);
+}
+
+saveFingerprint(mobileRoot).then(() => process.exit(0));
