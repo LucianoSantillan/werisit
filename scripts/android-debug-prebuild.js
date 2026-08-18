@@ -2,15 +2,16 @@
 
 const { spawnSync } = require('child_process');
 const { mobileRoot } = require('./lib/run-gradle');
-const { saveFingerprint, isAndroidTreeFresh } = require('./lib/check-prebuild-freshness');
+const { saveFingerprint, checkFreshness, describeStaleness, FRESH_LABEL } = require('./lib/check-prebuild-freshness');
 
 async function main() {
-  if (await isAndroidTreeFresh(mobileRoot)) {
-    console.log(
-      '\n✅ android/ is already in sync with app.config.js, plugins, native deps, and SENTRY_DSN — skipping prebuild.\n'
-    );
+  const status = await checkFreshness(mobileRoot);
+  if (status.fresh) {
+    console.log(`\n✅ Prebuild skipped — android/ is already in sync with ${FRESH_LABEL}.\n`);
     process.exit(0);
   }
+
+  console.log(`\n⚠️  Prebuild needed — ${describeStaleness(status)}\n   Running expo prebuild --clean...\n`);
 
   const result = spawnSync(
     'npx',
