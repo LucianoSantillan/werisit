@@ -37,7 +37,9 @@ export async function requestNotificationPermissions(): Promise<boolean> {
     }
 
     if (finalStatus !== 'granted') {
-      console.warn('Notification permissions not granted');
+      if (__DEV__) {
+        console.warn('Notification permissions not granted');
+      }
       return false;
     }
 
@@ -90,7 +92,9 @@ export async function scheduleItemExpirationNotification(
   try {
     const hasPermission = await requestNotificationPermissions();
     if (!hasPermission) {
-      console.warn('No notification permissions, skipping scheduling');
+      if (__DEV__) {
+        console.warn('No notification permissions, skipping scheduling');
+      }
       return null;
     }
 
@@ -129,7 +133,9 @@ export async function scheduleItemExpirationNotification(
     // Store notification ID
     await storeNotificationId(itemId, notificationId);
 
-    console.log(`Scheduled notification ${notificationId} for item ${itemId} at ${triggerTime.toISOString()}`);
+    if (__DEV__) {
+      console.log(`Scheduled notification ${notificationId} for item ${itemId} at ${triggerTime.toISOString()}`);
+    }
     return notificationId;
   } catch (error) {
     logNotificationError(error, 'schedule', {
@@ -163,7 +169,9 @@ export async function cancelAllNotifications(): Promise<void> {
   try {
     await Notifications.cancelAllScheduledNotificationsAsync();
     await AsyncStorage.removeItem(NOTIFICATION_IDS_KEY);
-    console.log('Cancelled all notifications');
+    if (__DEV__) {
+      console.log('Cancelled all notifications');
+    }
   } catch (error) {
     logNotificationError(error, 'cancel', {
       context: { operation: 'cancel all' },

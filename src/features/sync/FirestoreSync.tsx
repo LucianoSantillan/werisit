@@ -47,7 +47,9 @@ export function FirestoreSync() {
       applyRemoteSpaceChanges(changes);
     });
 
-    console.log('[FirestoreSync] Subscriptions active for household:', householdId);
+    if (__DEV__) {
+      console.log('[FirestoreSync] Subscriptions active for household:', householdId);
+    }
 
     // Cleanup on unmount or household change
     return () => {
