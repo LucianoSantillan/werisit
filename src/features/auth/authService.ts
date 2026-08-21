@@ -7,8 +7,8 @@ import {
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import { log } from '../../shared/lib/error-logging';
 import { auth } from '../../shared/lib/firebase';
-import { itemsStoreHelpers } from '../items/itemsStore';
-import { spacesStoreHelpers } from '../spaces/spacesStore';
+import { itemsStoreHelpers } from '../../entities/item/itemsStore';
+import { spacesStoreHelpers } from '../../entities/space/spacesStore';
 import type { AuthUser } from './types';
 
 function toAuthUser(firebaseUser: { uid: string; email: string | null; displayName: string | null }): AuthUser {

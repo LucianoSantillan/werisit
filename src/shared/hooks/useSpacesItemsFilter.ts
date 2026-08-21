@@ -1,5 +1,5 @@
-import { itemsStore$ } from '../../features/items/itemsStore';
-import { spacesStore$ } from '../../features/spaces/spacesStore';
+import { itemsStore$ } from '../../entities/item/itemsStore';
+import { spacesStore$ } from '../../entities/space/spacesStore';
 import { accentInsensitiveIncludes } from '../utils/stringUtils';
 
 interface UseSpacesItemsFilterParams {

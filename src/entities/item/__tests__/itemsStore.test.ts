@@ -1,4 +1,4 @@
-jest.mock('../../notifications', () => ({
+jest.mock('../../../features/notifications', () => ({
   scheduleItemExpirationNotification: jest.fn(),
   cancelItemNotification: jest.fn(),
 }));
@@ -23,7 +23,7 @@ jest.mock('../../../shared/lib/firestore-sync', () => ({
   },
 }));
 
-jest.mock('../../migration/types', () => ({
+jest.mock('../../utils/imageMigration', () => ({
   migrateItemImages: jest.fn((images) => images),
 }));
 

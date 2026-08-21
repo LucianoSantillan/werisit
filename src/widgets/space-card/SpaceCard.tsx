@@ -1,7 +1,7 @@
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
 import { observer } from '@legendapp/state/react';
 import { useTranslation } from 'react-i18next';
-import { StoredSpace } from '../../features/spaces/spacesStore';
+import { StoredSpace } from '../../entities/space/spacesStore';
 import { logger } from '../../shared/lib/file-logger';
 import { useEffect } from 'react';
 import { HighlightedText } from '../../shared/components/HighlightedText';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { StoredItem } from '../../features/items/itemsStore';
+import { StoredItem } from '../../entities/item/itemsStore';
 import { logger } from '../../shared/lib/file-logger';
 import { LocationHierarchyModal } from '../location-hierarchy-modal/LocationHierarchyModal';
 import { getLocationHierarchy } from '../../shared/lib/location-helpers';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
-import { itemsStoreHelpers, StoredItem } from '../../features/items/itemsStore';
+import { itemsStoreHelpers, StoredItem } from '../../entities/item/itemsStore';
 
 export interface UseItemActionsProps {
   onEdit: (item: StoredItem) => void;

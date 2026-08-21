@@ -1,7 +1,7 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Modal, TouchableOpacity, View, Text, StyleSheet, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { StoredItem, itemsStoreHelpers } from '../../features/items/itemsStore';
+import { StoredItem, itemsStoreHelpers } from '../../entities/item/itemsStore';
 import { colors } from '../../shared/theme/colors';
 
 export interface ItemActionsMenuRef {

@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useSpaceForm } from '../../../shared/hooks/useSpaceForm';
-import { spacesStoreHelpers, type StoredSpace } from '../../../features/spaces/spacesStore';
+import { spacesStoreHelpers, type StoredSpace } from '../../../entities/space/spacesStore';
 import { styles } from '../SpacesItemsListPage.styles';
 import { colors } from '../../../shared/theme/colors';
 

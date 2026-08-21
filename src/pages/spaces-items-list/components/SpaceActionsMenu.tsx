@@ -1,8 +1,8 @@
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Modal, TouchableOpacity, View, Text, StyleSheet, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { spacesStoreHelpers, StoredSpace } from '../../../features/spaces/spacesStore';
-import { itemsStoreHelpers, itemsStore$ } from '../../../features/items/itemsStore';
+import { spacesStoreHelpers, StoredSpace } from '../../../entities/space/spacesStore';
+import { itemsStoreHelpers, itemsStore$ } from '../../../entities/item/itemsStore';
 import { colors } from '../../../shared/theme/colors';
 
 export interface SpaceActionsMenuRef {

@@ -14,10 +14,10 @@
 import { useEffect } from 'react';
 import { useHousehold } from '../household';
 import { firestoreSync } from '../../shared/lib/firestore-sync';
-import type { StoredItem } from '../items/itemsStore';
-import type { StoredSpace } from '../spaces/spacesStore';
-import { setItemsHouseholdId, applyRemoteItemChanges } from '../items/itemsStore';
-import { setSpacesHouseholdId, applyRemoteSpaceChanges } from '../spaces/spacesStore';
+import type { StoredItem } from '../../entities/item/itemsStore';
+import type { StoredSpace } from '../../entities/space/spacesStore';
+import { setItemsHouseholdId, applyRemoteItemChanges } from '../../entities/item/itemsStore';
+import { setSpacesHouseholdId, applyRemoteSpaceChanges } from '../../entities/space/spacesStore';
 import { repairMissingCloudImages } from '../items/repairMissingCloudImages';
 
 export function FirestoreSync() {

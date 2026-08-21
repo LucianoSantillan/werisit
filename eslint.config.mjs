@@ -114,4 +114,17 @@ export default [
       'boundaries/element-types': 'off',
     },
   },
+  {
+    // Intentional, scoped exception: `itemsStore.ts` (entities/item) calls into
+    // `features/notifications` to schedule/cancel expo-notifications side effects
+    // tied to item expiration. Inverting control (store emits an event, a
+    // features-layer wrapper subscribes and calls notifications) was considered
+    // and rejected — it would change real call-site behavior, which is out of
+    // scope for this pure relocation refactor. This is the one irreducible
+    // entities -> features edge accepted for this change; do not add new files.
+    files: ['src/entities/item/itemsStore.ts'],
+    rules: {
+      'boundaries/element-types': 'off',
+    },
+  },
 ];

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { Space } from '../../entities';
-import { StoredSpace } from '../../features/spaces/spacesStore';
+import { StoredSpace } from '../../entities/space/spacesStore';
 import { createAndPersistSpace, updateAndPersistSpace } from '../../features/spaces/spacesPersistenceService';
 import { useImagePicker } from './useImagePicker';
 import { deleteImageFile } from '../lib/image-operations';

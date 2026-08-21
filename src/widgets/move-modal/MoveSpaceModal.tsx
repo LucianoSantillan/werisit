@@ -1,7 +1,7 @@
 import { JSX, useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { spacesStoreHelpers, StoredSpace, spacesStore$ } from '../../features/spaces/spacesStore';
+import { spacesStoreHelpers, StoredSpace, spacesStore$ } from '../../entities/space/spacesStore';
 import { styles } from './MoveItemModal.styles';
 
 export interface MoveSpaceModalProps {

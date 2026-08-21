@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from '@testing-library/react-native';
 import { SpaceCard } from '../SpaceCard';
-import type { StoredSpace } from '../../../features/spaces/spacesStore';
+import type { StoredSpace } from '../../../entities/space/spacesStore';
 
 // Mock the logger
 jest.mock('../../../shared/lib/file-logger', () => ({
@@ -11,7 +11,7 @@ jest.mock('../../../shared/lib/file-logger', () => ({
 }));
 
 // Mock spacesStoreHelpers and spacesStore$ (read by useItemCount via quantity-hooks)
-jest.mock('../../../features/spaces/spacesStore', () => ({
+jest.mock('../../../entities/space/spacesStore', () => ({
   spacesStoreHelpers: {
     updateSpace: jest.fn(),
   },

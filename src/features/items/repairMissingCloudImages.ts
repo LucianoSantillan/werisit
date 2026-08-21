@@ -8,10 +8,10 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { itemsStore$ } from './itemsStore';
+import { itemsStore$ } from '../../entities/item/itemsStore';
 import { imageStorage, localImageExists } from '../../shared/lib/firebase-image-storage';
 import { firestoreSync } from '../../shared/lib/firestore-sync';
-import type { StoredItem } from './itemsStore';
+import type { StoredItem } from '../../entities/item/itemsStore';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
 
 const REPAIR_DONE_KEY = 'repairMissingCloudImages_done';

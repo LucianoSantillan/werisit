@@ -1,9 +1,9 @@
 import { getLocationHierarchy } from '../location-helpers';
-import { StoredItem } from '../../../features/items/itemsStore';
-import { spacesStoreHelpers } from '../../../features/spaces/spacesStore';
+import { StoredItem } from '../../../entities/item/itemsStore';
+import { spacesStoreHelpers } from '../../../entities/space/spacesStore';
 
 // Mock the spacesStoreHelpers
-jest.mock('../../../features/spaces/spacesStore', () => ({
+jest.mock('../../../entities/space/spacesStore', () => ({
   spacesStoreHelpers: {
     getSpace: jest.fn(),
   },

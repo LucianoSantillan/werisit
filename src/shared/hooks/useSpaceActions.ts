@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
-import { spacesStoreHelpers, StoredSpace } from '../../features/spaces/spacesStore';
-import { itemsStoreHelpers } from '../../features/items/itemsStore';
+import { spacesStoreHelpers, StoredSpace } from '../../entities/space/spacesStore';
+import { itemsStoreHelpers } from '../../entities/item/itemsStore';
 
 export interface UseSpaceActionsProps {
   onEdit: (space: StoredSpace) => void;
