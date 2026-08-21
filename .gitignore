@@ -36,6 +36,9 @@ firestore-debug.log
 storage-debug.log
 ui-debug.log
 
+# local Firebase emulator persisted data (see scripts/firebase-emulators.js)
+.firebase-emulator-data/
+
 # macOS
 .DS_Store
 *.pem
