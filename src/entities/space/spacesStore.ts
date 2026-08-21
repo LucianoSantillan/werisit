@@ -10,7 +10,7 @@ import { log, logStorageError, logImageError } from '../../shared/lib/error-logg
 import { logger } from '../../shared/lib/file-logger';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
 import { imageStorage, localImageExists } from '../../shared/lib/firebase-image-storage';
-import { migrateSpaceImage } from '../migration/types';
+import { migrateSpaceImage } from '../utils/imageMigration';
 import { isRemoteUpdate, firestoreSync } from '../../shared/lib/firestore-sync';
 import type { RemoteChange } from '../../shared/lib/firestore-sync';
 

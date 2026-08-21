@@ -1,5 +1,5 @@
-import { StoredItem } from '../features/items/itemsStore';
-import { StoredSpace } from '../features/spaces/spacesStore';
+import { StoredItem } from '../entities/item/itemsStore';
+import { StoredSpace } from '../entities/space/spacesStore';
 
 /**
  * Helper function to create a mock item for testing

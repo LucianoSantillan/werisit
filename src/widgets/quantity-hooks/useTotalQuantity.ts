@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { itemsStore$ } from '../../features/items/itemsStore';
-import { spacesStore$ } from '../../features/spaces/spacesStore';
+import { itemsStore$ } from '../../entities/item/itemsStore';
+import { spacesStore$ } from '../../entities/space/spacesStore';
 
 /**
  * Returns the sum of quantities of all non-deleted, non-retired items within a space

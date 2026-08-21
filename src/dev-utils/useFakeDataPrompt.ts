@@ -6,8 +6,8 @@
 import { useEffect, useRef } from 'react';
 import { Alert } from 'react-native';
 import Constants from 'expo-constants';
-import { itemsStoreHelpers } from '../features/items/itemsStore';
-import { spacesStoreHelpers } from '../features/spaces/spacesStore';
+import { itemsStoreHelpers } from '../entities/item/itemsStore';
+import { spacesStoreHelpers } from '../entities/space/spacesStore';
 import { generateFakeSpaces, generateFakeItems } from './fakeDataGenerator';
 
 const FAKE_DATA_PROMPT_KEY = '@fakeDataPrompted';

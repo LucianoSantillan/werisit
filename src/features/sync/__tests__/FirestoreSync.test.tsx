@@ -3,8 +3,8 @@ import { render } from '@testing-library/react-native';
 import { FirestoreSync } from '../FirestoreSync';
 import { useHousehold } from '../../household';
 import { firestoreSync } from '../../../shared/lib/firestore-sync';
-import { setItemsHouseholdId, applyRemoteItemChanges } from '../../items/itemsStore';
-import { setSpacesHouseholdId, applyRemoteSpaceChanges } from '../../spaces/spacesStore';
+import { setItemsHouseholdId, applyRemoteItemChanges } from '../../../entities/item/itemsStore';
+import { setSpacesHouseholdId, applyRemoteSpaceChanges } from '../../../entities/space/spacesStore';
 
 jest.mock('../../household', () => ({
   useHousehold: jest.fn(),
@@ -17,12 +17,12 @@ jest.mock('../../../shared/lib/firestore-sync', () => ({
   },
 }));
 
-jest.mock('../../items/itemsStore', () => ({
+jest.mock('../../../entities/item/itemsStore', () => ({
   setItemsHouseholdId: jest.fn(),
   applyRemoteItemChanges: jest.fn(),
 }));
 
-jest.mock('../../spaces/spacesStore', () => ({
+jest.mock('../../../entities/space/spacesStore', () => ({
   setSpacesHouseholdId: jest.fn(),
   applyRemoteSpaceChanges: jest.fn(),
 }));

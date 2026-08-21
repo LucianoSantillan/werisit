@@ -7,7 +7,7 @@
  */
 
 import { getItemSpaceBreadcrumb, getSpaceParentPath } from '../breadcrumbHelpers';
-import type { StoredSpace } from '../../../features/spaces/spacesStore';
+import type { StoredSpace } from '../spacesStore';
 
 describe('breadcrumbHelpers', () => {
   describe('getItemSpaceBreadcrumb', () => {

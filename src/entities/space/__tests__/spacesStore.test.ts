@@ -25,7 +25,7 @@ jest.mock('../../../shared/lib/firestore-sync', () => ({
   },
 }));
 
-jest.mock('../../migration/types', () => ({
+jest.mock('../../utils/imageMigration', () => ({
   migrateSpaceImage: jest.fn((image) => image),
 }));
 

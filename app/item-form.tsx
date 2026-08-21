@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Item } from '../src/entities';
 import * as Crypto from 'expo-crypto';
-import { itemsStoreHelpers } from '../src/features/items/itemsStore';
+import { itemsStoreHelpers } from '../src/entities/item/itemsStore';
 import type { ImageRef } from '../src/shared/lib/firebase-image-storage';
 import { useImagePicker } from '../src/shared/hooks/useImagePicker';
 import { analyzeImageForItem } from '../src/features/ai-analysis/analyzeImage';
