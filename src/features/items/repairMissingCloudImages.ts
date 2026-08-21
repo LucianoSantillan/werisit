@@ -23,7 +23,9 @@ function stripLocalUri(images: ImageRef[]): ImageRef[] {
 export async function repairMissingCloudImages(householdId: string): Promise<void> {
   const alreadyDone = await AsyncStorage.getItem(REPAIR_DONE_KEY);
   if (alreadyDone === 'true') {
-    console.log('[repairMissingCloudImages] Already completed — skipping');
+    if (__DEV__) {
+      console.log('[repairMissingCloudImages] Already completed — skipping');
+    }
     return;
   }
 
@@ -75,5 +77,7 @@ export async function repairMissingCloudImages(householdId: string): Promise<voi
   }
 
   await AsyncStorage.setItem(REPAIR_DONE_KEY, 'true');
-  console.log(`[repairMissingCloudImages] Done — ${totalFixed} image(s) uploaded across ${allItems.length} items`);
+  if (__DEV__) {
+    console.log(`[repairMissingCloudImages] Done — ${totalFixed} image(s) uploaded across ${allItems.length} items`);
+  }
 }
