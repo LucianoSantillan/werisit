@@ -15,6 +15,7 @@ import { HouseholdProvider, useHousehold } from '../src/features/household';
 import { SubscriptionProvider } from '../src/features/subscription';
 import { FirestoreSync } from '../src/features/sync/FirestoreSync';
 import { useFakeDataPrompt } from '../src/dev-utils/useFakeDataPrompt';
+import { DevBackendBanner } from '../src/shared/components/DevBackendBanner';
 import i18n, { initI18n } from '../src/i18n';
 import { colors } from '../src/shared/theme/colors';
 
@@ -155,6 +156,7 @@ export default function RootLayout() {
             <FirestoreSync />
             <AlertProvider>
               <AppGate />
+              {__DEV__ ? <DevBackendBanner /> : null}
             </AlertProvider>
           </HouseholdProvider>
         </SubscriptionProvider>
