@@ -1,6 +1,6 @@
 import { Space } from '../../entities';
 import * as Crypto from 'expo-crypto';
-import { spacesStoreHelpers, StoredSpace } from './spacesStore';
+import { spacesStoreHelpers, StoredSpace } from '../../entities/space/spacesStore';
 import { logger } from '../../shared/lib/file-logger';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
 

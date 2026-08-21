@@ -5,8 +5,8 @@
 
 import * as Crypto from 'expo-crypto';
 import { Item, Space } from '../entities';
-import type { StoredItem } from '../features/items/itemsStore';
-import type { StoredSpace } from '../features/spaces/spacesStore';
+import type { StoredItem } from '../entities/item/itemsStore';
+import type { StoredSpace } from '../entities/space/spacesStore';
 import type { ImageRef } from '../shared/lib/firebase-image-storage';
 
 // Realistic item names with Spanish and English mix

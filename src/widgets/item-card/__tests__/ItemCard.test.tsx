@@ -2,7 +2,7 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react-native';
 import { userEvent } from '@testing-library/react-native';
 import { ItemCard } from '../ItemCard';
-import { StoredItem } from '../../../features/items/itemsStore';
+import { StoredItem } from '../../../entities/item/itemsStore';
 
 // Mock dependencies
 jest.mock('../../../shared/lib/file-logger', () => ({
@@ -12,7 +12,7 @@ jest.mock('../../../shared/lib/file-logger', () => ({
   },
 }));
 
-jest.mock('../../../shared/lib/location-helpers', () => ({
+jest.mock('../../../entities/space/location-helpers', () => ({
   getLocationHierarchy: jest.fn(() => []),
 }));
 

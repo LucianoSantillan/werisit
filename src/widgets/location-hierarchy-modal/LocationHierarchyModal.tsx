@@ -10,7 +10,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { StoredSpace } from '../../features/spaces/spacesStore';
+import { StoredSpace } from '../../entities/space/spacesStore';
 import { colors } from '../../shared/theme/colors';
 
 interface LocationLevel {

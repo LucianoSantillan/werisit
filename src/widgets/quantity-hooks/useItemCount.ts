@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { observer } from '@legendapp/state/react';
-import { itemsStore$ } from '../../features/items/itemsStore';
-import { spacesStore$ } from '../../features/spaces/spacesStore';
+import { itemsStore$ } from '../../entities/item/itemsStore';
+import { spacesStore$ } from '../../entities/space/spacesStore';
 
 /**
  * Returns the total number of non-deleted items within a space and all its descendant spaces.

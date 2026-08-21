@@ -1,7 +1,7 @@
 import { useState, useImperativeHandle, useEffect } from 'react';
 import type { Ref } from 'react';
 import { BackHandler } from 'react-native';
-import { spacesStore$, type StoredSpace } from '../../features/spaces/spacesStore';
+import { spacesStore$, type StoredSpace } from '../../entities/space/spacesStore';
 
 interface Breadcrumb {
   id: string | null;

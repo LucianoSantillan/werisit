@@ -1,16 +1,16 @@
 import { FlatList, View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StoredItem, itemsStoreHelpers } from '../../../features/items/itemsStore';
-import { spacesStore$ } from '../../../features/spaces/spacesStore';
+import { StoredItem, itemsStoreHelpers } from '../../../entities/item/itemsStore';
+import { spacesStore$ } from '../../../entities/space/spacesStore';
 import { ItemCard } from '../../../widgets/item-card';
 import { SpaceCard } from '../../../widgets/space-card';
 import { NavigationSectionRef } from './NavigationSection';
 import { FullScreenImageHandlerRef } from './FullScreenImageHandler';
 import { SpaceActionsMenuRef } from './SpaceActionsMenu';
 import { ItemActionsMenuRef } from '../../../widgets/item-actions-menu';
-import { getItemSpaceBreadcrumb, getSpaceParentPath } from '../../../shared/utils/breadcrumbHelpers';
-import type { FilterScope } from '../../../shared/hooks';
+import { getItemSpaceBreadcrumb, getSpaceParentPath } from '../../../entities/space/breadcrumbHelpers';
+import type { FilterScope } from '../../../features/spaces-items-list/useItemFiltersAndOrdering';
 import { styles } from '../SpacesItemsListPage.styles';
 
 interface SpacesItemsListProps {

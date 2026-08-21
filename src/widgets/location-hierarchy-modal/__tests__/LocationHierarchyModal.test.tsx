@@ -2,7 +2,7 @@ import React from 'react';
 import { Image } from 'react-native';
 import { render, screen } from '@testing-library/react-native';
 import { LocationHierarchyModal } from '../LocationHierarchyModal';
-import { StoredSpace } from '../../../features/spaces/spacesStore';
+import { StoredSpace } from '../../../entities/space/spacesStore';
 
 describe('LocationHierarchyModal', () => {
   const mockOnClose = jest.fn();

@@ -1,6 +1,7 @@
 import { useState, forwardRef, useEffect, useImperativeHandle, useRef, useMemo } from 'react';
 import { observer } from '@legendapp/state/react';
-import type { BreadcrumbNavigationRef, FilterType, FilterScope } from '../../../shared/hooks';
+import type { BreadcrumbNavigationRef } from '../../../features/spaces/useBreadcrumbNavigation';
+import type { FilterType, FilterScope } from '../../../features/spaces-items-list/useItemFiltersAndOrdering';
 import { Breadcrumbs, type BreadcrumbsRef } from './Breadcrumbs';
 import { SearchBar } from './SearchBar';
 

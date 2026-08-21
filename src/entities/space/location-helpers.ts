@@ -1,5 +1,5 @@
-import { StoredSpace, spacesStoreHelpers } from '../../features/spaces/spacesStore';
-import { StoredItem } from '../../features/items/itemsStore';
+import { StoredSpace, spacesStoreHelpers } from './spacesStore';
+import { StoredItem } from '../item/itemsStore';
 
 export interface LocationLevel {
   space: StoredSpace;

@@ -1,10 +1,10 @@
 import { renderHook } from '@testing-library/react-native';
 import { useTotalQuantity } from '../useTotalQuantity';
-import type { StoredItem } from '../../../features/items/itemsStore';
-import type { StoredSpace } from '../../../features/spaces/spacesStore';
+import type { StoredItem } from '../../../entities/item/itemsStore';
+import type { StoredSpace } from '../../../entities/space/spacesStore';
 
 // Mock the itemsStore
-jest.mock('../../../features/items/itemsStore', () => ({
+jest.mock('../../../entities/item/itemsStore', () => ({
   itemsStore$: {
     items: {
       get: jest.fn(() => ({})),
@@ -13,7 +13,7 @@ jest.mock('../../../features/items/itemsStore', () => ({
 }));
 
 // Mock the spacesStore
-jest.mock('../../../features/spaces/spacesStore', () => ({
+jest.mock('../../../entities/space/spacesStore', () => ({
   spacesStore$: {
     spaces: {
       get: jest.fn(() => ({})),
@@ -86,8 +86,8 @@ describe('useTotalQuantity', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    const { itemsStore$ } = require('../../../features/items/itemsStore');
-    const { spacesStore$ } = require('../../../features/spaces/spacesStore');
+    const { itemsStore$ } = require('../../../entities/item/itemsStore');
+    const { spacesStore$ } = require('../../../entities/space/spacesStore');
     itemsStore$.items.get.mockReturnValue(items);
     spacesStore$.spaces.get.mockReturnValue(spaces);
   });
@@ -117,7 +117,7 @@ describe('useTotalQuantity', () => {
     const onlyMissingQuantityItems: Record<string, StoredItem> = {
       'item-5-no-quantity': items['item-5-no-quantity'],
     };
-    const { itemsStore$ } = require('../../../features/items/itemsStore');
+    const { itemsStore$ } = require('../../../entities/item/itemsStore');
     itemsStore$.items.get.mockReturnValue(onlyMissingQuantityItems);
 
     const { result } = renderHook(() => useTotalQuantity('space-1'));

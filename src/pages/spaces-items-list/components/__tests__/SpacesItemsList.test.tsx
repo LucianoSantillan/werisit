@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import { SpacesItemsList } from '../SpacesItemsList';
-import type { StoredSpace } from '../../../../features/spaces/spacesStore';
-import * as breadcrumbHelpers from '../../../../shared/utils/breadcrumbHelpers';
+import type { StoredSpace } from '../../../../entities/space/spacesStore';
+import * as breadcrumbHelpers from '../../../../entities/space/breadcrumbHelpers';
 
 // Mock expo-router
 jest.mock('expo-router', () => ({
@@ -11,7 +11,7 @@ jest.mock('expo-router', () => ({
 }));
 
 // Mock the spacesStore
-jest.mock('../../../../features/spaces/spacesStore', () => ({
+jest.mock('../../../../entities/space/spacesStore', () => ({
   spacesStore$: {
     spaces: {
       get: jest.fn(() => ({})),
@@ -95,7 +95,7 @@ describe('SpacesItemsList', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // Mock the spacesStore to return our test spaces
-    const { spacesStore$ } = require('../../../../features/spaces/spacesStore');
+    const { spacesStore$ } = require('../../../../entities/space/spacesStore');
     spacesStore$.spaces.get.mockReturnValue(spaces);
   });
 

@@ -2,77 +2,15 @@
  * Migration feature — Types & Contracts
  * Skeleton only. No implementation.
  *
- * Handles two kinds of migration:
+ * Handles the Firestore migration (one-time, after user creates/joins a
+ * household): push all local AsyncStorage data up to Firestore + upload
+ * images to Firebase Storage. After this, Firestore is the shared source of
+ * truth and AsyncStorage stays as the local speed cache.
  *
- * 1. FORMAT MIGRATION (local-only, runs on every app start):
- *    Old AsyncStorage data (string images) → new format (ImageRef images).
- *    Same pattern as the existing `migrateItems` for the quantity field.
- *
- * 2. FIRESTORE MIGRATION (one-time, after user creates/joins a household):
- *    Push all local AsyncStorage data up to Firestore + upload images to
- *    Firebase Storage. After this, Firestore is the shared source of truth
- *    and AsyncStorage stays as the local speed cache.
+ * The format migration (old string images → ImageRef, run on every app
+ * start) lives in `src/entities/utils/imageMigration.ts` — it is pure and
+ * consumed directly by `itemsStore`/`spacesStore`.
  */
-
-import * as Crypto from 'expo-crypto';
-import type { ImageRef } from '../../shared/lib/firebase-image-storage';
-
-// ─── Format migration (local) ──────────────────────────────────
-
-function isImageRef(value: unknown): value is ImageRef {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'id' in value &&
-    'localUri' in value
-  );
-}
-
-function stringToImageRef(uri: string): ImageRef {
-  return {
-    id: Crypto.randomUUID(),
-    localUri: uri,
-    downloadUrl: null,
-  };
-}
-
-/**
- * Convert old string-based images to ImageRef format.
- * Called during AsyncStorage load, before setting Legend State.
- *
- * If images are already ImageRef[] → returns as-is.
- * If images are string[] (old format) → wraps each in an ImageRef
- * with a generated id, the string as localUri, and downloadUrl: null.
- */
-export function migrateItemImages(
-  images: unknown[] | undefined,
-): ImageRef[] | undefined {
-  if (!images || images.length === 0) return undefined;
-
-  // Already migrated
-  if (isImageRef(images[0])) return images as ImageRef[];
-
-  // Old format: string[]
-  return (images as string[]).filter(Boolean).map(stringToImageRef);
-}
-
-/**
- * Convert old string-based image to ImageRef format for spaces.
- * Same logic but for a single image field instead of an array.
- */
-export function migrateSpaceImage(
-  image: unknown | undefined,
-): ImageRef | undefined {
-  if (!image) return undefined;
-
-  // Already migrated
-  if (isImageRef(image)) return image;
-
-  // Old format: bare string
-  if (typeof image === 'string') return stringToImageRef(image);
-
-  return undefined;
-}
 
 // ─── Firestore migration (one-time) ────────────────────────────
 

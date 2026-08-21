@@ -1,6 +1,6 @@
-import { itemsStore$ } from '../../features/items/itemsStore';
-import { spacesStore$ } from '../../features/spaces/spacesStore';
-import { accentInsensitiveIncludes } from '../utils/stringUtils';
+import { itemsStore$ } from '../../entities/item/itemsStore';
+import { spacesStore$ } from '../../entities/space/spacesStore';
+import { accentInsensitiveIncludes } from '../../shared/utils/stringUtils';
 
 export type FilterType = 'all' | 'retired' | 'expired';
 export type OrderType = 'none' | 'deletableDate';

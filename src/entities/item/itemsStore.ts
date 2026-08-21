@@ -8,12 +8,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   scheduleItemExpirationNotification,
   cancelItemNotification,
-} from '../notifications';
+} from '../../features/notifications';
 import { deleteImageFiles } from '../../shared/lib/image-operations';
 import { log, logStorageError, logNotificationError, logImageError } from '../../shared/lib/error-logging';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
 import { imageStorage, localImageExists } from '../../shared/lib/firebase-image-storage';
-import { migrateItemImages } from '../migration/types';
+import { migrateItemImages } from '../utils/imageMigration';
 import { isRemoteUpdate, firestoreSync } from '../../shared/lib/firestore-sync';
 import type { RemoteChange } from '../../shared/lib/firestore-sync';
 

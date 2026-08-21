@@ -1,4 +1,4 @@
-import type { StoredSpace } from '../../features/spaces/spacesStore';
+import type { StoredSpace } from './spacesStore';
 
 /**
  * Builds the full hierarchical path for a space
