@@ -228,5 +228,9 @@
     "languageEnglish": "English",
     "languageSpanish": "Español",
     "languageSystem": "System default"
+  },
+  "devBackendBanner": {
+    "production": "⚠️ PRODUCTION Firestore — test data will pollute real data",
+    "emulatorUnreachable": "⚠️ Emulator unreachable at {{host}} — writes are NOT saving"
   }
 }

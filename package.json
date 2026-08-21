@@ -31,6 +31,8 @@
     "lint": "eslint src --ext .ts,.tsx",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
     "test:rules": "firebase emulators:exec --only firestore,storage \"jest --config jest.rules.config.js\"",
+    "emulators:start": "node scripts/firebase-emulators.js",
+    "emulators:start:fresh": "node scripts/firebase-emulators.js --fresh",
     "logs:pull": "adb exec-out run-as com.anonymous.mobile.debug cat files/logs/app.log > debug-logs.log",
     "logs:view": "adb exec-out run-as com.anonymous.mobile.debug cat files/logs/app.log",
     "logs:clear": "adb shell run-as com.anonymous.mobile.debug rm -rf files/logs/*.log",
