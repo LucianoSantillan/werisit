@@ -95,22 +95,6 @@ export default [
     },
   },
   {
-    // Pre-existing shared -> features/entities boundary violations (itemsStore/spacesStore
-    // circular dependency with firestore-sync). Carved out until the follow-up store/layer
-    // refactor; do not add new files here.
-    files: [
-      'src/shared/hooks/useBreadcrumbNavigation.ts',
-      'src/shared/hooks/useItemActions.ts',
-      'src/shared/hooks/useItemFiltersAndOrdering.ts',
-      'src/shared/hooks/useSpaceActions.ts',
-      'src/shared/hooks/useSpaceForm.ts',
-      'src/shared/hooks/useSpacesItemsFilter.ts',
-    ],
-    rules: {
-      'boundaries/element-types': 'off',
-    },
-  },
-  {
     // Intentional, scoped exception: `itemsStore.ts` (entities/item) calls into
     // `features/notifications` to schedule/cancel expo-notifications side effects
     // tied to item expiration. Inverting control (store emits an event, a

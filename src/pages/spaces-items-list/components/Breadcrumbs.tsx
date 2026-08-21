@@ -1,7 +1,7 @@
 import { forwardRef, useImperativeHandle } from 'react';
 import { View, TouchableOpacity, Text, ScrollView, StyleSheet } from 'react-native';
 import { observer } from '@legendapp/state/react';
-import { useBreadcrumbNavigation, type BreadcrumbNavigationRef } from '../../../shared/hooks';
+import { useBreadcrumbNavigation, type BreadcrumbNavigationRef } from '../../../features/spaces/useBreadcrumbNavigation';
 import { useTotalQuantity } from '../../../widgets/quantity-hooks';
 import { colors } from '../../../shared/theme/colors';
 

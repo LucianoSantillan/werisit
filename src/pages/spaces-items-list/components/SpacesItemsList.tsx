@@ -10,7 +10,7 @@ import { FullScreenImageHandlerRef } from './FullScreenImageHandler';
 import { SpaceActionsMenuRef } from './SpaceActionsMenu';
 import { ItemActionsMenuRef } from '../../../widgets/item-actions-menu';
 import { getItemSpaceBreadcrumb, getSpaceParentPath } from '../../../entities/space/breadcrumbHelpers';
-import type { FilterScope } from '../../../shared/hooks';
+import type { FilterScope } from '../../../features/spaces-items-list/useItemFiltersAndOrdering';
 import { styles } from '../SpacesItemsListPage.styles';
 
 interface SpacesItemsListProps {

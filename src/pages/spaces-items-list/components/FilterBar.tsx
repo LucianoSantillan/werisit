@@ -1,6 +1,6 @@
 import { View, TouchableOpacity, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { FilterType, OrderType, FilterScope } from '../../../shared/hooks';
+import { FilterType, OrderType, FilterScope } from '../../../features/spaces-items-list/useItemFiltersAndOrdering';
 import { styles } from './FilterBar.styles';
 
 export interface FilterBarProps {

@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { Space } from '../../entities';
 import { StoredSpace } from '../../entities/space/spacesStore';
-import { createAndPersistSpace, updateAndPersistSpace } from '../../features/spaces/spacesPersistenceService';
-import { useImagePicker } from './useImagePicker';
-import { deleteImageFile } from '../lib/image-operations';
-import { logFormError } from '../lib/error-logging';
-import { logger } from '../lib/file-logger';
+import { createAndPersistSpace, updateAndPersistSpace } from './spacesPersistenceService';
+import { useImagePicker } from '../../shared/hooks/useImagePicker';
+import { deleteImageFile } from '../../shared/lib/image-operations';
+import { logFormError } from '../../shared/lib/error-logging';
+import { logger } from '../../shared/lib/file-logger';
 
 export interface UseSpaceFormProps {
   currentSpaceId: string | null;
