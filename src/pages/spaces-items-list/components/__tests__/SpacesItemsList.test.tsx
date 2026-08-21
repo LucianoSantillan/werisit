@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react-native';
 import { SpacesItemsList } from '../SpacesItemsList';
 import type { StoredSpace } from '../../../../entities/space/spacesStore';
-import * as breadcrumbHelpers from '../../../../shared/utils/breadcrumbHelpers';
+import * as breadcrumbHelpers from '../../../../entities/space/breadcrumbHelpers';
 
 // Mock expo-router
 jest.mock('expo-router', () => ({

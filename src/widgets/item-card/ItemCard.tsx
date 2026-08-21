@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StoredItem } from '../../entities/item/itemsStore';
 import { logger } from '../../shared/lib/file-logger';
 import { LocationHierarchyModal } from '../location-hierarchy-modal/LocationHierarchyModal';
-import { getLocationHierarchy } from '../../shared/lib/location-helpers';
+import { getLocationHierarchy } from '../../entities/space/location-helpers';
 import { HighlightedText } from '../../shared/components/HighlightedText';
 import i18n from '../../i18n';
 import { colors } from '../../shared/theme/colors';

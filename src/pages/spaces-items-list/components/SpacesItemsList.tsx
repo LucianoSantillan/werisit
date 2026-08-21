@@ -9,7 +9,7 @@ import { NavigationSectionRef } from './NavigationSection';
 import { FullScreenImageHandlerRef } from './FullScreenImageHandler';
 import { SpaceActionsMenuRef } from './SpaceActionsMenu';
 import { ItemActionsMenuRef } from '../../../widgets/item-actions-menu';
-import { getItemSpaceBreadcrumb, getSpaceParentPath } from '../../../shared/utils/breadcrumbHelpers';
+import { getItemSpaceBreadcrumb, getSpaceParentPath } from '../../../entities/space/breadcrumbHelpers';
 import type { FilterScope } from '../../../shared/hooks';
 import { styles } from '../SpacesItemsListPage.styles';
 

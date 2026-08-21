@@ -12,7 +12,7 @@ jest.mock('../../../shared/lib/file-logger', () => ({
   },
 }));
 
-jest.mock('../../../shared/lib/location-helpers', () => ({
+jest.mock('../../../entities/space/location-helpers', () => ({
   getLocationHierarchy: jest.fn(() => []),
 }));
 
