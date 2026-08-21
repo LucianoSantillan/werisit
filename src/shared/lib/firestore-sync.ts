@@ -36,13 +36,24 @@ import {
 } from 'firebase/firestore';
 import { log } from './error-logging';
 import { db } from './firebase';
-import type { StoredItem } from '../../features/items/itemsStore';
-import type { StoredSpace } from '../../features/spaces/spacesStore';
 
 // ─── Types ─────────────────────────────────────────────────────
 
-/** Any document we sync — currently items or spaces. */
-export type SyncableDocument = StoredItem | StoredSpace;
+/**
+ * Any document we sync. A minimal structural contract — every synced
+ * document has an `id`, and everything else is opaque to this module
+ * (only ever cast/spread, never inspected). Deliberately not the store
+ * types (`StoredItem`/`StoredSpace`) to avoid a shared-layer → feature-layer
+ * dependency; store types satisfy this structurally with no import needed.
+ *
+ * Intentionally NOT intersected with `Record<string, unknown>`: adding an
+ * index signature to the constraint breaks generic-bound satisfaction for
+ * plain `interface` types (e.g. `StoredItem`/`StoredSpace`) that don't
+ * declare their own index signature — TypeScript's "weak type" index-
+ * signature leniency only applies to fresh object-literal types, not named
+ * interfaces, so `subscribe<StoredItem>(...)` would fail to typecheck.
+ */
+export type SyncableDocument = { id: string };
 
 /** The Firestore collections we sync, scoped under a household. */
 export type SyncableCollection = 'items' | 'spaces';

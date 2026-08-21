@@ -106,7 +106,6 @@ export default [
       'src/shared/hooks/useSpaceForm.ts',
       'src/shared/hooks/useSpacesItemsFilter.ts',
       'src/shared/lib/__tests__/location-helpers.test.ts',
-      'src/shared/lib/firestore-sync.ts',
       'src/shared/lib/location-helpers.ts',
       'src/shared/utils/__tests__/breadcrumbHelpers.test.ts',
       'src/shared/utils/breadcrumbHelpers.ts',
