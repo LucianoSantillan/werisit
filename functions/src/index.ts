@@ -1,3 +1,4 @@
+import { timingSafeEqual } from 'node:crypto';
 import { onCall, onRequest, HttpsError } from 'firebase-functions/v2/https';
 import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
@@ -38,7 +39,6 @@ export async function requireEntitled(uid: string): Promise<void> {
   const status = snap.exists ? snap.data()?.status : 'free';
   const entitled = status === 'active' || status === 'grace_period';
 
-  console.log('[requireEntitled] decision', { uid, docExists: snap.exists, status, entitled });
   functionsLogger.info('[requireEntitled] decision', { uid, docExists: snap.exists, status, entitled });
 
   if (!entitled) {
@@ -259,10 +259,18 @@ function statusForEventType(type: string): SubscriptionStatus | null {
   return null;
 }
 
+function isValidWebhookSecret(provided: unknown, expected: string): boolean {
+  if (typeof provided !== 'string') return false;
+  const providedBuf = Buffer.from(provided);
+  const expectedBuf = Buffer.from(expected);
+  if (providedBuf.length !== expectedBuf.length) return false;
+  return timingSafeEqual(providedBuf, expectedBuf);
+}
+
 export const revenueCatWebhook = onRequest(
   { secrets: [revenueCatWebhookSecret] },
   async (req, res) => {
-    if (req.headers.authorization !== revenueCatWebhookSecret.value()) {
+    if (!isValidWebhookSecret(req.headers.authorization, revenueCatWebhookSecret.value())) {
       res.status(401).send('Unauthorized');
       return;
     }
