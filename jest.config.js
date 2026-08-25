@@ -1,7 +1,6 @@
 module.exports = {
   preset: 'react-native',
   rootDir: __dirname,
-  resolver: '<rootDir>/jest-resolver.js',
   transformIgnorePatterns: [
     'node_modules/(?!(react-native|@react-native|@react-native-community|@react-native-google-signin|expo|@expo|expo-.*|@legendapp/state|react-native-purchases|@revenuecat)/)',
   ],

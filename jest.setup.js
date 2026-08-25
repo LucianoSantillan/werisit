@@ -70,6 +70,12 @@ jest.mock('expo-image-manipulator', () => ({
   },
 }));
 
+// Mock @bsky.app/expo-image-crop-tool
+jest.mock('@bsky.app/expo-image-crop-tool', () => ({
+  __esModule: true,
+  default: { openCropperAsync: jest.fn() },
+}));
+
 // Mock expo-file-system
 jest.mock('expo-file-system', () => ({
   documentDirectory: 'file://mock-document-directory/',

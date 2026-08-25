@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { showImagePickerOptions, deleteImageFile, takePhotoWithCamera } from '../lib/image-operations';
+import { showImagePickerOptions, deleteImageFile, takePhotoWithCamera, cropImage } from '../lib/image-operations';
 import { logImageError } from '../lib/error-logging';
 
 /**
@@ -39,6 +39,20 @@ export const useImagePicker = (initialImage?: string) => {
     }
   };
 
+  const handleCropImage = async () => {
+    if (!imageUrl) return;
+
+    const cropped = await cropImage(imageUrl);
+    if (cropped) {
+      deleteImageFile(imageUrl).catch(err =>
+        logImageError(err, 'delete', {
+          context: { imageUrl, reason: 'replacing with cropped image' },
+        })
+      );
+      setImageUrl(cropped);
+    }
+  };
+
   const clearImage = () => {
     // Delete the image file when clearing
     if (imageUrl) {
@@ -56,6 +70,7 @@ export const useImagePicker = (initialImage?: string) => {
     setImageUrl,
     handlePickImage,
     handleTakePhoto,
+    handleCropImage,
     clearImage,
   };
 };

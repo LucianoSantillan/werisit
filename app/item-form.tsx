@@ -25,7 +25,7 @@ export default function ItemFormScreen() {
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const { imageUrl, setImageUrl, handlePickImage, handleTakePhoto, clearImage } = useImagePicker();
+  const { imageUrl, setImageUrl, handlePickImage, handleTakePhoto, handleCropImage, clearImage } = useImagePicker();
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState('');
   const [retired, setRetired] = useState(false);
@@ -366,13 +366,21 @@ export default function ItemFormScreen() {
             <Text style={styles.label}>{t('itemForm.photoLabel')}</Text>
             {imageUrl ? (
               <View>
-                <Image source={{ uri: imageUrl }} style={styles.imagePreview} />
-                <TouchableOpacity
-                  style={styles.clearImageButton}
-                  onPress={clearImage}
-                >
-                  <Text style={styles.clearImageText}>✕ {t('itemForm.clearPhoto')}</Text>
-                </TouchableOpacity>
+                <Image source={{ uri: imageUrl }} style={styles.imagePreview} resizeMode="contain" />
+                <View style={styles.imageActionsRow}>
+                  <TouchableOpacity
+                    style={styles.cropImageButton}
+                    onPress={handleCropImage}
+                  >
+                    <Text style={styles.clearImageText}>✂️ {t('itemForm.cropPhoto')}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.clearImageButton}
+                    onPress={clearImage}
+                  >
+                    <Text style={styles.clearImageText}>✕ {t('itemForm.clearPhoto')}</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             ) : (
               <TouchableOpacity
@@ -543,12 +551,24 @@ const styles = StyleSheet.create({
   },
   imagePreview: {
     width: '100%',
-    aspectRatio: 1,
+    height: 300,
     borderRadius: 8,
-    resizeMode: 'cover',
+    backgroundColor: colors.background,
+  },
+  imageActionsRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 8,
+  },
+  cropImageButton: {
+    flex: 1,
+    padding: 8,
+    alignItems: 'center',
+    backgroundColor: colors.background,
+    borderRadius: 8,
   },
   clearImageButton: {
-    marginTop: 8,
+    flex: 1,
     padding: 8,
     alignItems: 'center',
     backgroundColor: colors.background,

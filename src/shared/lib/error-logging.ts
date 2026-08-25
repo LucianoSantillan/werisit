@@ -98,7 +98,7 @@ export function logStorageError(
  */
 export function logImageError(
   error: Error | unknown,
-  operation: 'compress' | 'delete' | 'convert' | 'pick',
+  operation: 'compress' | 'delete' | 'convert' | 'pick' | 'crop',
   options?: LogErrorOptions
 ): void {
   logError(error, `Failed to ${operation} image`, {

@@ -294,6 +294,7 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     marginRight: 12,
+    resizeMode: 'cover',
   },
   cardContentRight: {
     flex: 1,

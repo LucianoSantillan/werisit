@@ -24,6 +24,7 @@
     "quantityLabel": "Quantity",
     "photoLabel": "Photo",
     "clearPhoto": "Clear Photo",
+    "cropPhoto": "Crop Photo",
     "addPhoto": "Add Photo",
     "aiHelperAnalyzing": "Analyzing...",
     "aiHelper": "AI Helper",
