@@ -21,6 +21,7 @@ export const colors = {
   success: '#4CAF50',
   warning: '#FF9800',
   aiAccent: '#8B5CF6',
+  aiAccentSoft: 'rgba(139, 92, 246, 0.15)',
   highlightExact: '#90EE90',
   highlightPartial: '#FFFF99',
 } as const;
