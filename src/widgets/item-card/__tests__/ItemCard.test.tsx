@@ -1,4 +1,5 @@
 import React from 'react';
+import { Image } from 'react-native';
 import { render, screen, act } from '@testing-library/react-native';
 import { userEvent } from '@testing-library/react-native';
 import { ItemCard } from '../ItemCard';
@@ -256,5 +257,31 @@ describe('ItemCard', () => {
     // Assert
     expect(screen.queryByText('fragile')).toBeNull();
     expect(screen.queryByText('kitchen')).toBeNull();
+  });
+
+  it('should render the thumbnail with a cover fill so non-square images stay centered and gapless', () => {
+    // Arrange
+    const itemWithImage: StoredItem = {
+      ...baseItem,
+      images: [{ id: 'img-1', localUri: 'file://mock/photo.jpg', downloadUrl: 'https://mock/photo.jpg' }],
+    };
+
+    // Act
+    render(
+      <ItemCard
+        item={itemWithImage}
+        onPress={mockOnPress}
+        onLongPress={mockOnLongPress}
+        onImagePress={mockOnImagePress}
+        onOpenActions={mockOnOpenActions}
+      />
+    );
+
+    // Assert
+    const image = screen.UNSAFE_getByType(Image);
+    const flatStyle = Array.isArray(image.props.style)
+      ? Object.assign({}, ...image.props.style)
+      : image.props.style;
+    expect(flatStyle.resizeMode).toBe('cover');
   });
 });

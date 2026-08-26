@@ -24,6 +24,7 @@
     "quantityLabel": "Cantidad",
     "photoLabel": "Foto",
     "clearPhoto": "Quitar foto",
+    "cropPhoto": "Recortar foto",
     "addPhoto": "Agregar foto",
     "aiHelperAnalyzing": "Analizando...",
     "aiCtaLabel": "Completar datos desde la foto",

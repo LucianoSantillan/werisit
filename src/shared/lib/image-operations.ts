@@ -2,6 +2,7 @@ import { Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import { Directory, File, Paths } from 'expo-file-system';
+import ExpoImageCropTool from '@bsky.app/expo-image-crop-tool';
 import { logImageError } from './error-logging';
 import { logger } from '../../shared/lib/file-logger';
 import i18n from '../../i18n';
@@ -72,8 +73,6 @@ export const pickImageFromLibrary = async (): Promise<string | null> => {
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
       quality: 1,
     });
 
@@ -112,8 +111,6 @@ export const takePhotoWithCamera = async (): Promise<string | null> => {
     }
 
     const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      aspect: [1, 1],
       quality: 1,
     });
 
@@ -130,6 +127,25 @@ export const takePhotoWithCamera = async (): Promise<string | null> => {
       i18n.t('imageOperations.pickErrorTitle'),
       i18n.t('imageOperations.takePhotoErrorMessage')
     );
+    return null;
+  }
+};
+
+/**
+ * Open an on-demand crop step on an already-picked image
+ * User controls the crop bounds freely (no forced aspect ratio)
+ * @param uri The image to crop
+ * @returns The compressed, cropped image URI, or null if cancelled/failed
+ */
+export const cropImage = async (uri: string): Promise<string | null> => {
+  try {
+    const result = await ExpoImageCropTool.openCropperAsync({ imageUri: uri });
+    return await compressImage(result.path);
+  } catch (error) {
+    logger.warn('Image crop cancelled or failed', { error });
+    logImageError(error, 'crop', {
+      context: { originalUri: uri },
+    });
     return null;
   }
 };
