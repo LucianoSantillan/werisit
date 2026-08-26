@@ -348,7 +348,11 @@ export default function ItemFormScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex}
       >
-        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollViewContent}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.inputContainer}>
             <Text style={styles.label}>{t('itemForm.photoLabel')}</Text>
             {imageUrl ? (
@@ -596,7 +600,9 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
     padding: 20,
-    paddingBottom: 32,
+  },
+  scrollViewContent: {
+    paddingBottom: 48,
   },
   inputContainer: {
     marginBottom: 16,
@@ -740,6 +746,7 @@ const styles = StyleSheet.create({
   },
   aiUndoButton: {
     marginTop: 8,
+    marginBottom: 8,
     alignSelf: 'center',
   },
   aiUndoText: {
