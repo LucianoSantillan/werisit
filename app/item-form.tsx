@@ -33,6 +33,8 @@ export default function ItemFormScreen() {
   const [quantity, setQuantity] = useState(1);
   const [isAnalyzingImage, setIsAnalyzingImage] = useState(false);
   const [showAIExtraInfoModal, setShowAIExtraInfoModal] = useState(false);
+  const [suggestedFields, setSuggestedFields] = useState({ name: false, tags: false, quantity: false });
+  const [aiSnapshot, setAiSnapshot] = useState<{ name: string; description: string; tags: string[]; quantity: number } | null>(null);
 
   const mode = params.mode || 'create';
   const isEditMode = mode === 'edit';
@@ -70,39 +72,77 @@ export default function ItemFormScreen() {
     setDeletableDate(formatted);
   };
 
+  const showAIPaywall = () => {
+    Alert.alert(
+      t('itemForm.subscriptionRequiredTitle'),
+      t('itemForm.aiHelperPremiumMessage'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('itemForm.upgrade'), onPress: () => router.push('/subscription') },
+      ]
+    );
+  };
+
+  const clearSuggestedField = (field: keyof typeof suggestedFields) => {
+    setSuggestedFields((prev) => (prev[field] ? { ...prev, [field]: false } : prev));
+  };
+
+  const handleAICtaPress = () => {
+    if (!isEntitled) {
+      showAIPaywall();
+      return;
+    }
+    handleAIHelper('');
+  };
+
+  const handleAIContextSubmit = (extraInfo: string) => {
+    setShowAIExtraInfoModal(false);
+    if (!isEntitled) {
+      showAIPaywall();
+      return;
+    }
+    handleAIHelper(extraInfo);
+  };
+
+  const handleUndo = () => {
+    if (!aiSnapshot) return;
+    setName(aiSnapshot.name);
+    setDescription(aiSnapshot.description);
+    setTags(aiSnapshot.tags);
+    setQuantity(aiSnapshot.quantity);
+    setSuggestedFields({ name: false, tags: false, quantity: false });
+    setAiSnapshot(null);
+  };
+
   const handleAIHelper = async (extraInfo: string) => {
     if (!imageUrl) {
       Alert.alert(t('itemForm.noImageTitle'), t('itemForm.noImageMessage'));
       return;
     }
 
-    if (!isEntitled) {
-      Alert.alert(
-        t('itemForm.subscriptionRequiredTitle'),
-        t('itemForm.aiHelperPremiumMessage'),
-        [
-          { text: t('common.cancel'), style: 'cancel' },
-          { text: t('itemForm.upgrade'), onPress: () => router.push('/subscription') },
-        ]
-      );
-      return;
-    }
+    const preAnalysisSnapshot = { name, description, tags, quantity };
 
     try {
       setIsAnalyzingImage(true);
 
       const result = await analyzeImageForItem(imageUrl, extraInfo);
 
+      setAiSnapshot(preAnalysisSnapshot);
+
       // Pre-fill the form with AI suggestions
       setName(result.name);
+      const nextSuggested = { name: true, tags: false, quantity: false };
       if (result.tags && result.tags.length > 0) {
         setTags(result.tags);
+        nextSuggested.tags = true;
       }
       if (result.quantity !== undefined) {
         setQuantity(result.quantity);
+        nextSuggested.quantity = true;
       }
+      setSuggestedFields(nextSuggested);
 
-      // Set the extra info as the description
+      // Set the extra info as the description (not an AI suggestion — it's the user's own text)
       if (extraInfo.trim()) {
         setDescription(extraInfo.trim());
       }
@@ -139,11 +179,13 @@ export default function ItemFormScreen() {
       }
       setTags([...tags, trimmedTag]);
       setTagInput('');
+      clearSuggestedField('tags');
     }
   };
 
   const handleRemoveTag = (tagToRemove: string) => {
     setTags(tags.filter(tag => tag !== tagToRemove));
+    clearSuggestedField('tags');
   };
 
   const resetForm = () => {
@@ -306,62 +348,11 @@ export default function ItemFormScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.flex}
       >
-        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>{t('itemForm.nameLabel')}</Text>
-            <TextInput
-              style={[styles.input, styles.nameInput]}
-              value={name}
-              onChangeText={setName}
-              placeholder={t('itemForm.namePlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              multiline
-              numberOfLines={2}
-              textAlignVertical="top"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>{t('itemForm.descriptionLabel')}</Text>
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              value={description}
-              onChangeText={setDescription}
-              placeholder={t('itemForm.descriptionPlaceholder')}
-              placeholderTextColor={colors.textMuted}
-              multiline
-              numberOfLines={3}
-              textAlignVertical="top"
-            />
-          </View>
-
-          <View style={styles.inputContainer}>
-            <Text style={styles.label}>{t('itemForm.quantityLabel')}</Text>
-            <View style={styles.quantityRow}>
-              <TouchableOpacity
-                style={styles.quantityButton}
-                onPress={() => setQuantity(Math.max(0, quantity - 1))}
-              >
-                <Text style={styles.quantityButtonText}>-</Text>
-              </TouchableOpacity>
-              <TextInput
-                style={styles.quantityInput}
-                value={quantity.toString()}
-                onChangeText={(text) => {
-                  const num = parseInt(text) || 0;
-                  setQuantity(Math.max(0, num));
-                }}
-                keyboardType="numeric"
-              />
-              <TouchableOpacity
-                style={styles.quantityButton}
-                onPress={() => setQuantity(quantity + 1)}
-              >
-                <Text style={styles.quantityButtonText}>+</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollViewContent}
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.inputContainer}>
             <Text style={styles.label}>{t('itemForm.photoLabel')}</Text>
             {imageUrl ? (
@@ -393,20 +384,116 @@ export default function ItemFormScreen() {
           </View>
 
           {imageUrl && (
-            <TouchableOpacity
-              style={styles.aiHelperButton}
-              onPress={() => setShowAIExtraInfoModal(true)}
-              disabled={isAnalyzingImage}
-            >
-              <Text style={styles.aiHelperText}>
-                {isAnalyzingImage ? `✨ ${t('itemForm.aiHelperAnalyzing')}` : `✨ ${t('itemForm.aiHelper')}`}
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.aiCtaContainer}>
+              <TouchableOpacity
+                style={[styles.aiCtaButton, isAnalyzingImage && styles.aiCtaButtonDisabled]}
+                onPress={handleAICtaPress}
+                disabled={isAnalyzingImage}
+              >
+                <Text style={styles.aiCtaLabel}>
+                  {isAnalyzingImage ? `✨ ${t('itemForm.aiHelperAnalyzing')}` : `✨ ${t('itemForm.aiCtaLabel')}`}
+                </Text>
+              </TouchableOpacity>
+              <View style={styles.aiCtaHintRow}>
+                {!isEntitled && (
+                  <View style={styles.proBadge}>
+                    <Text style={styles.proBadgeText}>🔒 {t('itemForm.proBadge')}</Text>
+                  </View>
+                )}
+                <Text style={styles.aiCtaHint}>{t('itemForm.aiCtaHint')}</Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowAIExtraInfoModal(true)}
+                disabled={isAnalyzingImage}
+              >
+                <Text style={styles.aiAddContextLink}>{t('itemForm.aiAddContext')}</Text>
+              </TouchableOpacity>
+            </View>
           )}
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>{t('itemForm.tagsLabel')}</Text>
-            <View style={styles.tagInputRow}>
+            <View style={styles.labelRow}>
+              <Text style={styles.labelInRow}>{t('itemForm.nameLabel')}</Text>
+              {suggestedFields.name && (
+                <Text style={styles.aiSuggestedBadge}>✨ {t('itemForm.aiSuggestedBadge')}</Text>
+              )}
+            </View>
+            <TextInput
+              style={[styles.input, styles.nameInput, suggestedFields.name && styles.aiSuggestedMark]}
+              value={name}
+              onChangeText={(text) => {
+                setName(text);
+                clearSuggestedField('name');
+              }}
+              placeholder={t('itemForm.namePlaceholder')}
+              placeholderTextColor={colors.textMuted}
+              multiline
+              numberOfLines={2}
+              textAlignVertical="top"
+            />
+          </View>
+
+          <View style={styles.inputContainer}>
+            <Text style={styles.label}>{t('itemForm.descriptionLabel')}</Text>
+            <TextInput
+              style={[styles.input, styles.textArea]}
+              value={description}
+              onChangeText={setDescription}
+              placeholder={t('itemForm.descriptionPlaceholder')}
+              placeholderTextColor={colors.textMuted}
+              multiline
+              numberOfLines={3}
+              textAlignVertical="top"
+            />
+          </View>
+
+          <View style={styles.inputContainer}>
+            <View style={styles.labelRow}>
+              <Text style={styles.labelInRow}>{t('itemForm.quantityLabel')}</Text>
+              {suggestedFields.quantity && (
+                <Text style={styles.aiSuggestedBadge}>✨ {t('itemForm.aiSuggestedBadge')}</Text>
+              )}
+            </View>
+            <View style={[styles.quantityRow, suggestedFields.quantity && styles.aiSuggestedMark]}>
+              <TouchableOpacity
+                style={styles.quantityButton}
+                onPress={() => {
+                  setQuantity(Math.max(0, quantity - 1));
+                  clearSuggestedField('quantity');
+                }}
+              >
+                <Text style={styles.quantityButtonText}>-</Text>
+              </TouchableOpacity>
+              <TextInput
+                style={styles.quantityInput}
+                value={quantity.toString()}
+                onChangeText={(text) => {
+                  const num = parseInt(text) || 0;
+                  setQuantity(Math.max(0, num));
+                  clearSuggestedField('quantity');
+                }}
+                keyboardType="numeric"
+              />
+              <TouchableOpacity
+                style={styles.quantityButton}
+                onPress={() => {
+                  setQuantity(quantity + 1);
+                  clearSuggestedField('quantity');
+                }}
+              >
+                <Text style={styles.quantityButtonText}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.inputContainer}>
+            <View style={styles.labelRow}>
+              <Text style={styles.labelInRow}>{t('itemForm.tagsLabel')}</Text>
+              {suggestedFields.tags && (
+                <Text style={styles.aiSuggestedBadge}>✨ {t('itemForm.aiSuggestedBadge')}</Text>
+              )}
+            </View>
+            <View style={[styles.tagInputRow, suggestedFields.tags && styles.aiSuggestedMark]}>
               <TextInput
                 style={[styles.input, styles.tagInput]}
                 value={tagInput}
@@ -434,6 +521,11 @@ export default function ItemFormScreen() {
                   </View>
                 ))}
               </View>
+            )}
+            {aiSnapshot && (
+              <TouchableOpacity style={styles.aiUndoButton} onPress={handleUndo}>
+                <Text style={styles.aiUndoText}>↩ {t('itemForm.aiUndo')}</Text>
+              </TouchableOpacity>
             )}
           </View>
 
@@ -491,10 +583,7 @@ export default function ItemFormScreen() {
       <AIExtraInfoModal
         visible={showAIExtraInfoModal}
         onCancel={() => setShowAIExtraInfoModal(false)}
-        onSubmit={(extraInfo) => {
-          setShowAIExtraInfoModal(false);
-          handleAIHelper(extraInfo);
-        }}
+        onSubmit={handleAIContextSubmit}
       />
     </SafeAreaView>
   );
@@ -511,6 +600,9 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
     padding: 20,
+  },
+  scrollViewContent: {
+    paddingBottom: 48,
   },
   inputContainer: {
     marginBottom: 16,
@@ -579,20 +671,87 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontWeight: '600',
   },
-  aiHelperButton: {
+  aiCtaContainer: {
+    marginTop: 12,
+    marginBottom: 16,
+  },
+  aiCtaButton: {
     backgroundColor: colors.aiAccent,
     borderRadius: 8,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    marginTop: 16,
-    marginBottom: 16,
+    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  aiHelperText: {
+  aiCtaButtonDisabled: {
+    opacity: 0.6,
+  },
+  aiCtaLabel: {
     fontSize: 16,
     fontWeight: '600',
     color: '#fff',
+  },
+  aiCtaHintRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    marginTop: 8,
+  },
+  aiCtaHint: {
+    fontSize: 12,
+    color: colors.textMuted,
+    textAlign: 'center',
+  },
+  proBadge: {
+    backgroundColor: colors.aiAccentSoft,
+    borderRadius: 16,
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+  },
+  proBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: colors.aiAccent,
+    textTransform: 'uppercase',
+  },
+  aiAddContextLink: {
+    fontSize: 14,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: 8,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 8,
+  },
+  labelInRow: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  aiSuggestedBadge: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: colors.aiAccent,
+  },
+  aiSuggestedMark: {
+    borderLeftWidth: 3,
+    borderLeftColor: colors.aiAccent,
+    paddingLeft: 8,
+  },
+  aiUndoButton: {
+    marginTop: 8,
+    marginBottom: 8,
+    alignSelf: 'center',
+  },
+  aiUndoText: {
+    fontSize: 14,
+    color: colors.textMuted,
   },
   tagInputRow: {
     flexDirection: 'row',
