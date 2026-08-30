@@ -159,7 +159,13 @@ jobs:
           node-version: '22'
           cache: 'npm'
           cache-dependency-path: functions/package-lock.json
-      - run: npm install -g firebase-tools@13
+      # Pinned ahead of ci.yml/rules-tests (still 13) deliberately. firebase-tools 13
+      # aborts a functions deploy when it cannot list Firebase Extensions instances,
+      # which needs firebaseextensions.instances.list — a permission no custom role can
+      # grant. 15 catches that failure and continues (lib/deploy/extensions/prepare.js,
+      # prepareDynamicExtensions). This project installs no extensions, so the listing
+      # has nothing to report either way.
+      - run: npm install -g firebase-tools@15
 
       - id: auth
         uses: google-github-actions/auth@v3
@@ -188,41 +194,6 @@ jobs:
       - name: Deploy Firestore rules
         if: needs.detect.outputs.rules == 'true'
         run: firebase deploy --only firestore:rules --project "$FIREBASE_PROJECT" --non-interactive
-
-      # TEMPORARY — card DPGT, Phase 4 diagnostics. Remove once the Storage deploy
-      # succeeds. Round 1 of this step established that `defaultBucket` returns a
-      # genuine `404 NOT_FOUND` (not `PERMISSION_DENIED`) to the deploy account,
-      # while the bucket list and the Firebase project both return 200 for the same
-      # token. The account is also missing `labels` on the project response that an
-      # owner token receives, which suggests its effective permission set is not what
-      # the granted roles imply. `testIamPermissions` settles that directly: it
-      # reports which of these permissions the deploy account actually holds.
-      - name: 'Debug: effective permissions of the deploy account'
-        if: needs.detect.outputs.storage == 'true'
-        continue-on-error: true
-        run: |
-          set -uo pipefail
-          TOKEN="$(gcloud auth print-access-token)"
-
-          echo "=== identity in the credentials file"
-          node -e "console.log(require(process.env.GOOGLE_APPLICATION_CREDENTIALS).client_email)"
-
-          echo "=== testIamPermissions on projects/${FIREBASE_PROJECT}"
-          echo '{"permissions":["firebasestorage.defaultBucket.get","firebasestorage.defaultBucket.create","firebasestorage.buckets.get","firebasestorage.buckets.list","firebase.projects.get","firebase.clients.get","resourcemanager.projects.get","storage.buckets.get"]}' > perms.json
-          curl -sS -w '\nHTTP %{http_code}\n' -X POST \
-            -H "Authorization: Bearer ${TOKEN}" \
-            -H 'Content-Type: application/json' \
-            --data-binary @perms.json \
-            "https://cloudresourcemanager.googleapis.com/v1/projects/${FIREBASE_PROJECT}:testIamPermissions"
-
-          echo "=== GCS metadata for the default bucket"
-          curl -sS -o gcs.json -w 'HTTP %{http_code}\n' \
-            -H "Authorization: Bearer ${TOKEN}" \
-            "https://storage.googleapis.com/storage/v1/b/${FIREBASE_PROJECT}.firebasestorage.app"
-          cat gcs.json
-          echo
-
-          rm -f perms.json gcs.json
 
       - name: Deploy Storage rules
         if: needs.detect.outputs.storage == 'true'
