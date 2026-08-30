@@ -189,6 +189,34 @@ jobs:
         if: needs.detect.outputs.rules == 'true'
         run: firebase deploy --only firestore:rules --project "$FIREBASE_PROJECT" --non-interactive
 
+      # TEMPORARY — card DPGT, Phase 4 diagnostics. Remove once the Storage deploy
+      # succeeds. `firebase deploy --only storage` fails with "Firebase Storage has
+      # not been set up", but that message is what firebase-tools emits for ANY HTTP
+      # 404 from the defaultBucket endpoint (lib/gcp/storage.js, getDefaultBucket) —
+      # Storage IS set up (default bucket items-d4904.firebasestorage.app). This step
+      # prints the raw status and body the deploy service account actually receives,
+      # so the missing permission can be named instead of guessed at.
+      - name: 'Debug: raw Firebase Storage API responses seen by the deploy account'
+        if: needs.detect.outputs.storage == 'true'
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          echo "Active credential:"
+          gcloud auth list --format='value(account)'
+          TOKEN="$(gcloud auth print-access-token)"
+          for URL in \
+            "https://firebasestorage.googleapis.com/v1alpha/projects/${FIREBASE_PROJECT}/defaultBucket" \
+            "https://firebasestorage.googleapis.com/v1beta/projects/${FIREBASE_PROJECT}/buckets" \
+            "https://firebase.googleapis.com/v1beta1/projects/${FIREBASE_PROJECT}"
+          do
+            echo "=== GET ${URL}"
+            curl -sS -o response.json -w 'HTTP %{http_code}\n' \
+              -H "Authorization: Bearer ${TOKEN}" "${URL}"
+            cat response.json
+            echo
+          done
+          rm -f response.json
+
       - name: Deploy Storage rules
         if: needs.detect.outputs.storage == 'true'
         run: firebase deploy --only storage --project "$FIREBASE_PROJECT" --non-interactive
