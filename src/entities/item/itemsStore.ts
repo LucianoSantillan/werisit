@@ -12,7 +12,7 @@ import {
 import { deleteImageFiles } from '../../shared/lib/image-operations';
 import { log, logStorageError, logNotificationError, logImageError } from '../../shared/lib/error-logging';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
-import { imageStorage, localImageExists } from '../../shared/lib/firebase-image-storage';
+import { imageStorage, localImageExists, getImageStoragePath } from '../../shared/lib/firebase-image-storage';
 import { migrateItemImages } from '../utils/imageMigration';
 import { isRemoteUpdate, firestoreSync } from '../../shared/lib/firestore-sync';
 import type { RemoteChange } from '../../shared/lib/firestore-sync';
@@ -317,6 +317,17 @@ export const itemsStoreHelpers = {
             context: { itemId: id, imageCount: currentItem.images?.length },
           });
         });
+
+        // Clean up images from Cloud Storage
+        if (_householdId) {
+          for (const img of currentItem.images) {
+            imageStorage.deleteImage(getImageStoragePath(_householdId, img.id)).catch((error) => {
+              logImageError(error, 'delete', {
+                context: { itemId: id, imageId: img.id, operation: 'soft delete (cloud)' },
+              });
+            });
+          }
+        }
       }
     }
   },
@@ -339,6 +350,17 @@ export const itemsStoreHelpers = {
           context: { itemId: id, imageCount: currentItem.images?.length, operation: 'hard delete' },
         });
       });
+
+      // Clean up images from Cloud Storage
+      if (_householdId) {
+        for (const img of currentItem.images) {
+          imageStorage.deleteImage(getImageStoragePath(_householdId, img.id)).catch((error) => {
+            logImageError(error, 'delete', {
+              context: { itemId: id, imageId: img.id, operation: 'hard delete (cloud)' },
+            });
+          });
+        }
+      }
     }
 
     itemsStore$.items[id].delete();
