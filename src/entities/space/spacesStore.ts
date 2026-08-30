@@ -9,7 +9,7 @@ import { deleteImageFile } from '../../shared/lib/image-operations';
 import { log, logStorageError, logImageError } from '../../shared/lib/error-logging';
 import { logger } from '../../shared/lib/file-logger';
 import type { ImageRef } from '../../shared/lib/firebase-image-storage';
-import { imageStorage, localImageExists } from '../../shared/lib/firebase-image-storage';
+import { imageStorage, localImageExists, getImageStoragePath } from '../../shared/lib/firebase-image-storage';
 import { migrateSpaceImage } from '../utils/imageMigration';
 import { isRemoteUpdate, firestoreSync } from '../../shared/lib/firestore-sync';
 import type { RemoteChange } from '../../shared/lib/firestore-sync';
@@ -301,6 +301,13 @@ export const spacesStoreHelpers = {
             context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete', imageType: 'thumbnail' },
           });
         });
+        if (_householdId) {
+          imageStorage.deleteImage(getImageStoragePath(_householdId, currentSpace.image.id)).catch((error) => {
+            logImageError(error, 'delete', {
+              context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete (cloud)', imageType: 'thumbnail' },
+            });
+          });
+        }
       }
       if (currentSpace.statusImage) {
         deleteImageFile(currentSpace.statusImage.localUri).catch((error) => {
@@ -308,6 +315,13 @@ export const spacesStoreHelpers = {
             context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete', imageType: 'status' },
           });
         });
+        if (_householdId) {
+          imageStorage.deleteImage(getImageStoragePath(_householdId, currentSpace.statusImage.id)).catch((error) => {
+            logImageError(error, 'delete', {
+              context: { spaceId: id, spaceName: currentSpace.name, operation: 'soft delete (cloud)', imageType: 'status' },
+            });
+          });
+        }
       }
     }
   },
@@ -324,6 +338,13 @@ export const spacesStoreHelpers = {
             context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete', imageType: 'thumbnail' },
           });
         });
+        if (_householdId) {
+          imageStorage.deleteImage(getImageStoragePath(_householdId, currentSpace.image.id)).catch((error) => {
+            logImageError(error, 'delete', {
+              context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete (cloud)', imageType: 'thumbnail' },
+            });
+          });
+        }
       }
       if (currentSpace.statusImage) {
         deleteImageFile(currentSpace.statusImage.localUri).catch((error) => {
@@ -331,6 +352,13 @@ export const spacesStoreHelpers = {
             context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete', imageType: 'status' },
           });
         });
+        if (_householdId) {
+          imageStorage.deleteImage(getImageStoragePath(_householdId, currentSpace.statusImage.id)).catch((error) => {
+            logImageError(error, 'delete', {
+              context: { spaceId: id, spaceName: currentSpace.name, operation: 'hard delete (cloud)', imageType: 'status' },
+            });
+          });
+        }
       }
     }
 
