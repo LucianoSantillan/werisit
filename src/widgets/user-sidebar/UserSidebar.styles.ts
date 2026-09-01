@@ -57,6 +57,40 @@ export const styles = StyleSheet.create({
     color: colors.textMuted,
     marginBottom: 32,
   },
+  usageSection: {
+    marginBottom: 24,
+  },
+  usageHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 8,
+  },
+  usageTitle: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+  },
+  usageLine: {
+    fontSize: 14,
+    color: colors.textPrimary,
+    marginBottom: 4,
+  },
+  usageHelpButton: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  usageHelpButtonText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.textMuted,
+  },
   languageLabel: {
     fontSize: 13,
     fontWeight: '600',

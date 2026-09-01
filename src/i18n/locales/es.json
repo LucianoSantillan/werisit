@@ -64,6 +64,8 @@
     "premiumPlanName": "Plan Premium",
     "featureAiSearch": "Búsqueda con IA (30 al mes)",
     "featureImageAnalysis": "Análisis automático de imágenes (30 al mes)",
+    "featureItemLimit": "Hasta {{limit}} ítems",
+    "featureSpaceLimit": "Hasta {{limit}} espacios",
     "alreadySubscribed": "Ya tienes una suscripción activa.",
     "subscribe": "Suscribirse",
     "noSubscriptionAvailable": "No hay suscripciones disponibles en este momento.",
@@ -232,7 +234,12 @@
     "language": "Idioma",
     "languageEnglish": "English",
     "languageSpanish": "Español",
-    "languageSystem": "Predeterminado del sistema"
+    "languageSystem": "Predeterminado del sistema",
+    "usageTitle": "Uso",
+    "usageItems": "Ítems: {{used}} / {{limit}}",
+    "usageSpaces": "Espacios: {{used}} / {{limit}}",
+    "usageHelpTitle": "Sobre tu uso",
+    "usageHelpMessage": "Muestra cuántos ítems y espacios has creado en relación con el límite de tu plan. El plan gratuito incluye 30 ítems y 15 espacios; Premium incluye 300 ítems y 50 espacios."
   },
   "devBackendBanner": {
     "production": "⚠️ Firestore de PRODUCCIÓN — los datos de prueba contaminarán los datos reales",
