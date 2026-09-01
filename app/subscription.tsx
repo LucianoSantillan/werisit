@@ -13,6 +13,7 @@ import {
   isAlreadyActiveError,
   isUserCancelledError,
 } from '../src/features/subscription';
+import { PAID_TIER_LIMITS } from '../src/shared/lib/tier-limits';
 import { log } from '../src/shared/lib/error-logging';
 import { functions } from '../src/shared/lib/firebase';
 import { colors } from '../src/shared/theme/colors';
@@ -99,6 +100,8 @@ export default function SubscriptionScreen() {
               <Text style={styles.cardTitle}>{t('subscription.premiumPlanName')}</Text>
               <Text style={styles.cardPrice}>{pkg.product.priceString}</Text>
               <View style={styles.featureList}>
+                <Text style={styles.featureItem}>✓ {t('subscription.featureItemLimit', { limit: PAID_TIER_LIMITS.items })}</Text>
+                <Text style={styles.featureItem}>✓ {t('subscription.featureSpaceLimit', { limit: PAID_TIER_LIMITS.spaces })}</Text>
                 <Text style={styles.featureItem}>✓ {t('subscription.featureAiSearch')}</Text>
                 <Text style={styles.featureItem}>✓ {t('subscription.featureImageAnalysis')}</Text>
               </View>

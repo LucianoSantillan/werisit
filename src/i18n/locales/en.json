@@ -64,6 +64,8 @@
     "premiumPlanName": "Premium plan",
     "featureAiSearch": "AI-powered search (30/month)",
     "featureImageAnalysis": "Automatic image analysis (30/month)",
+    "featureItemLimit": "Up to {{limit}} items",
+    "featureSpaceLimit": "Up to {{limit}} spaces",
     "alreadySubscribed": "You're already subscribed.",
     "subscribe": "Subscribe",
     "noSubscriptionAvailable": "No subscription available right now.",
@@ -232,7 +234,12 @@
     "language": "Language",
     "languageEnglish": "English",
     "languageSpanish": "Español",
-    "languageSystem": "System default"
+    "languageSystem": "System default",
+    "usageTitle": "Usage",
+    "usageItems": "Items: {{used}} / {{limit}}",
+    "usageSpaces": "Spaces: {{used}} / {{limit}}",
+    "usageHelpTitle": "About your usage",
+    "usageHelpMessage": "Shows how many items and spaces you've created against your plan's limit. Free plans include 30 items and 15 spaces; Premium includes 300 items and 50 spaces."
   },
   "devBackendBanner": {
     "production": "⚠️ PRODUCTION Firestore — test data will pollute real data",
