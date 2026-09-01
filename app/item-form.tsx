@@ -13,7 +13,8 @@ import { parseDateString, formatDateToString, formatDateInput } from '../src/sha
 import { AIExtraInfoModal } from '../src/widgets/item-form-modal/AIExtraInfoModal';
 import { log, logAIError } from '../src/shared/lib/error-logging';
 import { useAlert } from '../src/shared/contexts/AlertContext';
-import { useSubscription } from '../src/features/subscription';
+import { useSubscription, readTierUsage } from '../src/features/subscription';
+import { showTierLimitAlert } from '../src/shared/lib/tier-limit-alert';
 import { colors } from '../src/shared/theme/colors';
 
 export default function ItemFormScreen() {
@@ -198,22 +199,18 @@ export default function ItemFormScreen() {
     setQuantity(1);
   };
 
-  const FREE_TIER_ITEM_LIMIT = 30;
-
   const saveItem = async () => {
-    if (!isEditMode && !isEntitled) {
-      const activeItemCount = itemsStoreHelpers.getAllItems().filter((item) => !item.deletedAt).length;
-      if (activeItemCount >= FREE_TIER_ITEM_LIMIT) {
-        Alert.alert(
-          t('itemForm.subscriptionRequiredTitle'),
-          t('itemForm.freeTierLimitMessage', { limit: FREE_TIER_ITEM_LIMIT }),
-          [
-            { text: t('common.cancel'), style: 'cancel' },
-            { text: t('itemForm.upgrade'), onPress: () => router.push('/subscription') },
-          ]
-        );
-        return false;
-      }
+    const usage = readTierUsage(isEntitled);
+    const onUpgrade = () => router.push('/subscription');
+
+    if (!isEditMode && !usage.items.canCreate) {
+      showTierLimitAlert({ resource: 'items', intent: 'create', limit: usage.items.limit, t, onUpgrade });
+      return false;
+    }
+
+    if (isEditMode && !usage.items.canEdit) {
+      showTierLimitAlert({ resource: 'items', intent: 'edit', limit: usage.items.limit, t, onUpgrade });
+      return false;
     }
 
     // Validate item before saving

@@ -4,7 +4,7 @@ import { render, screen, act, userEvent } from '@testing-library/react-native';
 import { useLocalSearchParams } from 'expo-router';
 import ItemFormScreen from '../item-form';
 import { useImagePicker } from '../../src/shared/hooks/useImagePicker';
-import { useSubscription } from '../../src/features/subscription';
+import { useSubscription, readTierUsage } from '../../src/features/subscription';
 import { analyzeImageForItem } from '../../src/features/ai-analysis/analyzeImage';
 
 jest.mock('../../src/shared/hooks/useImagePicker', () => ({
@@ -13,6 +13,7 @@ jest.mock('../../src/shared/hooks/useImagePicker', () => ({
 
 jest.mock('../../src/features/subscription', () => ({
   useSubscription: jest.fn(),
+  readTierUsage: jest.fn(),
 }));
 
 jest.mock('../../src/features/ai-analysis/analyzeImage', () => ({
@@ -205,5 +206,174 @@ describe('ItemFormScreen — AI affordance (variant B)', () => {
       expect.any(Array)
     );
     expect(analyzeImageForItem).not.toHaveBeenCalled();
+  });
+});
+
+function itemsUsage(canCreate: boolean, canEdit: boolean, limit: number) {
+  return {
+    items: { count: 0, limit, canCreate, canEdit },
+    spaces: { count: 0, limit: 15, canCreate: true, canEdit: true },
+  };
+}
+
+describe('ItemFormScreen — tier limit gates', () => {
+  const { itemsStoreHelpers } = jest.requireMock('../../src/entities/item/itemsStore');
+  const { Item } = jest.requireMock('../../src/entities');
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    (useImagePicker as jest.Mock).mockReturnValue({
+      imageUrl: '',
+      setImageUrl: jest.fn(),
+      handlePickImage: jest.fn(),
+      handleTakePhoto: jest.fn(),
+      clearImage: jest.fn(),
+    });
+
+    (Item.validate as jest.Mock).mockResolvedValue({ success: true });
+    (Item.create as jest.Mock).mockResolvedValue({
+      toJSON: () => ({ name: 'New item', quantity: 1 }),
+    });
+
+    jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+  });
+
+  it('blocks create for a free user exactly at the item limit (30)', async () => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ mode: 'create' });
+    (useSubscription as jest.Mock).mockReturnValue({ isEntitled: false });
+    (readTierUsage as jest.Mock).mockReturnValue(itemsUsage(false, true, 30));
+    const user = userEvent.setup();
+
+    render(<ItemFormScreen />);
+    await user.type(screen.getByPlaceholderText('Enter name'), 'Extra item');
+    await user.press(screen.getByText('Save'));
+
+    expect(Alert.alert).toHaveBeenCalledWith(
+      'Limit reached',
+      expect.stringContaining('30'),
+      expect.any(Array)
+    );
+    expect(itemsStoreHelpers.addItem).not.toHaveBeenCalled();
+  });
+
+  it('allows edit for a free user exactly at the item limit (30)', async () => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ mode: 'edit', itemId: 'item-1' });
+    (useSubscription as jest.Mock).mockReturnValue({ isEntitled: false });
+    (readTierUsage as jest.Mock).mockReturnValue(itemsUsage(false, true, 30));
+    (itemsStoreHelpers.getItem as jest.Mock).mockReturnValue({
+      id: 'item-1',
+      name: 'Existing item',
+      quantity: 1,
+    });
+    const user = userEvent.setup();
+
+    render(<ItemFormScreen />);
+    await user.press(screen.getByText('Update'));
+
+    expect(itemsStoreHelpers.updateItem).toHaveBeenCalled();
+    expect(Alert.alert).not.toHaveBeenCalled();
+  });
+
+  it('blocks both create and edit for a free user over the item limit (31)', async () => {
+    (useSubscription as jest.Mock).mockReturnValue({ isEntitled: false });
+    (readTierUsage as jest.Mock).mockReturnValue(itemsUsage(false, false, 30));
+
+    // Create
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ mode: 'create' });
+    const createUser = userEvent.setup();
+    const { unmount } = render(<ItemFormScreen />);
+    await createUser.type(screen.getByPlaceholderText('Enter name'), 'Extra item');
+    await createUser.press(screen.getByText('Save'));
+    expect(itemsStoreHelpers.addItem).not.toHaveBeenCalled();
+    unmount();
+
+    jest.clearAllMocks();
+    (useSubscription as jest.Mock).mockReturnValue({ isEntitled: false });
+    (readTierUsage as jest.Mock).mockReturnValue(itemsUsage(false, false, 30));
+    (itemsStoreHelpers.getItem as jest.Mock).mockReturnValue({
+      id: 'item-1',
+      name: 'Existing item',
+      quantity: 1,
+    });
+
+    // Edit
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ mode: 'edit', itemId: 'item-1' });
+    const editUser = userEvent.setup();
+    render(<ItemFormScreen />);
+    await editUser.press(screen.getByText('Update'));
+
+    expect(itemsStoreHelpers.updateItem).not.toHaveBeenCalled();
+    expect(Alert.alert).toHaveBeenCalledWith(
+      'Limit reached',
+      expect.any(String),
+      expect.any(Array)
+    );
+  });
+
+  it('allows create for a free user under the item limit (29)', async () => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ mode: 'create' });
+    (useSubscription as jest.Mock).mockReturnValue({ isEntitled: false });
+    (readTierUsage as jest.Mock).mockReturnValue(itemsUsage(true, true, 30));
+    const user = userEvent.setup();
+
+    render(<ItemFormScreen />);
+    await user.type(screen.getByPlaceholderText('Enter name'), 'New item');
+    await user.press(screen.getByText('Save'));
+
+    expect(itemsStoreHelpers.addItem).toHaveBeenCalled();
+    expect(Alert.alert).not.toHaveBeenCalled();
+  });
+
+  it('blocks create for a paid user exactly at the item limit (300)', async () => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ mode: 'create' });
+    (useSubscription as jest.Mock).mockReturnValue({ isEntitled: true });
+    (readTierUsage as jest.Mock).mockReturnValue(itemsUsage(false, true, 300));
+    const user = userEvent.setup();
+
+    render(<ItemFormScreen />);
+    await user.type(screen.getByPlaceholderText('Enter name'), 'Extra item');
+    await user.press(screen.getByText('Save'));
+
+    expect(Alert.alert).toHaveBeenCalledWith(
+      'Limit reached',
+      expect.stringContaining('300'),
+      expect.any(Array)
+    );
+    expect(itemsStoreHelpers.addItem).not.toHaveBeenCalled();
+  });
+
+  it('blocks both create and edit for a paid user over the item limit (301)', async () => {
+    (useSubscription as jest.Mock).mockReturnValue({ isEntitled: true });
+    (readTierUsage as jest.Mock).mockReturnValue(itemsUsage(false, false, 300));
+
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ mode: 'create' });
+    const createUser = userEvent.setup();
+    const { unmount } = render(<ItemFormScreen />);
+    await createUser.type(screen.getByPlaceholderText('Enter name'), 'Extra item');
+    await createUser.press(screen.getByText('Save'));
+    expect(itemsStoreHelpers.addItem).not.toHaveBeenCalled();
+    unmount();
+
+    jest.clearAllMocks();
+    (useSubscription as jest.Mock).mockReturnValue({ isEntitled: true });
+    (readTierUsage as jest.Mock).mockReturnValue(itemsUsage(false, false, 300));
+    (itemsStoreHelpers.getItem as jest.Mock).mockReturnValue({
+      id: 'item-1',
+      name: 'Existing item',
+      quantity: 1,
+    });
+
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ mode: 'edit', itemId: 'item-1' });
+    const editUser = userEvent.setup();
+    render(<ItemFormScreen />);
+    await editUser.press(screen.getByText('Update'));
+
+    expect(itemsStoreHelpers.updateItem).not.toHaveBeenCalled();
+    expect(Alert.alert).toHaveBeenCalledWith(
+      'Limit reached',
+      expect.any(String),
+      expect.any(Array)
+    );
   });
 });
