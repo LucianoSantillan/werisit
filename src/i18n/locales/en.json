@@ -52,7 +52,6 @@
     "tagLimitMessage": "Maximum 20 tags allowed",
     "tagTooLongTitle": "Tag Too Long",
     "tagTooLongMessage": "Tag must be less than 30 characters",
-    "freeTierLimitMessage": "Free plan is limited to {{limit}} items. Upgrade to add more.",
     "validationErrorTitle": "Validation Error",
     "itemAddedMessage": "Item added! Update space status?",
     "updateStatusAction": "Update Status",
@@ -238,5 +237,13 @@
   "devBackendBanner": {
     "production": "⚠️ PRODUCTION Firestore — test data will pollute real data",
     "emulatorUnreachable": "⚠️ Emulator unreachable at {{host}} — writes are NOT saving"
+  },
+  "tierLimits": {
+    "title": "Limit reached",
+    "upgrade": "Upgrade",
+    "itemsCreateBlocked": "You've reached your plan's limit of {{limit}} items. Upgrade to add more.",
+    "spacesCreateBlocked": "You've reached your plan's limit of {{limit}} spaces. Upgrade to add more.",
+    "itemsEditBlocked": "You have more items than your plan's limit of {{limit}}. Your data stays readable, but editing is blocked until you're back under the limit or upgrade. Deleting an item restores your ability to save.",
+    "spacesEditBlocked": "You have more spaces than your plan's limit of {{limit}}. Your data stays readable, but editing is blocked until you're back under the limit or upgrade. Deleting a space restores your ability to save."
   }
 }

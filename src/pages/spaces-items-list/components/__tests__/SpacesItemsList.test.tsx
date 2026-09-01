@@ -290,4 +290,60 @@ describe('SpacesItemsList', () => {
     expect(screen.getByText(/SpaceBreadcrumb:/)).toBeTruthy(); // Should have spaceBreadcrumb
     expect(screen.queryByText(/ParentPath:/)).toBeNull(); // Should NOT have parentPath
   });
+
+  it('renders every space and item card fully when the household is over its tier limit', () => {
+    // Tier limits only ever gate create/edit (item-form.tsx, useSpaceForm.ts); this list
+    // has no tier awareness at all, so it must never dim, hide, or truncate rows for
+    // being over the free-tier item/space count — read access is unconditional.
+    // Kept within FlatList's default initialNumToRender (10) so every row is actually
+    // mounted in this jsdom render, rather than testing RN's own virtualization.
+    const getSpaceParentPathSpy = jest.spyOn(breadcrumbHelpers, 'getSpaceParentPath');
+    getSpaceParentPathSpy.mockReturnValue(undefined);
+
+    const spaceData = Array.from({ length: 4 }, (_, index) => ({
+      type: 'space' as const,
+      data: {
+        id: `over-limit-space-${index}`,
+        visibleId: String(index),
+        name: `Over Limit Space ${index}`,
+        createdAt: '2025-01-15T00:00:00.000Z',
+      } satisfies StoredSpace,
+    }));
+
+    const itemData = Array.from({ length: 4 }, (_, index) => ({
+      type: 'item' as const,
+      data: {
+        id: `over-limit-item-${index}`,
+        name: `Over Limit Item ${index}`,
+        spaceId: 'over-limit-space-0',
+        createdAt: '2025-01-15T00:00:00.000Z',
+      },
+    }));
+
+    render(
+      <SpacesItemsList
+        data={[...spaceData, ...itemData]}
+        searchQuery=""
+        filterType="all"
+        filterScope="current"
+        navigationRef={mockNavigationRef}
+        fullScreenImageRef={mockFullScreenImageRef}
+        spaceActionsMenuRef={mockSpaceActionsMenuRef}
+        itemActionsMenuRef={mockItemActionsMenuRef}
+        selectionMode={false}
+        selectedItemIds={new Set()}
+        onToggleItemSelection={mockOnToggleItemSelection}
+        onStartSelection={mockOnStartSelection}
+      />
+    );
+
+    spaceData.forEach(({ data: space }) => {
+      expect(screen.getByTestId(`space-card-${space.id}`)).toBeTruthy();
+    });
+    itemData.forEach(({ data: item }) => {
+      expect(screen.getByTestId(`item-card-${item.id}`)).toBeTruthy();
+    });
+
+    getSpaceParentPathSpy.mockRestore();
+  });
 });

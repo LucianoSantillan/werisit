@@ -52,7 +52,6 @@
     "tagLimitMessage": "Se permiten un máximo de 20 etiquetas",
     "tagTooLongTitle": "Etiqueta demasiado larga",
     "tagTooLongMessage": "La etiqueta debe tener menos de 30 caracteres",
-    "freeTierLimitMessage": "El plan gratuito está limitado a {{limit}} ítems. Mejora tu plan para agregar más.",
     "validationErrorTitle": "Error de validación",
     "itemAddedMessage": "¡Ítem agregado! ¿Actualizar el estado del espacio?",
     "updateStatusAction": "Actualizar estado",
@@ -238,5 +237,13 @@
   "devBackendBanner": {
     "production": "⚠️ Firestore de PRODUCCIÓN — los datos de prueba contaminarán los datos reales",
     "emulatorUnreachable": "⚠️ Emulador no disponible en {{host}} — los cambios no se están guardando"
+  },
+  "tierLimits": {
+    "title": "Límite alcanzado",
+    "upgrade": "Mejorar plan",
+    "itemsCreateBlocked": "Has alcanzado el límite de tu plan de {{limit}} ítems. Mejora tu plan para agregar más.",
+    "spacesCreateBlocked": "Has alcanzado el límite de tu plan de {{limit}} espacios. Mejora tu plan para agregar más.",
+    "itemsEditBlocked": "Tienes más ítems que el límite de tu plan de {{limit}}. Tus datos siguen disponibles para consulta, pero no puedes editarlos hasta estar por debajo del límite o mejorar tu plan. Eliminar un ítem restablece tu capacidad de guardar.",
+    "spacesEditBlocked": "Tienes más espacios que el límite de tu plan de {{limit}}. Tus datos siguen disponibles para consulta, pero no puedes editarlos hasta estar por debajo del límite o mejorar tu plan. Eliminar un espacio restablece tu capacidad de guardar."
   }
 }

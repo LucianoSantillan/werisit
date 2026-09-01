@@ -1,11 +1,12 @@
 import { Alert } from 'react-native';
+import type { TFunction } from 'i18next';
 import type { LimitedResource, WriteIntent } from './tier-limits';
 
 export interface ShowTierLimitAlertOptions {
   resource: LimitedResource;
   intent: WriteIntent;
   limit: number;
-  t: (key: string, options?: object) => string;
+  t: TFunction;
   onUpgrade: () => void;
 }
 

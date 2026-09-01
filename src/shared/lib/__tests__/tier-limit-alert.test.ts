@@ -1,16 +1,17 @@
 import { Alert } from 'react-native';
+import type { TFunction } from 'i18next';
 import { showTierLimitAlert } from '../tier-limit-alert';
 
 describe('showTierLimitAlert', () => {
   let onUpgrade: jest.Mock;
-  let t: jest.Mock;
+  let t: TFunction;
 
   beforeEach(() => {
     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     onUpgrade = jest.fn();
     t = jest.fn((key: string, options?: object) =>
       options ? `${key}:${JSON.stringify(options)}` : key
-    );
+    ) as unknown as TFunction;
   });
 
   afterEach(() => {
