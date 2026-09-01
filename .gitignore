@@ -65,3 +65,6 @@ ui-debug.log
 
 # graphify graph output (regenerated locally, not tracked to keep PR diffs clean)
 graphify-out/
+
+# codegraph index (local only, per-worktree)
+.codegraph/
