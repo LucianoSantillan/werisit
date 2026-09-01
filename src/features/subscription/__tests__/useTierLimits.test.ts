@@ -88,6 +88,35 @@ describe('readTierUsage', () => {
     expect(usage.items.limit).toBe(300);
     expect(usage.spaces.limit).toBe(50);
   });
+
+  it('recomputes the count and flips canCreate back to true once a row gains deletedAt', () => {
+    // At the free item limit (30): canCreate is false.
+    const atLimitItems: Record<string, StoredItem> = {};
+    for (let i = 0; i < 30; i++) {
+      atLimitItems[`item-${i}`] = {
+        id: `item-${i}`,
+        name: `Item ${i}`,
+        createdAt: '2025-01-15T00:00:00.000Z',
+        quantity: 1,
+      };
+    }
+    (itemsStore$.items.get as jest.Mock).mockReturnValue(atLimitItems);
+
+    const usageBeforeDelete = readTierUsage(false);
+    expect(usageBeforeDelete.items.count).toBe(30);
+    expect(usageBeforeDelete.items.canCreate).toBe(false);
+
+    // Deleting one row is never itself blocked; a subsequent read must reflect it.
+    const afterDelete = {
+      ...atLimitItems,
+      'item-0': { ...atLimitItems['item-0'], deletedAt: '2025-03-01T00:00:00.000Z' },
+    };
+    (itemsStore$.items.get as jest.Mock).mockReturnValue(afterDelete);
+
+    const usageAfterDelete = readTierUsage(false);
+    expect(usageAfterDelete.items.count).toBe(29);
+    expect(usageAfterDelete.items.canCreate).toBe(true);
+  });
 });
 
 describe('useTierLimits', () => {
