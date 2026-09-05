@@ -1,0 +1,63 @@
+appId: com.werisit.app.debug
+---
+# Subscription purchase flow — SEMI-AUTOMATED, requires a human for the Google Play
+# sandbox purchase step (step 6 below). See .maestro/README.md before running this.
+# Assumes the test-account@example.com sandbox account is already signed in on-device
+# (no clearState here — clearing app data signs the account out).
+
+- launchApp
+- waitForAnimationToEnd:
+    timeout: 30000
+
+# Handle notification permission dialog if it appears
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+      - waitForAnimationToEnd:
+          timeout: 1000
+
+# Step 1: Reach the AI-search paywall trigger (no premium entitlement yet)
+# Type any query so the "AI" search button appears, then tap it to open the paywall.
+- tapOn:
+    id: "search-input"
+- inputText: "test"
+- tapOn: "AI"
+
+# Step 2: The paywall alert appears; tap "Upgrade" to navigate to /subscription
+- assertVisible: "Subscription required"
+- tapOn: "Upgrade"
+
+# Step 3: Verify the Premium screen loaded with the offering
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: "Premium"
+- assertVisible: "Premium plan"
+
+# Step 4: Start the purchase
+- tapOn: "Subscribe"
+
+# Step 5: Google Play sandbox purchase sheet — out of Maestro's reach.
+# Take note: the operator must complete the sandbox purchase by hand here
+# (using the test-account@example.com Google Play sandbox tester account),
+# then let the flow resume once the purchase sheet closes.
+- waitForAnimationToEnd:
+    timeout: 60000
+
+# Step 6: Verify the purchase completed and the screen navigated back
+- assertVisible: "Subscription active!"
+
+# Step 7: Re-enter /subscription and confirm the entitlement stuck.
+# Once entitled, the AI-search paywall no longer triggers (the app runs the real
+# AI search instead), so re-enter via the deep link directly (scheme "mobile",
+# app.config.js:22) rather than repeating the paywall trigger.
+- openLink: "mobile://subscription"
+- waitForAnimationToEnd:
+    timeout: 1000
+- assertVisible: "You're already subscribed."
+
+# Step 8: Restore purchases is idempotent on an already-entitled account
+- tapOn: "Restore purchases"
+- assertVisible: "Restored"
+- assertVisible: "Purchases restored."

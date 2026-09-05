@@ -1,4 +1,4 @@
-appId: com.anonymous.mobile.debug
+appId: com.werisit.app.debug
 ---
 # Clear app data to start fresh
 - clearState

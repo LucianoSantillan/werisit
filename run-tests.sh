@@ -12,7 +12,7 @@ fi
 
 MAESTRO_DIR=".maestro"
 TEST_FILE=""
-PACKAGE_NAME="com.anonymous.mobile.debug"
+PACKAGE_NAME="com.werisit.app.debug"
 SKIP_BUILD=false
 
 # Detectar qué dispositivo usar (preferir dispositivo real sobre emulador)
