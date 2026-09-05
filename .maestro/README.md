@@ -1,6 +1,6 @@
 # Maestro E2E flows
 
-Flows in this directory drive the **debug** build (`appId: com.werisit.app.debug`) on a
+Flows in this directory drive the **debug** build (`appId: com.werisit.app`) on a
 connected Android device or emulator. Use `run-tests.sh` from the repo root to build/install
 and run a flow, or `maestro test .maestro/<flow>.yaml` directly against an already-installed
 debug APK.
