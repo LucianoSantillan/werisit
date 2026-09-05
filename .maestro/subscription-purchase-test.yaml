@@ -1,4 +1,4 @@
-appId: com.werisit.app.debug
+appId: com.werisit.app
 ---
 # Subscription purchase flow — SEMI-AUTOMATED, requires a human for the Google Play
 # sandbox purchase step (step 6 below). See .maestro/README.md before running this.
