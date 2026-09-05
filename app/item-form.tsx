@@ -4,9 +4,8 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Item } from '../src/entities';
-import * as Crypto from 'expo-crypto';
 import { itemsStoreHelpers } from '../src/entities/item/itemsStore';
-import type { ImageRef } from '../src/shared/lib/firebase-image-storage';
+import { createAndPersistItem, updateAndPersistItem } from '../src/features/items/itemsPersistenceService';
 import { useImagePicker } from '../src/shared/hooks/useImagePicker';
 import { analyzeImageForItem } from '../src/features/ai-analysis/analyzeImage';
 import { parseDateString, formatDateToString, formatDateInput } from '../src/shared/utils/dateFormatting';
@@ -238,40 +237,10 @@ export default function ItemFormScreen() {
     try {
       if (isEditMode && params.itemId) {
         // Update existing item
-        const existingItem = itemsStoreHelpers.getItem(params.itemId);
-        const imageRefs = images?.map((uri) => {
-          const existing = existingItem?.images?.find((img) => img.localUri === uri);
-          return existing || { id: Crypto.randomUUID(), localUri: uri, downloadUrl: null };
-        });
-        const updates = {
-          name,
-          description: description || undefined,
-          images: imageRefs,
-          tags: tags.length > 0 ? tags : undefined,
-          deletableDate: parsedDate?.toISOString(),
-          retired,
-          quantity,
-        };
-        itemsStoreHelpers.updateItem(params.itemId, updates);
+        await updateAndPersistItem(params.itemId, { ...itemParams, retired });
       } else {
         // Create new item
-        const item = await Item.create(itemParams);
-
-        const itemJson = item.toJSON();
-        const itemToSave = {
-          ...itemJson,
-          images: itemJson.images?.map((uri: string): ImageRef => ({
-            id: Crypto.randomUUID(),
-            localUri: uri,
-            downloadUrl: null,
-          })),
-          spaceId: params.spaceId || undefined,
-          createdAt: new Date().toISOString(),
-          deletableDate: parsedDate?.toISOString(),
-        };
-
-        // Save to Legend store (offline-first local storage)
-        itemsStoreHelpers.addItem(itemToSave);
+        const created = await createAndPersistItem({ ...itemParams, spaceId: params.spaceId || undefined });
 
         // Queue alert to update space status if item was created in a space
         if (params.spaceId) {
