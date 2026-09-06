@@ -2,8 +2,9 @@ const path = require('path');
 const { withProjectBuildGradle, withAppBuildGradle } = require('@expo/config-plugins');
 
 // Adds gradle-play-publisher so `./gradlew publishReleaseBundle` uploads the
-// release AAB straight to Play Console (internal track) using the RevenueCat
-// service account (also granted "Release to testing tracks" in Play Console).
+// release AAB straight to Play Console (closed testing / alpha track) using
+// the RevenueCat service account (also granted "Release to testing tracks"
+// in Play Console).
 function withPlayPublisher(config) {
   config = withProjectBuildGradle(config, (config) => {
     const { contents } = config.modResults;
@@ -39,7 +40,7 @@ function withPlayPublisher(config) {
 play {
     serviceAccountCredentials.set(file("${serviceAccountPath}"))
     defaultToAppBundles.set(true)
-    track.set("internal")
+    track.set("alpha")
     releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
 }`;
     }
