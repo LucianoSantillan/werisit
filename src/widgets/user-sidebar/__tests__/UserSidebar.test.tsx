@@ -52,6 +52,18 @@ describe('UserSidebar — usage counter', () => {
     expect(screen.getByText('Spaces: 20 / 50')).toBeTruthy();
   });
 
+  it('renders ∞ for an unlimited items limit', () => {
+    (useTierLimits as jest.Mock).mockReturnValue({
+      items: { count: 5, limit: Infinity, canCreate: true, canEdit: true },
+      spaces: { count: 2, limit: 15, canCreate: true, canEdit: true },
+    });
+
+    render(<UserSidebar />);
+    fireEvent.press(screen.getByText('JD'));
+
+    expect(screen.getByText('Items: 5 / ∞')).toBeTruthy();
+  });
+
   it('opens an Alert with the usage help title and message on "?" press', () => {
     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     (useTierLimits as jest.Mock).mockReturnValue({

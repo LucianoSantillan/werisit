@@ -9,22 +9,22 @@ import {
 
 describe('tier-limits', () => {
   describe('limit tables', () => {
-    it('free tier is 30 items / 15 spaces', () => {
-      expect(FREE_TIER_LIMITS).toEqual({ items: 30, spaces: 15 });
+    it('free tier is unlimited items / 15 spaces', () => {
+      expect(FREE_TIER_LIMITS).toEqual({ items: Infinity, spaces: 15 });
     });
 
-    it('paid tier is 300 items / 50 spaces', () => {
-      expect(PAID_TIER_LIMITS).toEqual({ items: 300, spaces: 50 });
+    it('paid tier is unlimited items / 50 spaces', () => {
+      expect(PAID_TIER_LIMITS).toEqual({ items: Infinity, spaces: 50 });
     });
   });
 
   describe('getLimit', () => {
-    it('returns 30 for free-tier items', () => {
-      expect(getLimit('items', false)).toBe(30);
+    it('returns Infinity for free-tier items', () => {
+      expect(getLimit('items', false)).toBe(Infinity);
     });
 
-    it('returns 300 for paid-tier items', () => {
-      expect(getLimit('items', true)).toBe(300);
+    it('returns Infinity for paid-tier items', () => {
+      expect(getLimit('items', true)).toBe(Infinity);
     });
 
     it('returns 15 for free-tier spaces', () => {
@@ -64,14 +64,26 @@ describe('tier-limits', () => {
     });
   });
 
+  describe('evaluateUsage — items are unlimited regardless of count or tier', () => {
+    it.each([false, true])('never blocks create/edit for items (isEntitled=%s)', (isEntitled) => {
+      for (const count of [0, 30, 300, 1_000_000]) {
+        const usage = evaluateUsage('items', isEntitled, count);
+        expect(usage).toEqual({
+          count,
+          limit: Infinity,
+          canCreate: true,
+          canEdit: true,
+        });
+      }
+    });
+  });
+
   describe('evaluateUsage — composition per resource x tier (boundary cases)', () => {
     const cases: Array<{
       resource: 'items' | 'spaces';
       isEntitled: boolean;
       limit: number;
     }> = [
-      { resource: 'items', isEntitled: false, limit: 30 },
-      { resource: 'items', isEntitled: true, limit: 300 },
       { resource: 'spaces', isEntitled: false, limit: 15 },
       { resource: 'spaces', isEntitled: true, limit: 50 },
     ];

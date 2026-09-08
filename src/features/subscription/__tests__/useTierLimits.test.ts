@@ -75,47 +75,39 @@ describe('readTierUsage', () => {
     expect(usage.spaces.count).toBe(0);
   });
 
-  it('uses the free limit when not entitled', () => {
+  it('items are unlimited regardless of entitlement', () => {
+    expect(readTierUsage(false).items.limit).toBe(Infinity);
+    expect(readTierUsage(true).items.limit).toBe(Infinity);
+  });
+
+  it('uses the free limit for spaces when not entitled', () => {
     const usage = readTierUsage(false);
 
-    expect(usage.items.limit).toBe(30);
     expect(usage.spaces.limit).toBe(15);
   });
 
-  it('uses the paid limit when entitled', () => {
+  it('uses the paid limit for spaces when entitled', () => {
     const usage = readTierUsage(true);
 
-    expect(usage.items.limit).toBe(300);
     expect(usage.spaces.limit).toBe(50);
   });
 
-  it('recomputes the count and flips canCreate back to true once a row gains deletedAt', () => {
-    // At the free item limit (30): canCreate is false.
-    const atLimitItems: Record<string, StoredItem> = {};
-    for (let i = 0; i < 30; i++) {
-      atLimitItems[`item-${i}`] = {
+  it('never blocks item creation, no matter how many items exist', () => {
+    const manyItems: Record<string, StoredItem> = {};
+    for (let i = 0; i < 1000; i++) {
+      manyItems[`item-${i}`] = {
         id: `item-${i}`,
         name: `Item ${i}`,
         createdAt: '2025-01-15T00:00:00.000Z',
         quantity: 1,
       };
     }
-    (itemsStore$.items.get as jest.Mock).mockReturnValue(atLimitItems);
+    (itemsStore$.items.get as jest.Mock).mockReturnValue(manyItems);
 
-    const usageBeforeDelete = readTierUsage(false);
-    expect(usageBeforeDelete.items.count).toBe(30);
-    expect(usageBeforeDelete.items.canCreate).toBe(false);
-
-    // Deleting one row is never itself blocked; a subsequent read must reflect it.
-    const afterDelete = {
-      ...atLimitItems,
-      'item-0': { ...atLimitItems['item-0'], deletedAt: '2025-03-01T00:00:00.000Z' },
-    };
-    (itemsStore$.items.get as jest.Mock).mockReturnValue(afterDelete);
-
-    const usageAfterDelete = readTierUsage(false);
-    expect(usageAfterDelete.items.count).toBe(29);
-    expect(usageAfterDelete.items.canCreate).toBe(true);
+    const usage = readTierUsage(false);
+    expect(usage.items.count).toBe(1000);
+    expect(usage.items.canCreate).toBe(true);
+    expect(usage.items.canEdit).toBe(true);
   });
 });
 
@@ -132,18 +124,18 @@ describe('useTierLimits', () => {
     const { result } = renderHook(() => useTierLimits());
 
     expect(result.current.items.count).toBe(2);
-    expect(result.current.items.limit).toBe(30);
+    expect(result.current.items.limit).toBe(Infinity);
     expect(result.current.items.canCreate).toBe(true);
     expect(result.current.spaces.count).toBe(1);
     expect(result.current.spaces.limit).toBe(15);
   });
 
-  it('flips to the paid limit when the user is entitled', () => {
+  it('flips to the paid limit for spaces when the user is entitled (items stay unlimited)', () => {
     (useSubscription as jest.Mock).mockReturnValue({ isEntitled: true });
 
     const { result } = renderHook(() => useTierLimits());
 
-    expect(result.current.items.limit).toBe(300);
+    expect(result.current.items.limit).toBe(Infinity);
     expect(result.current.spaces.limit).toBe(50);
   });
 });

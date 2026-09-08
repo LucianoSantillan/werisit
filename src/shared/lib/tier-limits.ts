@@ -21,8 +21,8 @@ export interface ResourceUsage {
   canEdit: boolean;
 }
 
-export const FREE_TIER_LIMITS: TierLimits = { items: 30, spaces: 15 };
-export const PAID_TIER_LIMITS: TierLimits = { items: 300, spaces: 50 };
+export const FREE_TIER_LIMITS: TierLimits = { items: Infinity, spaces: 15 };
+export const PAID_TIER_LIMITS: TierLimits = { items: Infinity, spaces: 50 };
 
 /** Resolves the effective limit for a resource given entitlement status. */
 export function getLimit(resource: LimitedResource, isEntitled: boolean): number {

@@ -89,7 +89,10 @@ export const UserSidebar = observer(function UserSidebar() {
                   </TouchableOpacity>
                 </View>
                 <Text style={styles.usageLine}>
-                  {t('sidebar.usageItems', { used: usage.items.count, limit: usage.items.limit })}
+                  {t('sidebar.usageItems', {
+                    used: usage.items.count,
+                    limit: usage.items.limit === Infinity ? '∞' : usage.items.limit,
+                  })}
                 </Text>
                 <Text style={styles.usageLine}>
                   {t('sidebar.usageSpaces', { used: usage.spaces.count, limit: usage.spaces.limit })}
