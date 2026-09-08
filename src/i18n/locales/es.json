@@ -239,7 +239,7 @@
     "usageItems": "Ítems: {{used}} / {{limit}}",
     "usageSpaces": "Espacios: {{used}} / {{limit}}",
     "usageHelpTitle": "Sobre tu uso",
-    "usageHelpMessage": "Muestra cuántos ítems y espacios has creado en relación con el límite de tu plan. El plan gratuito incluye 30 ítems y 15 espacios; Premium incluye 300 ítems y 50 espacios."
+    "usageHelpMessage": "Muestra cuántos ítems y espacios has creado en relación con el límite de tu plan. Los ítems no tienen límite en ningún plan. El plan gratuito incluye 15 espacios; Premium incluye 50 espacios."
   },
   "devBackendBanner": {
     "production": "⚠️ Firestore de PRODUCCIÓN — los datos de prueba contaminarán los datos reales",

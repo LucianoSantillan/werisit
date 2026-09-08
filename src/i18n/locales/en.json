@@ -239,7 +239,7 @@
     "usageItems": "Items: {{used}} / {{limit}}",
     "usageSpaces": "Spaces: {{used}} / {{limit}}",
     "usageHelpTitle": "About your usage",
-    "usageHelpMessage": "Shows how many items and spaces you've created against your plan's limit. Free plans include 30 items and 15 spaces; Premium includes 300 items and 50 spaces."
+    "usageHelpMessage": "Shows how many items and spaces you've created against your plan's limit. Items are unlimited on every plan. Free plans include 15 spaces; Premium includes 50 spaces."
   },
   "devBackendBanner": {
     "production": "⚠️ PRODUCTION Firestore — test data will pollute real data",
