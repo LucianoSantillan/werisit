@@ -11,6 +11,7 @@ import { analyzeImageForItem } from '../src/features/ai-analysis/analyzeImage';
 import { parseDateString, formatDateToString, formatDateInput } from '../src/shared/utils/dateFormatting';
 import { AIExtraInfoModal } from '../src/widgets/item-form-modal/AIExtraInfoModal';
 import { log, logAIError } from '../src/shared/lib/error-logging';
+import { mapAIErrorReason } from '../src/shared/lib/ai-error-mapping';
 import { useAlert } from '../src/shared/contexts/AlertContext';
 import { useSubscription, readTierUsage } from '../src/features/subscription';
 import { showTierLimitAlert } from '../src/shared/lib/tier-limit-alert';
@@ -159,7 +160,10 @@ export default function ItemFormScreen() {
       });
       Alert.alert(
         t('itemForm.aiHelperFailedTitle'),
-        error instanceof Error ? error.message : t('itemForm.aiHelperFailedMessage')
+        mapAIErrorReason(
+          (error as { details?: { reason?: string } } | null)?.details?.reason,
+          'image'
+        ) ?? (error instanceof Error ? error.message : t('itemForm.aiHelperFailedMessage'))
       );
     } finally {
       setIsAnalyzingImage(false);
