@@ -18,11 +18,11 @@ const MONTHLY_IMAGE_ANALYSIS_LIMIT = 30;
 const MONTHLY_SEARCH_LIMIT = 30;
 
 // Input caps above the monthly limits; reject, never truncate, before quota.
-const MAX_IMAGE_BASE64_BYTES = 600 * 1024;
-const MAX_EXTRA_INFO_CHARS = 500;
-const MAX_QUERY_CHARS = 200;
-const MAX_ITEMS_PER_SEARCH = 2000;
-const MAX_ITEMS_BYTES = 150 * 1024;
+export const MAX_IMAGE_BASE64_BYTES = 600 * 1024;
+export const MAX_EXTRA_INFO_CHARS = 500;
+export const MAX_QUERY_CHARS = 200;
+export const MAX_ITEMS_PER_SEARCH = 2000;
+export const MAX_ITEMS_BYTES = 150 * 1024;
 
 interface AIImageAnalysisResult {
   name: string;
@@ -95,6 +95,17 @@ export const analyzeItemImage = onCall(
 
     if (!imageBase64 || typeof imageBase64 !== 'string') {
       throw new HttpsError('invalid-argument', 'imageBase64 is required.');
+    }
+
+    if (imageBase64.length > MAX_IMAGE_BASE64_BYTES) {
+      throw new HttpsError('invalid-argument', 'imageBase64 too large.', {
+        reason: 'IMAGE_TOO_LARGE',
+      });
+    }
+    if (typeof extraInfo === 'string' && extraInfo.length > MAX_EXTRA_INFO_CHARS) {
+      throw new HttpsError('invalid-argument', 'extraInfo too long.', {
+        reason: 'EXTRA_INFO_TOO_LONG',
+      });
     }
 
     await requireEntitled(request.auth.uid);

@@ -32,7 +32,13 @@ process.env.REVENUECAT_WEBHOOK_SECRET = 'test-webhook-secret';
 // Imported after the mocks/env above are set up, since index.ts calls
 // initializeApp() and defineSecret() at module load time.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-import { requireEntitled, checkAndIncrementQuota, revenueCatWebhook } from '../index';
+import {
+  requireEntitled,
+  checkAndIncrementQuota,
+  revenueCatWebhook,
+  analyzeItemImage,
+} from '../index';
+import { MAX_IMAGE_BASE64_BYTES, MAX_EXTRA_INFO_CHARS } from '../index';
 import { HttpsError } from 'firebase-functions/v2/https';
 
 describe('requireEntitled', () => {
@@ -206,5 +212,53 @@ describe('revenueCatWebhook (bearer token auth check)', () => {
     await revenueCatWebhook(req as never, res as never);
 
     expect(res.statusCode).toBe(401);
+  });
+});
+
+/**
+ * Cap tests for `analyzeItemImage` (AI-ICAP-2). These run before
+ * `requireEntitled`/`checkAndIncrementQuota`, so a cap rejection needs no
+ * Firestore mock. For the at-cap and well-under cases we don't mock the
+ * downstream path either — we only assert that the cap didn't reject. Any
+ * downstream error (TypeError from unmocked Firestore, etc.) fails the
+ * assertion only if it carries a cap `details.reason`.
+ */
+describe('analyzeItemImage caps', () => {
+  function makeRequest(imageBase64: string, extraInfo?: string) {
+    return {
+      data: { imageBase64, extraInfo },
+      auth: { uid: 'test-uid', token: {} as never },
+    } as never;
+  }
+
+  it('rejects IMAGE_TOO_LARGE at cap + 1', async () => {
+    const oversized = 'a'.repeat(MAX_IMAGE_BASE64_BYTES + 1);
+    await expect(analyzeItemImage.run(makeRequest(oversized))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'IMAGE_TOO_LARGE' },
+    });
+  });
+
+  it('passes the size gate at exactly the cap (boundary, inclusive)', async () => {
+    const atCap = 'a'.repeat(MAX_IMAGE_BASE64_BYTES);
+    await expect(analyzeItemImage.run(makeRequest(atCap))).rejects.not.toMatchObject({
+      details: { reason: 'IMAGE_TOO_LARGE' },
+    });
+  });
+
+  it('passes the size gate well under the cap (regression)', async () => {
+    const tiny = 'a'.repeat(MAX_IMAGE_BASE64_BYTES / 4);
+    await expect(analyzeItemImage.run(makeRequest(tiny))).rejects.not.toMatchObject({
+      details: { reason: 'IMAGE_TOO_LARGE' },
+    });
+  });
+
+  it('rejects IMAGE_TOO_LARGE when both imageBase64 and extraInfo exceed (image check runs first)', async () => {
+    const oversized = 'a'.repeat(MAX_IMAGE_BASE64_BYTES + 1);
+    const oversizedExtra = 'b'.repeat(MAX_EXTRA_INFO_CHARS + 1);
+    await expect(analyzeItemImage.run(makeRequest(oversized, oversizedExtra))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'IMAGE_TOO_LARGE' },
+    });
   });
 });
