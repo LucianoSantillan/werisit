@@ -16,6 +16,13 @@ const revenueCatSecretKey = defineSecret('REVENUECAT_SECRET_KEY');
 const MONTHLY_IMAGE_ANALYSIS_LIMIT = 30;
 const MONTHLY_SEARCH_LIMIT = 30;
 
+// Input caps above the monthly limits; reject, never truncate, before quota.
+const MAX_IMAGE_BASE64_BYTES = 600 * 1024;
+const MAX_EXTRA_INFO_CHARS = 500;
+const MAX_QUERY_CHARS = 200;
+const MAX_ITEMS_PER_SEARCH = 2000;
+const MAX_ITEMS_BYTES = 150 * 1024;
+
 interface AIImageAnalysisResult {
   name: string;
   tags?: string[];
