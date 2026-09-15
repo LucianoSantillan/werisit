@@ -197,6 +197,22 @@ export const searchItemsAI = onCall(
       throw new HttpsError('invalid-argument', 'items must be an array.');
     }
 
+    if (query.length > MAX_QUERY_CHARS) {
+      throw new HttpsError('invalid-argument', 'query too long.', {
+        reason: 'QUERY_TOO_LONG',
+      });
+    }
+    if (items.length > MAX_ITEMS_PER_SEARCH) {
+      throw new HttpsError('invalid-argument', 'too many items to search.', {
+        reason: 'TOO_MANY_ITEMS',
+      });
+    }
+    if (Buffer.byteLength(projectItemsForSearch(items), 'utf8') > MAX_ITEMS_BYTES) {
+      throw new HttpsError('invalid-argument', 'items payload too large.', {
+        reason: 'ITEMS_TOO_LARGE',
+      });
+    }
+
     await requireEntitled(request.auth.uid);
     await checkAndIncrementQuota(request.auth.uid, 'searchCount', MONTHLY_SEARCH_LIMIT);
 
