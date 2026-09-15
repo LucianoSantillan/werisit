@@ -261,6 +261,15 @@ describe('analyzeItemImage caps', () => {
     });
   });
 
+  it('rejects EXTRA_INFO_TOO_LONG at cap + 1 with a small image', async () => {
+    const smallImage = 'a'.repeat(100); // well under MAX_IMAGE_BASE64_BYTES
+    const oversizedExtra = 'b'.repeat(MAX_EXTRA_INFO_CHARS + 1);
+    await expect(analyzeItemImage.run(makeRequest(smallImage, oversizedExtra))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'EXTRA_INFO_TOO_LONG' },
+    });
+  });
+
   it('rejects IMAGE_TOO_LARGE when both imageBase64 and extraInfo exceed (image check runs first)', async () => {
     const oversized = 'a'.repeat(MAX_IMAGE_BASE64_BYTES + 1);
     const oversizedExtra = 'b'.repeat(MAX_EXTRA_INFO_CHARS + 1);
