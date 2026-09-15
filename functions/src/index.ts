@@ -4,6 +4,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { logger as functionsLogger } from 'firebase-functions';
+import { projectItemsForSearch, SearchableItem } from './search-projection';
 
 initializeApp();
 
@@ -27,12 +28,6 @@ interface AIImageAnalysisResult {
   name: string;
   tags?: string[];
   quantity?: number;
-}
-
-interface SearchableItem {
-  id: string;
-  name: string;
-  tags: string[];
 }
 
 function currentYearMonth(): string {
@@ -163,13 +158,11 @@ export const analyzeItemImage = onCall(
   }
 );
 
-function buildSearchPrompt(query: string, items: SearchableItem[]): string {
-  const itemsList = JSON.stringify(items.map(({ id, name, tags }) => ({ id, name, tags })));
-
+export function buildSearchPrompt(query: string, projectedItems: string): string {
   return `Sos un buscador semántico de objetos/items. El usuario busca: "${query}"
 
 Acá tenés la lista de items disponibles (cada uno con id, name y tags):
-${itemsList}
+${projectedItems}
 
 Devolvé ÚNICAMENTE un JSON array con los IDs de los 5 items que más coincidan con la búsqueda del usuario. Considerá significado semántico, sinónimos, conceptos relacionados, y variaciones del idioma (español argentino).
 Si hay menos de 5 items relevantes, devolvé solo los que sean relevantes.
@@ -196,7 +189,8 @@ export const searchItemsAI = onCall(
     await requireEntitled(request.auth.uid);
     await checkAndIncrementQuota(request.auth.uid, 'searchCount', MONTHLY_SEARCH_LIMIT);
 
-    const prompt = buildSearchPrompt(query, items);
+    const projectedItems = projectItemsForSearch(items);
+    const prompt = buildSearchPrompt(query, projectedItems);
     const requestPayload = {
       model: 'gpt-4o-mini',
       messages: [{ role: 'user', content: prompt }],
