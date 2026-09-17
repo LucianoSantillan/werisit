@@ -14,6 +14,7 @@ import { MoveItemModal, MoveSpaceModal, BulkMoveItemsModal } from '../../widgets
 import { useItemFiltersAndOrdering } from '../../features/spaces-items-list/useItemFiltersAndOrdering';
 import type { FilterType, OrderType, FilterScope } from '../../features/spaces-items-list/useItemFiltersAndOrdering';
 import { useAlert } from '../../shared/contexts/AlertContext';
+import { mapAIErrorReason } from '../../shared/lib/ai-error-mapping';
 import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef, SpaceActionsMenu, type SpaceActionsMenuRef, SpacesItemsList } from './components';
 import { UserSidebar } from '../../widgets/user-sidebar';
 import { styles } from './SpacesItemsListPage.styles';
@@ -134,7 +135,10 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     } catch (error) {
       Alert.alert(
         t('spacesItemsList.aiSearchErrorTitle'),
-        error instanceof Error ? error.message : t('spacesItemsList.aiSearchErrorMessage')
+        mapAIErrorReason(
+          (error as { details?: { reason?: string } } | null)?.details?.reason,
+          'search'
+        ) ?? (error instanceof Error ? error.message : t('spacesItemsList.aiSearchErrorMessage'))
       );
     } finally {
       setIsAISearching(false);

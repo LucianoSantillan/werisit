@@ -4,6 +4,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore, FieldValue } from 'firebase-admin/firestore';
 import { logger as functionsLogger } from 'firebase-functions';
+import { projectItemsForSearch, SearchableItem } from './search-projection';
 
 initializeApp();
 
@@ -16,16 +17,17 @@ const revenueCatSecretKey = defineSecret('REVENUECAT_SECRET_KEY');
 const MONTHLY_IMAGE_ANALYSIS_LIMIT = 30;
 const MONTHLY_SEARCH_LIMIT = 30;
 
+// Input caps above the monthly limits; reject, never truncate, before quota.
+export const MAX_IMAGE_BASE64_BYTES = 600 * 1024;
+export const MAX_EXTRA_INFO_CHARS = 500;
+export const MAX_QUERY_CHARS = 200;
+export const MAX_ITEMS_PER_SEARCH = 2000;
+export const MAX_ITEMS_BYTES = 150 * 1024;
+
 interface AIImageAnalysisResult {
   name: string;
   tags?: string[];
   quantity?: number;
-}
-
-interface SearchableItem {
-  id: string;
-  name: string;
-  tags: string[];
 }
 
 function currentYearMonth(): string {
@@ -95,6 +97,17 @@ export const analyzeItemImage = onCall(
       throw new HttpsError('invalid-argument', 'imageBase64 is required.');
     }
 
+    if (imageBase64.length > MAX_IMAGE_BASE64_BYTES) {
+      throw new HttpsError('invalid-argument', 'imageBase64 too large.', {
+        reason: 'IMAGE_TOO_LARGE',
+      });
+    }
+    if (typeof extraInfo === 'string' && extraInfo.length > MAX_EXTRA_INFO_CHARS) {
+      throw new HttpsError('invalid-argument', 'extraInfo too long.', {
+        reason: 'EXTRA_INFO_TOO_LONG',
+      });
+    }
+
     await requireEntitled(request.auth.uid);
     await checkAndIncrementQuota(request.auth.uid, 'imageAnalysisCount', MONTHLY_IMAGE_ANALYSIS_LIMIT);
 
@@ -156,13 +169,11 @@ export const analyzeItemImage = onCall(
   }
 );
 
-function buildSearchPrompt(query: string, items: SearchableItem[]): string {
-  const itemsList = JSON.stringify(items.map(({ id, name, tags }) => ({ id, name, tags })));
-
+export function buildSearchPrompt(query: string, projectedItems: string): string {
   return `Sos un buscador semántico de objetos/items. El usuario busca: "${query}"
 
 Acá tenés la lista de items disponibles (cada uno con id, name y tags):
-${itemsList}
+${projectedItems}
 
 Devolvé ÚNICAMENTE un JSON array con los IDs de los 5 items que más coincidan con la búsqueda del usuario. Considerá significado semántico, sinónimos, conceptos relacionados, y variaciones del idioma (español argentino).
 Si hay menos de 5 items relevantes, devolvé solo los que sean relevantes.
@@ -186,10 +197,27 @@ export const searchItemsAI = onCall(
       throw new HttpsError('invalid-argument', 'items must be an array.');
     }
 
+    if (query.length > MAX_QUERY_CHARS) {
+      throw new HttpsError('invalid-argument', 'query too long.', {
+        reason: 'QUERY_TOO_LONG',
+      });
+    }
+    if (items.length > MAX_ITEMS_PER_SEARCH) {
+      throw new HttpsError('invalid-argument', 'too many items to search.', {
+        reason: 'TOO_MANY_ITEMS',
+      });
+    }
+    if (Buffer.byteLength(projectItemsForSearch(items), 'utf8') > MAX_ITEMS_BYTES) {
+      throw new HttpsError('invalid-argument', 'items payload too large.', {
+        reason: 'ITEMS_TOO_LARGE',
+      });
+    }
+
     await requireEntitled(request.auth.uid);
     await checkAndIncrementQuota(request.auth.uid, 'searchCount', MONTHLY_SEARCH_LIMIT);
 
-    const prompt = buildSearchPrompt(query, items);
+    const projectedItems = projectItemsForSearch(items);
+    const prompt = buildSearchPrompt(query, projectedItems);
     const requestPayload = {
       model: 'gpt-4o-mini',
       messages: [{ role: 'user', content: prompt }],

@@ -32,7 +32,21 @@ process.env.REVENUECAT_WEBHOOK_SECRET = 'test-webhook-secret';
 // Imported after the mocks/env above are set up, since index.ts calls
 // initializeApp() and defineSecret() at module load time.
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-import { requireEntitled, checkAndIncrementQuota, revenueCatWebhook } from '../index';
+import {
+  requireEntitled,
+  checkAndIncrementQuota,
+  revenueCatWebhook,
+  analyzeItemImage,
+  searchItemsAI,
+} from '../index';
+import {
+  MAX_IMAGE_BASE64_BYTES,
+  MAX_EXTRA_INFO_CHARS,
+  MAX_QUERY_CHARS,
+  MAX_ITEMS_PER_SEARCH,
+  MAX_ITEMS_BYTES,
+} from '../index';
+import { SearchableItem } from '../search-projection';
 import { HttpsError } from 'firebase-functions/v2/https';
 
 describe('requireEntitled', () => {
@@ -206,5 +220,176 @@ describe('revenueCatWebhook (bearer token auth check)', () => {
     await revenueCatWebhook(req as never, res as never);
 
     expect(res.statusCode).toBe(401);
+  });
+});
+
+/**
+ * Cap tests for `analyzeItemImage` (AI-ICAP-2). These run before
+ * `requireEntitled`/`checkAndIncrementQuota`, so a cap rejection needs no
+ * Firestore mock. For the at-cap and well-under cases we don't mock the
+ * downstream path either — we only assert that the cap didn't reject. Any
+ * downstream error (TypeError from unmocked Firestore, etc.) fails the
+ * assertion only if it carries a cap `details.reason`.
+ */
+describe('analyzeItemImage caps', () => {
+  function makeRequest(imageBase64: string, extraInfo?: string) {
+    return {
+      data: { imageBase64, extraInfo },
+      auth: { uid: 'test-uid', token: {} as never },
+    } as never;
+  }
+
+  it('rejects IMAGE_TOO_LARGE at cap + 1', async () => {
+    const oversized = 'a'.repeat(MAX_IMAGE_BASE64_BYTES + 1);
+    await expect(analyzeItemImage.run(makeRequest(oversized))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'IMAGE_TOO_LARGE' },
+    });
+  });
+
+  it('passes the size gate at exactly the cap (boundary, inclusive)', async () => {
+    const atCap = 'a'.repeat(MAX_IMAGE_BASE64_BYTES);
+    await expect(analyzeItemImage.run(makeRequest(atCap))).rejects.not.toMatchObject({
+      details: { reason: 'IMAGE_TOO_LARGE' },
+    });
+  });
+
+  it('passes the size gate well under the cap (regression)', async () => {
+    const tiny = 'a'.repeat(MAX_IMAGE_BASE64_BYTES / 4);
+    await expect(analyzeItemImage.run(makeRequest(tiny))).rejects.not.toMatchObject({
+      details: { reason: 'IMAGE_TOO_LARGE' },
+    });
+  });
+
+  it('rejects EXTRA_INFO_TOO_LONG at cap + 1 with a small image', async () => {
+    const smallImage = 'a'.repeat(100); // well under MAX_IMAGE_BASE64_BYTES
+    const oversizedExtra = 'b'.repeat(MAX_EXTRA_INFO_CHARS + 1);
+    await expect(analyzeItemImage.run(makeRequest(smallImage, oversizedExtra))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'EXTRA_INFO_TOO_LONG' },
+    });
+  });
+
+  it('rejects IMAGE_TOO_LARGE when both imageBase64 and extraInfo exceed (image check runs first)', async () => {
+    const oversized = 'a'.repeat(MAX_IMAGE_BASE64_BYTES + 1);
+    const oversizedExtra = 'b'.repeat(MAX_EXTRA_INFO_CHARS + 1);
+    await expect(analyzeItemImage.run(makeRequest(oversized, oversizedExtra))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'IMAGE_TOO_LARGE' },
+    });
+  });
+});
+
+/**
+ * Cap tests for `searchItemsAI` (AI-ICAP-3). Same shape as the
+ * `analyzeItemImage` block: rejection tests need no Firestore mock (cap
+ * blocks run before `requireEntitled`); pass-the-gate tests assert only that
+ * the cap didn't reject, leaving downstream behaviour to a separate
+ * integration path.
+ *
+ * The byte cap (ITEMS_TOO_LARGE) is measured on the same `{id,name,tags}`
+ * projection the prompt actually sends — see `search-projection.test.ts`
+ * for the source-of-truth contract.
+ */
+describe('searchItemsAI caps', () => {
+  function makeRequest(query: string, items: SearchableItem[]) {
+    return {
+      data: { query, items },
+      auth: { uid: 'test-uid', token: {} as never },
+    } as never;
+  }
+
+  function makeItems(count: number, nameLen = 5): SearchableItem[] {
+    return Array.from({ length: count }, (_, i) => ({
+      id: `id_${i}`,
+      name: 'x'.repeat(nameLen),
+      tags: ['t'],
+    }));
+  }
+
+  it('rejects QUERY_TOO_LONG at cap + 1', async () => {
+    const oversizedQuery = 'a'.repeat(MAX_QUERY_CHARS + 1);
+    await expect(searchItemsAI.run(makeRequest(oversizedQuery, makeItems(10)))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'QUERY_TOO_LONG' },
+    });
+  });
+
+  it('passes the size gate at exactly the cap (boundary, inclusive)', async () => {
+    const atCapQuery = 'a'.repeat(MAX_QUERY_CHARS);
+    await expect(searchItemsAI.run(makeRequest(atCapQuery, makeItems(10)))).rejects.not.toMatchObject({
+      details: { reason: 'QUERY_TOO_LONG' },
+    });
+  });
+
+  it('rejects TOO_MANY_ITEMS at count cap + 1', async () => {
+    const items = makeItems(MAX_ITEMS_PER_SEARCH + 1);
+    await expect(searchItemsAI.run(makeRequest('find me fruit', items))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'TOO_MANY_ITEMS' },
+    });
+  });
+
+  it('passes the size gate at exactly count cap (boundary, inclusive)', async () => {
+    const items = makeItems(MAX_ITEMS_PER_SEARCH);
+    await expect(searchItemsAI.run(makeRequest('find me fruit', items))).rejects.not.toMatchObject({
+      details: { reason: 'TOO_MANY_ITEMS' },
+    });
+  });
+
+  it('rejects ITEMS_TOO_LARGE when projection exceeds 150 KB (count under cap)', async () => {
+    // 100 items × ~1520-byte projection = ~152 KB > 150 KB cap, count well under 2000.
+    const items = makeItems(100, 1500);
+    await expect(searchItemsAI.run(makeRequest('find me fruit', items))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'ITEMS_TOO_LARGE' },
+    });
+  });
+
+  it('priority: QUERY_TOO_LONG wins when both query and items exceed (cheap-first)', async () => {
+    const oversizedQuery = 'a'.repeat(MAX_QUERY_CHARS + 1);
+    const items = makeItems(MAX_ITEMS_PER_SEARCH + 1);
+    await expect(searchItemsAI.run(makeRequest(oversizedQuery, items))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'QUERY_TOO_LONG' },
+    });
+  });
+
+  it('byte cap measures the projection, not the raw payload', async () => {
+    // Raw payload is huge (each item carries a 10 KB extra field) but the
+    // projection strips that field, so the projection fits well under 150 KB.
+    const items = Array.from({ length: 100 }, (_, i) => ({
+      id: `id_${i}`,
+      name: 'x'.repeat(5),
+      tags: ['t'],
+      description: 'y'.repeat(10_000),
+    })) as unknown as SearchableItem[];
+    await expect(searchItemsAI.run(makeRequest('find me fruit', items))).rejects.not.toMatchObject({
+      details: { reason: 'ITEMS_TOO_LARGE' },
+    });
+  });
+
+  it('rejection does not consume a quota slot (tx.set never called)', async () => {
+    // Mock Firestore so tx.set is tracked. If the cap short-circuits
+    // before checkAndIncrementQuota, setMock must NOT be called.
+    const setMock = jest.fn();
+    const tx = {
+      get: jest.fn().mockResolvedValue({ exists: true, data: () => ({ searchCount: 0 }) }),
+      set: setMock,
+    };
+    mockGetFirestore.mockReturnValue({
+      doc: jest.fn().mockReturnValue({
+        get: jest.fn().mockResolvedValue({ exists: true, data: () => ({ status: 'active' }) }),
+      }),
+      runTransaction: jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx)),
+    });
+
+    const oversizedQuery = 'a'.repeat(MAX_QUERY_CHARS + 1);
+    await expect(searchItemsAI.run(makeRequest(oversizedQuery, makeItems(10)))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'QUERY_TOO_LONG' },
+    });
+
+    expect(setMock).not.toHaveBeenCalled();
   });
 });

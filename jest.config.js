@@ -12,7 +12,11 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
   testEnvironment: 'node',
   testMatch: ['**/__tests__/**/*.test.[jt]s?(x)'],
-  testPathIgnorePatterns: ['[\\\\/]node_modules[\\\\/]', '[\\\\/]functions[\\\\/]'],
+  testPathIgnorePatterns: [
+    '[\\\\/]node_modules[\\\\/]',
+    '[\\\\/]functions[\\\\/]',
+    '[\\\\/]\\.claude[\\\\/]worktrees[\\\\/]',
+  ],
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
     '!src/**/*.d.ts',
