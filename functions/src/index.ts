@@ -24,6 +24,10 @@ export const MAX_QUERY_CHARS = 200;
 export const MAX_ITEMS_PER_SEARCH = 2000;
 export const MAX_ITEMS_BYTES = 150 * 1024;
 
+// Shared AI action balance: one pool per user across analyzeItemImage and
+// searchItemsAI, granted lazily on first contact (see requireAiBalance).
+export const INITIAL_AI_ACTION_BALANCE = 25;
+
 interface AIImageAnalysisResult {
   name: string;
   tags?: string[];
@@ -77,6 +81,55 @@ export async function checkAndIncrementQuota(uid: string, field: string, limit: 
   });
 }
 
+// Pre-check + one-time lazy grant, both in one transaction. The grant is
+// keyed on the absence of `grantIssued`, never on `balance`, so a balance
+// already spent to zero is never re-granted.
+export async function requireAiBalance(uid: string): Promise<void> {
+  const db = getFirestore();
+  const userRef = db.doc(`users/${uid}`);
+
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(userRef);
+    const data = snap.exists ? snap.data() : undefined;
+
+    if (data?.grantIssued !== true) {
+      tx.set(
+        userRef,
+        {
+          balance: INITIAL_AI_ACTION_BALANCE,
+          grantIssued: true,
+          updatedAt: FieldValue.serverTimestamp(),
+        },
+        { merge: true }
+      );
+      return;
+    }
+
+    const balance = data?.balance ?? 0;
+    if (balance <= 0) {
+      throw new HttpsError(
+        'resource-exhausted',
+        'AI action balance exhausted.',
+        { reason: 'BALANCE_EXHAUSTED' }
+      );
+    }
+  });
+}
+
+// Charges exactly 1. Only called after a model response has been parsed, so
+// a failed request never spends balance. Bare atomic increment, no
+// transaction: no floor at 0, no extra round trip for the same guarantee.
+export async function consumeAiAction(uid: string): Promise<void> {
+  const db = getFirestore();
+  await db.doc(`users/${uid}`).set(
+    {
+      balance: FieldValue.increment(-1),
+      updatedAt: FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
+
 function buildPrompt(extraInfo: string): string {
   return `Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Entre 3 y 5 etiquetas (tags) relevantes en español para facilitar búsquedas futuras\n3. La cantidad de objetos visibles en la imagen\n\nInformación adicional del usuario sobre el objeto (grabada por voz, puede contener errores gramaticales):\n${extraInfo}\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "tags": ["tag1", "tag2", "tag3"], "quantity": 1}\n\nIMPORTANTE:\n- La respuesta debe ser en español (español argentino)\n- El usuario es argentino, así que usa vocabulario argentino cuando sea apropiado\n- La información adicional proviene de grabación de audio, por lo que puede contener errores gramaticales o de transcripción. CORRÍGELOS automáticamente\n- Las palabras que el usuario menciona en la información adicional son las PRIMERAS que le vienen a la mente sobre el objeto. Prioriza incluirlas en el nombre o etiquetas cuando sean relevantes\n- Si las palabras del usuario describen el objeto directamente, úsalas en el nombre\n- Si las palabras del usuario son características adicionales, úsalas como etiquetas\n- Sin embargo, si la información adicional solo sirve como contexto para ayudar a reconocer el objeto (ej: "está en la cocina", "lo compré ayer"), NO incluyas esas palabras en tags/nombre\n- Las etiquetas deben ser palabras clave simples y útiles para búsquedas\n- Las etiquetas NO deben repetir palabras que ya están en el nombre\n- Las etiquetas deben ampliar las posibilidades de búsqueda con términos relacionados, categorías, colores, materiales, usos, etc.\n- Para la cantidad (quantity): cuenta cuántos objetos del mismo tipo hay en la imagen\n- Si el usuario menciona una cantidad en la información adicional (ej: "tres palillos", "3 baterías", "cinco cables"), usa ese número\n- Si no puedes determinar la cantidad con certeza, usa 1 como valor predeterminado\n- La cantidad debe ser un número entero positivo`;
 }
@@ -108,8 +161,7 @@ export const analyzeItemImage = onCall(
       });
     }
 
-    await requireEntitled(request.auth.uid);
-    await checkAndIncrementQuota(request.auth.uid, 'imageAnalysisCount', MONTHLY_IMAGE_ANALYSIS_LIMIT);
+    await requireAiBalance(request.auth.uid);
 
     const requestPayload = {
       model: 'gpt-4o-mini',
@@ -160,6 +212,8 @@ export const analyzeItemImage = onCall(
     }
 
     const result = JSON.parse(jsonString) as AIImageAnalysisResult;
+
+    await consumeAiAction(request.auth.uid);
 
     return {
       name: result.name || 'Unnamed Item',
@@ -213,8 +267,7 @@ export const searchItemsAI = onCall(
       });
     }
 
-    await requireEntitled(request.auth.uid);
-    await checkAndIncrementQuota(request.auth.uid, 'searchCount', MONTHLY_SEARCH_LIMIT);
+    await requireAiBalance(request.auth.uid);
 
     const projectedItems = projectItemsForSearch(items);
     const prompt = buildSearchPrompt(query, projectedItems);
@@ -260,6 +313,8 @@ export const searchItemsAI = onCall(
     const ids = JSON.parse(jsonString) as string[];
     const validItemIds = new Set(items.map((item) => item.id));
     const validIds = ids.filter((id) => validItemIds.has(id));
+
+    await consumeAiAction(request.auth.uid);
 
     return { ids: validIds, totalTokens };
   }

@@ -71,6 +71,15 @@ describe('users/{userId}', () => {
     const aliceDb = testEnv.authenticatedContext('alice').firestore();
     await assertFails(aliceDb.doc('users/alice').set({ status: 'active' }));
   });
+
+  it('denies a client update of balance/grantIssued on the caller\'s own user doc (server-authoritative AI balance)', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await context.firestore().doc('users/alice').set({ status: 'active', balance: 5, grantIssued: true });
+    });
+    const aliceDb = testEnv.authenticatedContext('alice').firestore();
+    await assertFails(aliceDb.doc('users/alice').update({ balance: 999 }));
+    await assertFails(aliceDb.doc('users/alice').update({ grantIssued: true }));
+  });
 });
 
 describe('users/{userId}/aiUsage/{period}', () => {

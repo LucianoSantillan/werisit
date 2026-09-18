@@ -35,6 +35,8 @@ process.env.REVENUECAT_WEBHOOK_SECRET = 'test-webhook-secret';
 import {
   requireEntitled,
   checkAndIncrementQuota,
+  requireAiBalance,
+  consumeAiAction,
   revenueCatWebhook,
   analyzeItemImage,
   searchItemsAI,
@@ -45,6 +47,7 @@ import {
   MAX_QUERY_CHARS,
   MAX_ITEMS_PER_SEARCH,
   MAX_ITEMS_BYTES,
+  INITIAL_AI_ACTION_BALANCE,
 } from '../index';
 import { SearchableItem } from '../search-projection';
 import { HttpsError } from 'firebase-functions/v2/https';
@@ -163,6 +166,98 @@ describe('checkAndIncrementQuota', () => {
   });
 });
 
+describe('requireAiBalance', () => {
+  function mockTransactionDb(data: Record<string, unknown> | undefined) {
+    const setMock = jest.fn();
+    const userRef = { __ref: 'users/uid' };
+    const tx = {
+      get: jest.fn().mockResolvedValue({
+        exists: data !== undefined,
+        data: () => data,
+      }),
+      set: setMock,
+    };
+    const runTransaction = jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx));
+    const db = { doc: jest.fn(() => userRef), runTransaction };
+    return { db, setMock, runTransaction, userRef };
+  }
+
+  it('grants balance 25 and grantIssued true in one tx.set on a cold doc (no grantIssued)', async () => {
+    const { db, setMock, userRef } = mockTransactionDb(undefined);
+    mockGetFirestore.mockReturnValue(db);
+
+    await expect(requireAiBalance('uid-cold')).resolves.toBeUndefined();
+    expect(setMock).toHaveBeenCalledTimes(1);
+    expect(setMock).toHaveBeenCalledWith(
+      userRef,
+      expect.objectContaining({
+        balance: INITIAL_AI_ACTION_BALANCE,
+        grantIssued: true,
+      }),
+      { merge: true }
+    );
+  });
+
+  it('resolves without calling tx.set when grantIssued is true and balance > 0', async () => {
+    const { db, setMock } = mockTransactionDb({ grantIssued: true, balance: 10 });
+    mockGetFirestore.mockReturnValue(db);
+
+    await expect(requireAiBalance('uid-has-balance')).resolves.toBeUndefined();
+    expect(setMock).not.toHaveBeenCalled();
+  });
+
+  it('throws resource-exhausted with BALANCE_EXHAUSTED reason when balance is 0', async () => {
+    const { db, setMock } = mockTransactionDb({ grantIssued: true, balance: 0 });
+    mockGetFirestore.mockReturnValue(db);
+
+    await expect(requireAiBalance('uid-exhausted')).rejects.toMatchObject({
+      code: 'resource-exhausted',
+      details: { reason: 'BALANCE_EXHAUSTED' },
+    });
+    expect(setMock).not.toHaveBeenCalled();
+  });
+
+  it('throws resource-exhausted with BALANCE_EXHAUSTED reason when balance is negative', async () => {
+    const { db, setMock } = mockTransactionDb({ grantIssued: true, balance: -1 });
+    mockGetFirestore.mockReturnValue(db);
+
+    await expect(requireAiBalance('uid-negative')).rejects.toMatchObject({
+      code: 'resource-exhausted',
+      details: { reason: 'BALANCE_EXHAUSTED' },
+    });
+    expect(setMock).not.toHaveBeenCalled();
+  });
+
+  it('does not re-grant when grantIssued is true and balance field is absent (already spent to zero)', async () => {
+    const { db, setMock } = mockTransactionDb({ grantIssued: true });
+    mockGetFirestore.mockReturnValue(db);
+
+    await expect(requireAiBalance('uid-spent')).rejects.toMatchObject({
+      code: 'resource-exhausted',
+      details: { reason: 'BALANCE_EXHAUSTED' },
+    });
+    expect(setMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('consumeAiAction', () => {
+  it('calls set once with balance increment(-1) and merge: true', async () => {
+    const setMock = jest.fn();
+    mockGetFirestore.mockReturnValue({
+      doc: jest.fn(() => ({ set: setMock })),
+    });
+
+    await expect(consumeAiAction('uid1')).resolves.toBeUndefined();
+    expect(setMock).toHaveBeenCalledTimes(1);
+    expect(setMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        balance: expect.objectContaining({ __op: 'increment', n: -1 }),
+      }),
+      { merge: true }
+    );
+  });
+});
+
 describe('revenueCatWebhook (bearer token auth check)', () => {
   function makeRes() {
     return {
@@ -225,11 +320,11 @@ describe('revenueCatWebhook (bearer token auth check)', () => {
 
 /**
  * Cap tests for `analyzeItemImage` (AI-ICAP-2). These run before
- * `requireEntitled`/`checkAndIncrementQuota`, so a cap rejection needs no
- * Firestore mock. For the at-cap and well-under cases we don't mock the
- * downstream path either — we only assert that the cap didn't reject. Any
- * downstream error (TypeError from unmocked Firestore, etc.) fails the
- * assertion only if it carries a cap `details.reason`.
+ * `requireAiBalance`, so a cap rejection needs no Firestore mock. For the
+ * at-cap and well-under cases we don't mock the downstream path either — we
+ * only assert that the cap didn't reject. Any downstream error (TypeError
+ * from unmocked Firestore, etc.) fails the assertion only if it carries a
+ * cap `details.reason`.
  */
 describe('analyzeItemImage caps', () => {
   function makeRequest(imageBase64: string, extraInfo?: string) {
@@ -278,12 +373,120 @@ describe('analyzeItemImage caps', () => {
       details: { reason: 'IMAGE_TOO_LARGE' },
     });
   });
+
+  it('rejection does not trigger the balance grant/check (runTransaction never called)', async () => {
+    // Mock Firestore so requireAiBalance's transaction is tracked. If the
+    // cap short-circuits before requireAiBalance, runTransaction/tx.set
+    // must NOT be called.
+    const setMock = jest.fn();
+    const tx = {
+      get: jest.fn().mockResolvedValue({ exists: true, data: () => ({ grantIssued: true, balance: 10 }) }),
+      set: setMock,
+    };
+    const runTransaction = jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx));
+    mockGetFirestore.mockReturnValue({
+      doc: jest.fn(),
+      runTransaction,
+    });
+
+    const oversized = 'a'.repeat(MAX_IMAGE_BASE64_BYTES + 1);
+    await expect(analyzeItemImage.run(makeRequest(oversized))).rejects.toMatchObject({
+      code: 'invalid-argument',
+      details: { reason: 'IMAGE_TOO_LARGE' },
+    });
+
+    expect(runTransaction).not.toHaveBeenCalled();
+    expect(setMock).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * AI-BALS-4 scenario 2: "a failed/unparseable model response does not spend
+ * balance". These mock `requireAiBalance`'s Firestore transaction to pass
+ * (grantIssued: true, balance > 0) and `global.fetch` to fail or return an
+ * unparseable OpenAI response, then assert the `consumeAiAction` decrement
+ * write (`db.doc(...).set(...)` with `balance: increment(-1)`) was never
+ * invoked.
+ */
+describe('analyzeItemImage does not spend balance on a failed/unparseable model response (AI-BALS-4)', () => {
+  function makeRequest(imageBase64 = 'a'.repeat(100), extraInfo?: string) {
+    return {
+      data: { imageBase64, extraInfo },
+      auth: { uid: 'test-uid', token: {} as never },
+    } as never;
+  }
+
+  function mockBalancePassDb() {
+    const setMock = jest.fn();
+    const tx = {
+      get: jest.fn().mockResolvedValue({ exists: true, data: () => ({ grantIssued: true, balance: 10 }) }),
+      set: jest.fn(),
+    };
+    const runTransaction = jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx));
+    mockGetFirestore.mockReturnValue({
+      doc: jest.fn(() => ({ set: setMock })),
+      runTransaction,
+    });
+    return { setMock };
+  }
+
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('does not decrement balance when the OpenAI call fails (non-ok response)', async () => {
+    const { setMock } = mockBalancePassDb();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      text: jest.fn().mockResolvedValue('server error'),
+    }) as unknown as typeof fetch;
+
+    await expect(analyzeItemImage.run(makeRequest())).rejects.toMatchObject({
+      code: 'internal',
+    });
+    expect(setMock).not.toHaveBeenCalled();
+  });
+
+  it('does not decrement balance when the model response is unparseable JSON', async () => {
+    const { setMock } = mockBalancePassDb();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: jest.fn().mockResolvedValue({
+        choices: [{ message: { content: 'not valid json {{{' } }],
+      }),
+    }) as unknown as typeof fetch;
+
+    await expect(analyzeItemImage.run(makeRequest())).rejects.toThrow();
+    expect(setMock).not.toHaveBeenCalled();
+  });
+
+  it('decrements balance exactly once on a successful, parseable model response (AI-BALS-4 positive control)', async () => {
+    const { setMock } = mockBalancePassDb();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: jest.fn().mockResolvedValue({
+        choices: [{ message: { content: '{"name":"Test Item","tags":["a"],"quantity":1}' } }],
+      }),
+    }) as unknown as typeof fetch;
+
+    await expect(analyzeItemImage.run(makeRequest())).resolves.toMatchObject({ name: 'Test Item' });
+    expect(setMock).toHaveBeenCalledTimes(1);
+    expect(setMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        balance: expect.objectContaining({ __op: 'increment', n: -1 }),
+      }),
+      { merge: true }
+    );
+  });
 });
 
 /**
  * Cap tests for `searchItemsAI` (AI-ICAP-3). Same shape as the
  * `analyzeItemImage` block: rejection tests need no Firestore mock (cap
- * blocks run before `requireEntitled`); pass-the-gate tests assert only that
+ * blocks run before `requireAiBalance`); pass-the-gate tests assert only that
  * the cap didn't reject, leaving downstream behaviour to a separate
  * integration path.
  *
@@ -369,19 +572,19 @@ describe('searchItemsAI caps', () => {
     });
   });
 
-  it('rejection does not consume a quota slot (tx.set never called)', async () => {
-    // Mock Firestore so tx.set is tracked. If the cap short-circuits
-    // before checkAndIncrementQuota, setMock must NOT be called.
+  it('rejection does not trigger the balance grant/check (runTransaction never called)', async () => {
+    // Mock Firestore so requireAiBalance's transaction is tracked. If the
+    // cap short-circuits before requireAiBalance, runTransaction/tx.set
+    // must NOT be called.
     const setMock = jest.fn();
     const tx = {
-      get: jest.fn().mockResolvedValue({ exists: true, data: () => ({ searchCount: 0 }) }),
+      get: jest.fn().mockResolvedValue({ exists: true, data: () => ({ grantIssued: true, balance: 10 }) }),
       set: setMock,
     };
+    const runTransaction = jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx));
     mockGetFirestore.mockReturnValue({
-      doc: jest.fn().mockReturnValue({
-        get: jest.fn().mockResolvedValue({ exists: true, data: () => ({ status: 'active' }) }),
-      }),
-      runTransaction: jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx)),
+      doc: jest.fn(),
+      runTransaction,
     });
 
     const oversizedQuery = 'a'.repeat(MAX_QUERY_CHARS + 1);
@@ -390,6 +593,67 @@ describe('searchItemsAI caps', () => {
       details: { reason: 'QUERY_TOO_LONG' },
     });
 
+    expect(runTransaction).not.toHaveBeenCalled();
+    expect(setMock).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * AI-BALS-4 scenario 2 for `searchItemsAI` (same shape as the
+ * `analyzeItemImage` block above).
+ */
+describe('searchItemsAI does not spend balance on a failed/unparseable model response (AI-BALS-4)', () => {
+  function makeRequest(query = 'find me fruit', items: SearchableItem[] = [{ id: 'id_0', name: 'apple', tags: ['t'] }]) {
+    return {
+      data: { query, items },
+      auth: { uid: 'test-uid', token: {} as never },
+    } as never;
+  }
+
+  function mockBalancePassDb() {
+    const setMock = jest.fn();
+    const tx = {
+      get: jest.fn().mockResolvedValue({ exists: true, data: () => ({ grantIssued: true, balance: 10 }) }),
+      set: jest.fn(),
+    };
+    const runTransaction = jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx));
+    mockGetFirestore.mockReturnValue({
+      doc: jest.fn(() => ({ set: setMock })),
+      runTransaction,
+    });
+    return { setMock };
+  }
+
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('does not decrement balance when the OpenAI call fails (non-ok response)', async () => {
+    const { setMock } = mockBalancePassDb();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      text: jest.fn().mockResolvedValue('server error'),
+    }) as unknown as typeof fetch;
+
+    await expect(searchItemsAI.run(makeRequest())).rejects.toMatchObject({
+      code: 'internal',
+    });
+    expect(setMock).not.toHaveBeenCalled();
+  });
+
+  it('does not decrement balance when the model response is unparseable JSON', async () => {
+    const { setMock } = mockBalancePassDb();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: jest.fn().mockResolvedValue({
+        choices: [{ message: { content: 'not valid json [[[' } }],
+      }),
+    }) as unknown as typeof fetch;
+
+    await expect(searchItemsAI.run(makeRequest())).rejects.toThrow();
     expect(setMock).not.toHaveBeenCalled();
   });
 });
