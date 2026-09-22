@@ -47,6 +47,11 @@ service cloud.firestore {
         allow read: if request.auth != null && request.auth.uid == userId;
         allow write: if false; // written only by Cloud Functions via Admin SDK
       }
+
+      match /purchases/{purchaseId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false; // written only by Cloud Functions via Admin SDK
+      }
     }
 
     match /households/{householdId} {

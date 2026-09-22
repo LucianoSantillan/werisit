@@ -327,16 +327,20 @@ const ACTIVE_EVENT_TYPES = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHAN
 const GRACE_PERIOD_EVENT_TYPES = new Set(['BILLING_ISSUE']);
 const EXPIRED_EVENT_TYPES = new Set(['EXPIRATION']);
 
-// One-time consumable pack: fires NON_RENEWING_PURCHASE, not a subscription
-// status transition, so it's handled separately from ACTIVE_EVENT_TYPES.
-const ACTIONS_PACK_PRODUCT_ID = 'werisit_actions_100';
-const ACTIONS_PACK_GRANT_AMOUNT = 100;
+// One-time consumable packs: fire NON_RENEWING_PURCHASE, not a subscription
+// status transition, so they're handled separately from ACTIVE_EVENT_TYPES.
+// This table is the only source of "how many actions does this product
+// grant" — never the client payload.
+const PRODUCT_ACTIONS_TABLE: Record<string, number> = {
+  werisit_actions_100: 100,
+};
 
 interface RevenueCatEvent {
   id: string;
   type: string;
   app_user_id: string;
   product_id: string;
+  transaction_id?: string;
   store: string;
   expiration_at_ms: number | null;
 }
@@ -357,22 +361,104 @@ function isValidWebhookSecret(provided: unknown, expected: string): boolean {
 }
 
 // RevenueCat can redeliver the same webhook event on retry; a bare balance
-// increment would double-credit. Keyed on event.id (unique per delivery) so
-// a replay is a no-op.
-async function creditActionsPackPurchase(uid: string, eventId: string): Promise<void> {
+// increment would double-credit. The purchase document itself, keyed on
+// event.id (unique per delivery), is the idempotency guard: a replay finds
+// the doc already present and credits nothing further.
+async function creditActionsPackPurchase(
+  uid: string,
+  eventId: string,
+  productId: string,
+  actions: number,
+  transactionId: string | undefined
+): Promise<void> {
   const db = getFirestore();
-  const eventRef = db.doc(`processedRevenueCatEvents/${eventId}`);
+  const purchaseRef = db.doc(`users/${uid}/purchases/${eventId}`);
   const userRef = db.doc(`users/${uid}`);
 
   await db.runTransaction(async (tx) => {
-    const eventSnap = await tx.get(eventRef);
-    if (eventSnap.exists) return;
+    const purchaseSnap = await tx.get(purchaseRef);
+    if (purchaseSnap.exists) return;
 
-    tx.set(eventRef, { processedAt: FieldValue.serverTimestamp() });
+    tx.set(purchaseRef, {
+      productId,
+      actions,
+      refunded: false,
+      createdAt: FieldValue.serverTimestamp(),
+      transactionId: transactionId ?? null,
+    });
     tx.set(
       userRef,
       {
-        balance: FieldValue.increment(ACTIONS_PACK_GRANT_AMOUNT),
+        balance: FieldValue.increment(actions),
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+  });
+}
+
+// Unrecognised product_id: credit nothing, record for manual reconciliation.
+async function recordUnrecognizedPurchase(event: RevenueCatEvent): Promise<void> {
+  const db = getFirestore();
+  await db.doc(`unrecognizedPurchaseEvents/${event.id}`).set({
+    productId: event.product_id ?? null,
+    appUserId: event.app_user_id,
+    transactionId: event.transaction_id ?? null,
+    recordedAt: FieldValue.serverTimestamp(),
+  });
+  functionsLogger.error('[revenueCatWebhook] Unrecognized product_id on purchase event', {
+    eventId: event.id,
+    productId: event.product_id,
+    appUserId: event.app_user_id,
+  });
+}
+
+// CANCELLATION for a consumable pack is a refund: debit min(actionsGranted,
+// currentBalance), never below 0, and mark the purchase refunded. Matched by
+// transactionId, which — unlike event.id — stays identical between a
+// purchase and its later cancellation.
+async function refundActionsPackPurchase(uid: string, transactionId: string | undefined): Promise<void> {
+  if (!transactionId) {
+    functionsLogger.error('[revenueCatWebhook] Refund event missing transaction_id', { uid });
+    return;
+  }
+
+  const db = getFirestore();
+  const purchasesQuery = db
+    .collection(`users/${uid}/purchases`)
+    .where('transactionId', '==', transactionId)
+    .limit(1);
+
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(purchasesQuery);
+    if (snap.empty) {
+      functionsLogger.error('[revenueCatWebhook] Refund has no matching purchase', { uid, transactionId });
+      return;
+    }
+
+    const purchaseDoc = snap.docs[0];
+    const purchase = purchaseDoc.data() as { actions: number; refunded: boolean };
+    if (purchase.refunded) return;
+
+    const userRef = db.doc(`users/${uid}`);
+    const userSnap = await tx.get(userRef);
+    const currentBalance = userSnap.exists ? (userSnap.data()?.balance ?? 0) : 0;
+    const debit = Math.min(purchase.actions, currentBalance);
+
+    if (debit < purchase.actions) {
+      functionsLogger.warn('[revenueCatWebhook] Refund exceeds remaining balance; flooring at 0', {
+        uid,
+        transactionId,
+        actionsGranted: purchase.actions,
+        currentBalance,
+      });
+    }
+
+    tx.set(purchaseDoc.ref, { refunded: true }, { merge: true });
+    tx.set(
+      userRef,
+      {
+        balance: FieldValue.increment(-debit),
         updatedAt: FieldValue.serverTimestamp(),
       },
       { merge: true }
@@ -394,12 +480,24 @@ export const revenueCatWebhook = onRequest(
       return;
     }
 
-    if (event.type === 'NON_RENEWING_PURCHASE' && event.product_id === ACTIONS_PACK_PRODUCT_ID) {
+    if (event.type === 'NON_RENEWING_PURCHASE') {
       if (!event.id) {
         res.status(400).send('Malformed event');
         return;
       }
-      await creditActionsPackPurchase(event.app_user_id, event.id);
+      const actions = PRODUCT_ACTIONS_TABLE[event.product_id];
+      if (actions === undefined) {
+        await recordUnrecognizedPurchase(event);
+        res.status(200).send('Ignored (unrecognized product)');
+        return;
+      }
+      await creditActionsPackPurchase(event.app_user_id, event.id, event.product_id, actions, event.transaction_id);
+      res.status(200).send('OK');
+      return;
+    }
+
+    if (event.type === 'CANCELLATION' && PRODUCT_ACTIONS_TABLE[event.product_id] !== undefined) {
+      await refundActionsPackPurchase(event.app_user_id, event.transaction_id);
       res.status(200).send('OK');
       return;
     }
