@@ -318,6 +318,105 @@ describe('revenueCatWebhook (bearer token auth check)', () => {
   });
 });
 
+describe('revenueCatWebhook (NON_RENEWING_PURCHASE actions-pack credit)', () => {
+  function makeRes() {
+    return {
+      statusCode: undefined as number | undefined,
+      body: undefined as string | undefined,
+      status(code: number) {
+        this.statusCode = code;
+        return this;
+      },
+      send(body: string) {
+        this.body = body;
+      },
+    };
+  }
+
+  function mockTransactionDb(eventAlreadyProcessed: boolean) {
+    const setMock = jest.fn();
+    const eventRef = { __ref: 'processedRevenueCatEvents/evt1' };
+    const userRef = { __ref: 'users/uid1' };
+    const tx = {
+      get: jest.fn().mockResolvedValue({ exists: eventAlreadyProcessed }),
+      set: setMock,
+    };
+    const runTransaction = jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx));
+    const doc = jest.fn((path: string) => (path.startsWith('processedRevenueCatEvents/') ? eventRef : userRef));
+    const db = { doc, runTransaction };
+    return { db, setMock, eventRef, userRef };
+  }
+
+  it('credits balance by 100 and records the event id on first delivery', async () => {
+    const { db, setMock, eventRef, userRef } = mockTransactionDb(false);
+    mockGetFirestore.mockReturnValue(db);
+
+    const req = {
+      headers: { authorization: 'test-webhook-secret' },
+      body: {
+        event: {
+          id: 'evt1',
+          app_user_id: 'uid1',
+          type: 'NON_RENEWING_PURCHASE',
+          product_id: 'werisit_actions_100',
+        },
+      },
+    };
+    const res = makeRes();
+
+    await revenueCatWebhook(req as never, res as never);
+
+    expect(res.statusCode).toBe(200);
+    expect(setMock).toHaveBeenCalledWith(eventRef, expect.objectContaining({ processedAt: expect.anything() }));
+    expect(setMock).toHaveBeenCalledWith(
+      userRef,
+      expect.objectContaining({ balance: expect.objectContaining({ __op: 'increment', n: 100 }) }),
+      { merge: true }
+    );
+  });
+
+  it('does not double-credit on a redelivered event id', async () => {
+    const { db, setMock } = mockTransactionDb(true);
+    mockGetFirestore.mockReturnValue(db);
+
+    const req = {
+      headers: { authorization: 'test-webhook-secret' },
+      body: {
+        event: {
+          id: 'evt1',
+          app_user_id: 'uid1',
+          type: 'NON_RENEWING_PURCHASE',
+          product_id: 'werisit_actions_100',
+        },
+      },
+    };
+    const res = makeRes();
+
+    await revenueCatWebhook(req as never, res as never);
+
+    expect(res.statusCode).toBe(200);
+    expect(setMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects with 400 when the event has no id', async () => {
+    const req = {
+      headers: { authorization: 'test-webhook-secret' },
+      body: {
+        event: {
+          app_user_id: 'uid1',
+          type: 'NON_RENEWING_PURCHASE',
+          product_id: 'werisit_actions_100',
+        },
+      },
+    };
+    const res = makeRes();
+
+    await revenueCatWebhook(req as never, res as never);
+
+    expect(res.statusCode).toBe(400);
+  });
+});
+
 /**
  * Cap tests for `analyzeItemImage` (AI-ICAP-2). These run before
  * `requireAiBalance`, so a cap rejection needs no Firestore mock. For the

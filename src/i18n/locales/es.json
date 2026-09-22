@@ -78,7 +78,11 @@
     "tryAgainMessage": "Inténtalo de nuevo.",
     "restoredTitle": "Restaurado",
     "purchasesRestoredMessage": "Compras restauradas.",
-    "restoreFailedTitle": "Error al restaurar"
+    "restoreFailedTitle": "Error al restaurar",
+    "actionsPackName": "100 acciones IA",
+    "actionsPackDescription": "Un paquete único de 100 acciones IA, para análisis y búsqueda con IA.",
+    "buyActionsPack": "Comprar 100 acciones IA",
+    "actionsPackPurchasedMessage": "Compra completada."
   },
   "rootLayout": {
     "errorBoundaryMessage": "Algo salió mal. Revisa logcat o Sentry."

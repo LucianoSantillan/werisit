@@ -78,7 +78,11 @@
     "tryAgainMessage": "Please try again.",
     "restoredTitle": "Restored",
     "purchasesRestoredMessage": "Purchases restored.",
-    "restoreFailedTitle": "Restore failed"
+    "restoreFailedTitle": "Restore failed",
+    "actionsPackName": "100 AI Actions",
+    "actionsPackDescription": "A one-time pack of 100 AI actions, for analysis and AI search.",
+    "buyActionsPack": "Buy 100 AI actions",
+    "actionsPackPurchasedMessage": "Purchase completed."
   },
   "rootLayout": {
     "errorBoundaryMessage": "Something went wrong. Check logcat or Sentry."

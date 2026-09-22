@@ -9,6 +9,12 @@ import { log } from '../../shared/lib/error-logging';
 
 export const PREMIUM_ENTITLEMENT_ID = 'premium';
 
+/**
+ * RevenueCat package lookup_key for the one-time 100-AI-actions consumable
+ * pack, on the same "default" offering as the premium subscription.
+ */
+export const ACTIONS_PACK_PACKAGE_ID = '$rc_custom_actions_100';
+
 let configured = false;
 
 /** Configures the RevenueCat SDK. Call once, after Firebase Auth is ready. */
@@ -54,6 +60,20 @@ export async function purchasePremium(): Promise<CustomerInfo> {
 
   if (!targetPackage) {
     throw new Error('No subscription package available.');
+  }
+
+  const { customerInfo } = await Purchases.purchasePackage(targetPackage);
+  return customerInfo;
+}
+
+export async function purchaseActionsPack(): Promise<CustomerInfo> {
+  const offering = await getPremiumOffering();
+  const targetPackage = offering?.availablePackages.find(
+    (pkg) => pkg.identifier === ACTIONS_PACK_PACKAGE_ID
+  );
+
+  if (!targetPackage) {
+    throw new Error('AI actions pack not available.');
   }
 
   const { customerInfo } = await Purchases.purchasePackage(targetPackage);
