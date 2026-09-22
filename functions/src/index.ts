@@ -327,7 +327,13 @@ const ACTIVE_EVENT_TYPES = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHAN
 const GRACE_PERIOD_EVENT_TYPES = new Set(['BILLING_ISSUE']);
 const EXPIRED_EVENT_TYPES = new Set(['EXPIRATION']);
 
+// One-time consumable pack: fires NON_RENEWING_PURCHASE, not a subscription
+// status transition, so it's handled separately from ACTIVE_EVENT_TYPES.
+const ACTIONS_PACK_PRODUCT_ID = 'werisit_actions_100';
+const ACTIONS_PACK_GRANT_AMOUNT = 100;
+
 interface RevenueCatEvent {
+  id: string;
   type: string;
   app_user_id: string;
   product_id: string;
@@ -350,6 +356,30 @@ function isValidWebhookSecret(provided: unknown, expected: string): boolean {
   return timingSafeEqual(providedBuf, expectedBuf);
 }
 
+// RevenueCat can redeliver the same webhook event on retry; a bare balance
+// increment would double-credit. Keyed on event.id (unique per delivery) so
+// a replay is a no-op.
+async function creditActionsPackPurchase(uid: string, eventId: string): Promise<void> {
+  const db = getFirestore();
+  const eventRef = db.doc(`processedRevenueCatEvents/${eventId}`);
+  const userRef = db.doc(`users/${uid}`);
+
+  await db.runTransaction(async (tx) => {
+    const eventSnap = await tx.get(eventRef);
+    if (eventSnap.exists) return;
+
+    tx.set(eventRef, { processedAt: FieldValue.serverTimestamp() });
+    tx.set(
+      userRef,
+      {
+        balance: FieldValue.increment(ACTIONS_PACK_GRANT_AMOUNT),
+        updatedAt: FieldValue.serverTimestamp(),
+      },
+      { merge: true }
+    );
+  });
+}
+
 export const revenueCatWebhook = onRequest(
   { secrets: [revenueCatWebhookSecret] },
   async (req, res) => {
@@ -361,6 +391,16 @@ export const revenueCatWebhook = onRequest(
     const event = (req.body as { event?: RevenueCatEvent })?.event;
     if (!event?.app_user_id || !event.type) {
       res.status(400).send('Malformed event');
+      return;
+    }
+
+    if (event.type === 'NON_RENEWING_PURCHASE' && event.product_id === ACTIONS_PACK_PRODUCT_ID) {
+      if (!event.id) {
+        res.status(400).send('Malformed event');
+        return;
+      }
+      await creditActionsPackPurchase(event.app_user_id, event.id);
+      res.status(200).send('OK');
       return;
     }
 

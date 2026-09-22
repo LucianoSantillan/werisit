@@ -4,8 +4,10 @@ export { FREE_SUBSCRIPTION, isEntitled } from './types';
 export type { Subscription, SubscriptionStatus, SubscriptionState } from './types';
 export {
   PREMIUM_ENTITLEMENT_ID,
+  ACTIONS_PACK_PACKAGE_ID,
   getPremiumOffering,
   purchasePremium,
+  purchaseActionsPack,
   restorePurchases,
   isAlreadyActiveError,
   isUserCancelledError,

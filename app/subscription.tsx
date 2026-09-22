@@ -9,6 +9,8 @@ import {
   useSubscription,
   getPremiumOffering,
   purchasePremium,
+  purchaseActionsPack,
+  ACTIONS_PACK_PACKAGE_ID,
   restorePurchases,
   isAlreadyActiveError,
   isUserCancelledError,
@@ -25,13 +27,18 @@ export default function SubscriptionScreen() {
   const router = useRouter();
   const { isEntitled } = useSubscription();
   const [pkg, setPkg] = useState<PurchasesPackage | null>(null);
+  const [actionsPkg, setActionsPkg] = useState<PurchasesPackage | null>(null);
   const [loadingOffering, setLoadingOffering] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
+  const [purchasingActionsPack, setPurchasingActionsPack] = useState(false);
   const [restoring, setRestoring] = useState(false);
 
   useEffect(() => {
     getPremiumOffering()
-      .then((offering) => setPkg(offering?.availablePackages[0] ?? null))
+      .then((offering) => {
+        setPkg(offering?.availablePackages[0] ?? null);
+        setActionsPkg(offering?.availablePackages.find((p) => p.identifier === ACTIONS_PACK_PACKAGE_ID) ?? null);
+      })
       .catch((error) => log.error(error, 'Failed to load offering'))
       .finally(() => setLoadingOffering(false));
   }, []);
@@ -60,6 +67,22 @@ export default function SubscriptionScreen() {
       Alert.alert(t('subscription.purchaseFailedTitle'), error instanceof Error ? error.message : t('subscription.tryAgainMessage'));
     } finally {
       setPurchasing(false);
+    }
+  };
+
+  const handlePurchaseActionsPack = async () => {
+    setPurchasingActionsPack(true);
+    try {
+      await purchaseActionsPack();
+      Alert.alert(t('subscription.successTitle'), t('subscription.actionsPackPurchasedMessage'));
+    } catch (error) {
+      if (isUserCancelledError(error)) {
+        return;
+      }
+      log.error(error, 'Actions pack purchase failed');
+      Alert.alert(t('subscription.purchaseFailedTitle'), error instanceof Error ? error.message : t('subscription.tryAgainMessage'));
+    } finally {
+      setPurchasingActionsPack(false);
     }
   };
 
@@ -120,6 +143,25 @@ export default function SubscriptionScreen() {
           </>
         ) : (
           <Text style={styles.errorText}>{t('subscription.noSubscriptionAvailable')}</Text>
+        )}
+
+        {actionsPkg && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>{t('subscription.actionsPackName')}</Text>
+            <Text style={styles.cardPrice}>{actionsPkg.product.priceString}</Text>
+            <Text style={styles.featureItem}>{t('subscription.actionsPackDescription')}</Text>
+            <TouchableOpacity
+              style={[styles.button, styles.primaryButton, purchasingActionsPack && styles.buttonDisabled, styles.actionsPackButton]}
+              onPress={handlePurchaseActionsPack}
+              disabled={purchasingActionsPack}
+            >
+              {purchasingActionsPack ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text style={styles.primaryButtonText}>{t('subscription.buyActionsPack')}</Text>
+              )}
+            </TouchableOpacity>
+          </View>
         )}
 
         <TouchableOpacity onPress={handleRestore} disabled={restoring} style={styles.restoreLink}>
@@ -219,6 +261,10 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     backgroundColor: colors.primary,
+  },
+  actionsPackButton: {
+    alignSelf: 'stretch',
+    marginTop: 16,
   },
   primaryButtonText: {
     color: '#fff',
