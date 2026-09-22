@@ -51,6 +51,7 @@ import {
 } from '../index';
 import { SearchableItem } from '../search-projection';
 import { HttpsError } from 'firebase-functions/v2/https';
+import { logger as functionsLogger } from 'firebase-functions';
 
 describe('requireEntitled', () => {
   it('resolves when the user has an active subscription', async () => {
@@ -318,37 +319,37 @@ describe('revenueCatWebhook (bearer token auth check)', () => {
   });
 });
 
-describe('revenueCatWebhook (NON_RENEWING_PURCHASE actions-pack credit)', () => {
-  function makeRes() {
-    return {
-      statusCode: undefined as number | undefined,
-      body: undefined as string | undefined,
-      status(code: number) {
-        this.statusCode = code;
-        return this;
-      },
-      send(body: string) {
-        this.body = body;
-      },
-    };
-  }
+function makeWebhookRes() {
+  return {
+    statusCode: undefined as number | undefined,
+    body: undefined as string | undefined,
+    status(code: number) {
+      this.statusCode = code;
+      return this;
+    },
+    send(body: string) {
+      this.body = body;
+    },
+  };
+}
 
-  function mockTransactionDb(eventAlreadyProcessed: boolean) {
+describe('revenueCatWebhook (NON_RENEWING_PURCHASE actions-pack credit)', () => {
+  function mockTransactionDb(purchaseAlreadyExists: boolean) {
     const setMock = jest.fn();
-    const eventRef = { __ref: 'processedRevenueCatEvents/evt1' };
+    const purchaseRef = { __ref: 'users/uid1/purchases/evt1' };
     const userRef = { __ref: 'users/uid1' };
     const tx = {
-      get: jest.fn().mockResolvedValue({ exists: eventAlreadyProcessed }),
+      get: jest.fn().mockResolvedValue({ exists: purchaseAlreadyExists }),
       set: setMock,
     };
     const runTransaction = jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx));
-    const doc = jest.fn((path: string) => (path.startsWith('processedRevenueCatEvents/') ? eventRef : userRef));
+    const doc = jest.fn((path: string) => (path === 'users/uid1/purchases/evt1' ? purchaseRef : userRef));
     const db = { doc, runTransaction };
-    return { db, setMock, eventRef, userRef };
+    return { db, setMock, purchaseRef, userRef };
   }
 
-  it('credits balance by 100 and records the event id on first delivery', async () => {
-    const { db, setMock, eventRef, userRef } = mockTransactionDb(false);
+  it('credits balance by 100 and records the purchase doc on first delivery', async () => {
+    const { db, setMock, purchaseRef, userRef } = mockTransactionDb(false);
     mockGetFirestore.mockReturnValue(db);
 
     const req = {
@@ -359,15 +360,24 @@ describe('revenueCatWebhook (NON_RENEWING_PURCHASE actions-pack credit)', () => 
           app_user_id: 'uid1',
           type: 'NON_RENEWING_PURCHASE',
           product_id: 'werisit_actions_100',
+          transaction_id: 'txn1',
         },
       },
     };
-    const res = makeRes();
+    const res = makeWebhookRes();
 
     await revenueCatWebhook(req as never, res as never);
 
     expect(res.statusCode).toBe(200);
-    expect(setMock).toHaveBeenCalledWith(eventRef, expect.objectContaining({ processedAt: expect.anything() }));
+    expect(setMock).toHaveBeenCalledWith(
+      purchaseRef,
+      expect.objectContaining({
+        productId: 'werisit_actions_100',
+        actions: 100,
+        refunded: false,
+        transactionId: 'txn1',
+      })
+    );
     expect(setMock).toHaveBeenCalledWith(
       userRef,
       expect.objectContaining({ balance: expect.objectContaining({ __op: 'increment', n: 100 }) }),
@@ -387,10 +397,11 @@ describe('revenueCatWebhook (NON_RENEWING_PURCHASE actions-pack credit)', () => 
           app_user_id: 'uid1',
           type: 'NON_RENEWING_PURCHASE',
           product_id: 'werisit_actions_100',
+          transaction_id: 'txn1',
         },
       },
     };
-    const res = makeRes();
+    const res = makeWebhookRes();
 
     await revenueCatWebhook(req as never, res as never);
 
@@ -409,11 +420,193 @@ describe('revenueCatWebhook (NON_RENEWING_PURCHASE actions-pack credit)', () => 
         },
       },
     };
-    const res = makeRes();
+    const res = makeWebhookRes();
 
     await revenueCatWebhook(req as never, res as never);
 
     expect(res.statusCode).toBe(400);
+  });
+});
+
+describe('revenueCatWebhook (unrecognized product_id)', () => {
+  it('credits nothing, records the event, and logs an error', async () => {
+    const setMock = jest.fn().mockResolvedValue(undefined);
+    const db = { doc: jest.fn(() => ({ set: setMock })) };
+    mockGetFirestore.mockReturnValue(db);
+    const errorSpy = jest.spyOn(functionsLogger, 'error').mockImplementation(() => undefined);
+
+    const req = {
+      headers: { authorization: 'test-webhook-secret' },
+      body: {
+        event: {
+          id: 'evt-unknown',
+          app_user_id: 'uid1',
+          type: 'NON_RENEWING_PURCHASE',
+          product_id: 'not_a_real_product',
+          transaction_id: 'txn-unknown',
+        },
+      },
+    };
+    const res = makeWebhookRes();
+
+    await revenueCatWebhook(req as never, res as never);
+
+    expect(res.statusCode).toBe(200);
+    expect(db.doc).toHaveBeenCalledWith('unrecognizedPurchaseEvents/evt-unknown');
+    expect(setMock).toHaveBeenCalledWith(
+      expect.objectContaining({ productId: 'not_a_real_product', appUserId: 'uid1' })
+    );
+    expect(errorSpy).toHaveBeenCalled();
+
+    errorSpy.mockRestore();
+  });
+});
+
+describe('revenueCatWebhook (CANCELLATION refund)', () => {
+  function mockRefundDb(opts: { purchaseExists: boolean; actions?: number; refunded?: boolean; currentBalance?: number }) {
+    const setMock = jest.fn();
+    const purchaseDocRef = { __ref: 'users/uid1/purchases/evt1' };
+    const userRef = { __ref: 'users/uid1' };
+    const queryObj = {
+      where: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+    };
+    const querySnapshot = opts.purchaseExists
+      ? {
+          empty: false,
+          docs: [
+            {
+              ref: purchaseDocRef,
+              data: () => ({ actions: opts.actions ?? 100, refunded: opts.refunded ?? false }),
+            },
+          ],
+        }
+      : { empty: true, docs: [] };
+    const tx = {
+      get: jest.fn((target: unknown) => {
+        if (target === queryObj) return Promise.resolve(querySnapshot);
+        return Promise.resolve({ exists: true, data: () => ({ balance: opts.currentBalance ?? 0 }) });
+      }),
+      set: setMock,
+    };
+    const runTransaction = jest.fn(async (cb: (tx: unknown) => Promise<void>) => cb(tx));
+    const collection = jest.fn(() => queryObj);
+    const doc = jest.fn(() => userRef);
+    const db = { collection, doc, runTransaction };
+    return { db, setMock, purchaseDocRef, userRef, queryObj };
+  }
+
+  function cancellationReq(transactionId = 'txn1') {
+    return {
+      headers: { authorization: 'test-webhook-secret' },
+      body: {
+        event: {
+          id: 'evt-cancel',
+          app_user_id: 'uid1',
+          type: 'CANCELLATION',
+          product_id: 'werisit_actions_100',
+          transaction_id: transactionId,
+        },
+      },
+    };
+  }
+
+  it('a full refund debits the balance to 0 and marks the purchase refunded', async () => {
+    const { db, setMock, purchaseDocRef, userRef } = mockRefundDb({
+      purchaseExists: true,
+      actions: 100,
+      currentBalance: 100,
+    });
+    mockGetFirestore.mockReturnValue(db);
+
+    const res = makeWebhookRes();
+    await revenueCatWebhook(cancellationReq() as never, res as never);
+
+    expect(res.statusCode).toBe(200);
+    expect(setMock).toHaveBeenCalledWith(purchaseDocRef, { refunded: true }, { merge: true });
+    expect(setMock).toHaveBeenCalledWith(
+      userRef,
+      expect.objectContaining({ balance: expect.objectContaining({ __op: 'increment', n: -100 }) }),
+      { merge: true }
+    );
+  });
+
+  it('a partial-spend refund floors the balance at 0 and logs a warning', async () => {
+    const { db, setMock, userRef } = mockRefundDb({
+      purchaseExists: true,
+      actions: 100,
+      currentBalance: 30,
+    });
+    mockGetFirestore.mockReturnValue(db);
+    const warnSpy = jest.spyOn(functionsLogger, 'warn').mockImplementation(() => undefined);
+
+    const res = makeWebhookRes();
+    await revenueCatWebhook(cancellationReq() as never, res as never);
+
+    expect(res.statusCode).toBe(200);
+    expect(setMock).toHaveBeenCalledWith(
+      userRef,
+      expect.objectContaining({ balance: expect.objectContaining({ __op: 'increment', n: -30 }) }),
+      { merge: true }
+    );
+    expect(warnSpy).toHaveBeenCalled();
+
+    warnSpy.mockRestore();
+  });
+
+  it('a redelivered refund on an already-refunded purchase does not double-debit', async () => {
+    const { db, setMock } = mockRefundDb({
+      purchaseExists: true,
+      actions: 100,
+      refunded: true,
+      currentBalance: 0,
+    });
+    mockGetFirestore.mockReturnValue(db);
+
+    const res = makeWebhookRes();
+    await revenueCatWebhook(cancellationReq() as never, res as never);
+
+    expect(res.statusCode).toBe(200);
+    expect(setMock).not.toHaveBeenCalled();
+  });
+
+  it('a refund with no matching purchase logs an error and leaves balance untouched', async () => {
+    const { db, setMock } = mockRefundDb({ purchaseExists: false });
+    mockGetFirestore.mockReturnValue(db);
+    const errorSpy = jest.spyOn(functionsLogger, 'error').mockImplementation(() => undefined);
+
+    const res = makeWebhookRes();
+    await revenueCatWebhook(cancellationReq('txn-unmatched') as never, res as never);
+
+    expect(res.statusCode).toBe(200);
+    expect(setMock).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalled();
+
+    errorSpy.mockRestore();
+  });
+
+  it('CANCELLATION for a product outside the actions table falls through unaffected', async () => {
+    mockGetFirestore.mockReturnValue({
+      doc: jest.fn(() => ({ set: jest.fn().mockResolvedValue(undefined) })),
+    });
+
+    const req = {
+      headers: { authorization: 'test-webhook-secret' },
+      body: {
+        event: {
+          id: 'evt-cancel-sub',
+          app_user_id: 'uid1',
+          type: 'CANCELLATION',
+          product_id: 'some_subscription_product',
+        },
+      },
+    };
+    const res = makeWebhookRes();
+
+    await revenueCatWebhook(req as never, res as never);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body).toBe('Ignored');
   });
 });
 

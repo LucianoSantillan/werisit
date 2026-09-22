@@ -107,6 +107,43 @@ describe('users/{userId}/aiUsage/{period}', () => {
   });
 });
 
+describe('users/{userId}/purchases/{purchaseId}', () => {
+  it('allows the owner to read their own purchase doc', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await context.firestore().doc('users/alice/purchases/evt1').set({
+        productId: 'werisit_actions_100',
+        actions: 100,
+        refunded: false,
+      });
+    });
+    const aliceDb = testEnv.authenticatedContext('alice').firestore();
+    await assertSucceeds(aliceDb.doc('users/alice/purchases/evt1').get());
+  });
+
+  it('denies another user from reading someone else\'s purchase doc', async () => {
+    await testEnv.withSecurityRulesDisabled(async (context) => {
+      await context.firestore().doc('users/alice/purchases/evt1').set({
+        productId: 'werisit_actions_100',
+        actions: 100,
+        refunded: false,
+      });
+    });
+    const bobDb = testEnv.authenticatedContext('bob').firestore();
+    await assertFails(bobDb.doc('users/alice/purchases/evt1').get());
+  });
+
+  it('denies client writes to purchases (Cloud Functions only, via Admin SDK)', async () => {
+    const aliceDb = testEnv.authenticatedContext('alice').firestore();
+    await assertFails(
+      aliceDb.doc('users/alice/purchases/evt1').set({
+        productId: 'werisit_actions_100',
+        actions: 100,
+        refunded: false,
+      })
+    );
+  });
+});
+
 describe('households/{householdId}/items', () => {
   beforeEach(async () => {
     await seedHousehold('h1', ['alice']);
