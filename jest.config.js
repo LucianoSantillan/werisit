@@ -1,6 +1,7 @@
 module.exports = {
   preset: 'react-native',
   rootDir: __dirname,
+  roots: ['<rootDir>/src'],
   transformIgnorePatterns: [
     'node_modules/(?!(react-native|@react-native|@react-native-community|@react-native-google-signin|expo|@expo|expo-.*|@legendapp/state|react-native-purchases|@revenuecat)/)',
   ],
@@ -15,7 +16,6 @@ module.exports = {
   testPathIgnorePatterns: [
     '[\\\\/]node_modules[\\\\/]',
     '[\\\\/]functions[\\\\/]',
-    '[\\\\/]\\.claude[\\\\/]worktrees[\\\\/]',
   ],
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
