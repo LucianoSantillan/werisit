@@ -73,13 +73,13 @@ export default function ItemFormScreen() {
     setDeletableDate(formatted);
   };
 
-  const showAIPaywall = () => {
+  const showNoActionsAlert = () => {
     Alert.alert(
-      t('itemForm.subscriptionRequiredTitle'),
-      t('itemForm.aiHelperPremiumMessage'),
+      t('itemForm.noActionsTitle'),
+      t('itemForm.noActionsMessage'),
       [
         { text: t('common.cancel'), style: 'cancel' },
-        { text: t('itemForm.upgrade'), onPress: () => router.push('/subscription') },
+        { text: t('itemForm.buyActions'), onPress: () => router.push('/subscription') },
       ]
     );
   };
@@ -89,19 +89,11 @@ export default function ItemFormScreen() {
   };
 
   const handleAICtaPress = () => {
-    if (!isEntitled) {
-      showAIPaywall();
-      return;
-    }
     handleAIHelper('');
   };
 
   const handleAIContextSubmit = (extraInfo: string) => {
     setShowAIExtraInfoModal(false);
-    if (!isEntitled) {
-      showAIPaywall();
-      return;
-    }
     handleAIHelper(extraInfo);
   };
 
@@ -158,13 +150,16 @@ export default function ItemFormScreen() {
         tags: { screen: 'item-form' },
         extra: { screen: 'item-form', operation: 'AI analyze' },
       });
-      Alert.alert(
-        t('itemForm.aiHelperFailedTitle'),
-        mapAIErrorReason(
-          (error as { details?: { reason?: string } } | null)?.details?.reason,
-          'image'
-        ) ?? (error instanceof Error ? error.message : t('itemForm.aiHelperFailedMessage'))
-      );
+      const reason = (error as { details?: { reason?: string } } | null)?.details?.reason;
+      if (reason === 'BALANCE_EXHAUSTED') {
+        showNoActionsAlert();
+      } else {
+        Alert.alert(
+          t('itemForm.aiHelperFailedTitle'),
+          mapAIErrorReason(reason, 'image') ??
+            (error instanceof Error ? error.message : t('itemForm.aiHelperFailedMessage'))
+        );
+      }
     } finally {
       setIsAnalyzingImage(false);
     }

@@ -1,21 +1,16 @@
 import { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { httpsCallable } from 'firebase/functions';
 import type { PurchasesPackage } from 'react-native-purchases';
 import {
-  useSubscription,
   getPremiumOffering,
-  purchasePremium,
   purchaseActionsPack,
   ACTIONS_PACK_PACKAGE_ID,
   restorePurchases,
-  isAlreadyActiveError,
   isUserCancelledError,
 } from '../src/features/subscription';
-import { PAID_TIER_LIMITS } from '../src/shared/lib/tier-limits';
 import { log } from '../src/shared/lib/error-logging';
 import { functions } from '../src/shared/lib/firebase';
 import { colors } from '../src/shared/theme/colors';
@@ -24,51 +19,19 @@ const reconcileSubscriptionFn = httpsCallable<void, { status: string }>(function
 
 export default function SubscriptionScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
-  const { isEntitled } = useSubscription();
-  const [pkg, setPkg] = useState<PurchasesPackage | null>(null);
   const [actionsPkg, setActionsPkg] = useState<PurchasesPackage | null>(null);
   const [loadingOffering, setLoadingOffering] = useState(true);
-  const [purchasing, setPurchasing] = useState(false);
   const [purchasingActionsPack, setPurchasingActionsPack] = useState(false);
   const [restoring, setRestoring] = useState(false);
 
   useEffect(() => {
     getPremiumOffering()
       .then((offering) => {
-        setPkg(offering?.availablePackages[0] ?? null);
         setActionsPkg(offering?.availablePackages.find((p) => p.identifier === ACTIONS_PACK_PACKAGE_ID) ?? null);
       })
       .catch((error) => log.error(error, 'Failed to load offering'))
       .finally(() => setLoadingOffering(false));
   }, []);
-
-  const handlePurchase = async () => {
-    setPurchasing(true);
-    try {
-      await purchasePremium();
-      Alert.alert(t('subscription.successTitle'), t('subscription.subscriptionActiveMessage'));
-      router.back();
-    } catch (error) {
-      if (isUserCancelledError(error)) {
-        return;
-      }
-      if (isAlreadyActiveError(error)) {
-        try {
-          await reconcileSubscriptionFn();
-          Alert.alert(t('subscription.successTitle'), t('subscription.subscriptionActiveMessage'));
-          router.back();
-          return;
-        } catch (reconcileError) {
-          log.error(reconcileError, 'Reconciliation after already-active purchase error failed');
-        }
-      }
-      log.error(error, 'Purchase failed');
-      Alert.alert(t('subscription.purchaseFailedTitle'), error instanceof Error ? error.message : t('subscription.tryAgainMessage'));
-    } finally {
-      setPurchasing(false);
-    }
-  };
 
   const handlePurchaseActionsPack = async () => {
     setPurchasingActionsPack(true);
@@ -113,37 +76,11 @@ export default function SubscriptionScreen() {
         <Text style={styles.title}>{t('subscription.screenTitle')}</Text>
         <Text style={styles.subtitle}>{t('subscription.subtitle')}</Text>
 
-        {isEntitled ? (
-          <Text style={styles.activeText}>{t('subscription.alreadySubscribed')}</Text>
-        ) : loadingOffering ? (
+        {loadingOffering ? (
           <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />
-        ) : pkg ? (
-          <>
-            <View style={styles.card}>
-              <Text style={styles.cardTitle}>{t('subscription.premiumPlanName')}</Text>
-              <Text style={styles.cardPrice}>{pkg.product.priceString}</Text>
-              <View style={styles.featureList}>
-                <Text style={styles.featureItem}>✓ {t('subscription.featureItemLimit', { limit: PAID_TIER_LIMITS.items })}</Text>
-                <Text style={styles.featureItem}>✓ {t('subscription.featureSpaceLimit', { limit: PAID_TIER_LIMITS.spaces })}</Text>
-                <Text style={styles.featureItem}>✓ {t('subscription.featureAiSearch')}</Text>
-                <Text style={styles.featureItem}>✓ {t('subscription.featureImageAnalysis')}</Text>
-              </View>
-            </View>
-            <TouchableOpacity
-              style={[styles.button, styles.primaryButton, purchasing && styles.buttonDisabled]}
-              onPress={handlePurchase}
-              disabled={purchasing}
-            >
-              {purchasing ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={styles.primaryButtonText}>{t('subscription.subscribe')}</Text>
-              )}
-            </TouchableOpacity>
-          </>
-        ) : (
+        ) : !actionsPkg ? (
           <Text style={styles.errorText}>{t('subscription.noSubscriptionAvailable')}</Text>
-        )}
+        ) : null}
 
         {actionsPkg && (
           <View style={styles.card}>

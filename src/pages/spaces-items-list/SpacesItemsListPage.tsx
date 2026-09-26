@@ -8,7 +8,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import { StoredItem, itemsStoreHelpers } from '../../entities/item/itemsStore';
 import { StoredSpace } from '../../entities/space/spacesStore';
 import { searchItemsWithAI } from '../../features/ai-analysis/aiSearch';
-import { useSubscription } from '../../features/subscription';
 import { ItemActionsMenu, type ItemActionsMenuRef } from '../../widgets/item-actions-menu';
 import { MoveItemModal, MoveSpaceModal, BulkMoveItemsModal } from '../../widgets/move-modal';
 import { useItemFiltersAndOrdering } from '../../features/spaces-items-list/useItemFiltersAndOrdering';
@@ -24,7 +23,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { showAlert, getQueuedAlert, clearQueuedAlert } = useAlert();
-  const { isEntitled } = useSubscription();
   const navigationRef = useRef<NavigationSectionRef>(null);
   const fullScreenImageRef = useRef<FullScreenImageHandlerRef>(null);
   const spaceFormRef = useRef<SpaceFormModalsRef>(null);
@@ -111,17 +109,6 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   // Handle AI search
   const handleAISearch = useCallback(async () => {
     if (!searchQuery.trim() || isAISearching) return;
-    if (!isEntitled) {
-      Alert.alert(
-        t('itemForm.subscriptionRequiredTitle'),
-        t('spacesItemsList.aiSearchPremiumMessage'),
-        [
-          { text: t('common.cancel'), style: 'cancel' },
-          { text: t('itemForm.upgrade'), onPress: () => router.push('/subscription') },
-        ]
-      );
-      return;
-    }
     setIsAISearching(true);
     try {
       const allItems = itemsStoreHelpers.getAllItems().filter((item) => !item.deletedAt);
@@ -133,17 +120,27 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
       const { ids } = await searchItemsWithAI(searchQuery, searchableItems);
       setAiMatchedIds(ids);
     } catch (error) {
-      Alert.alert(
-        t('spacesItemsList.aiSearchErrorTitle'),
-        mapAIErrorReason(
-          (error as { details?: { reason?: string } } | null)?.details?.reason,
-          'search'
-        ) ?? (error instanceof Error ? error.message : t('spacesItemsList.aiSearchErrorMessage'))
-      );
+      const reason = (error as { details?: { reason?: string } } | null)?.details?.reason;
+      if (reason === 'BALANCE_EXHAUSTED') {
+        Alert.alert(
+          t('itemForm.noActionsTitle'),
+          t('itemForm.noActionsMessage'),
+          [
+            { text: t('common.cancel'), style: 'cancel' },
+            { text: t('itemForm.buyActions'), onPress: () => router.push('/subscription') },
+          ]
+        );
+      } else {
+        Alert.alert(
+          t('spacesItemsList.aiSearchErrorTitle'),
+          mapAIErrorReason(reason, 'search') ??
+            (error instanceof Error ? error.message : t('spacesItemsList.aiSearchErrorMessage'))
+        );
+      }
     } finally {
       setIsAISearching(false);
     }
-  }, [searchQuery, isAISearching, isEntitled]);
+  }, [searchQuery, isAISearching]);
 
   // Show queued alert when page is focused
   useFocusEffect(() => {
