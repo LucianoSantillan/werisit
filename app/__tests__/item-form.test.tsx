@@ -78,19 +78,29 @@ describe('ItemFormScreen — AI affordance (variant B)', () => {
     jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   });
 
-  it('opens the paywall and does not analyze when a free user taps the CTA', async () => {
+  it('analyzes directly for a free (non-subscribed) user too, since AI is gated by balance not entitlement', async () => {
     (useSubscription as jest.Mock).mockReturnValue({ isEntitled: false });
+    (analyzeImageForItem as jest.Mock).mockResolvedValue({ name: 'Cordless drill' });
+    const user = userEvent.setup();
+
+    render(<ItemFormScreen />);
+    await user.press(screen.getByText(AI_CTA_TEXT));
+
+    expect(analyzeImageForItem).toHaveBeenCalledWith(MOCK_IMAGE_URI, '');
+  });
+
+  it('shows a buy-actions prompt when the server reports the AI action balance is exhausted', async () => {
+    (analyzeImageForItem as jest.Mock).mockRejectedValue({ details: { reason: 'BALANCE_EXHAUSTED' } });
     const user = userEvent.setup();
 
     render(<ItemFormScreen />);
     await user.press(screen.getByText(AI_CTA_TEXT));
 
     expect(Alert.alert).toHaveBeenCalledWith(
-      'Subscription required',
+      'Out of AI actions',
       expect.any(String),
       expect.any(Array)
     );
-    expect(analyzeImageForItem).not.toHaveBeenCalled();
   });
 
   it('shows the PRO badge for a free user before any interaction', () => {
@@ -188,24 +198,20 @@ describe('ItemFormScreen — AI affordance (variant B)', () => {
     expect(analyzeImageForItem).toHaveBeenCalledWith(MOCK_IMAGE_URI, 'It is a red drill');
   });
 
-  it('gates the context-modal submit behind the paywall for a free user too', async () => {
+  it('analyzes with extra info for a free (non-subscribed) user too via the context modal', async () => {
     (useSubscription as jest.Mock).mockReturnValue({ isEntitled: false });
+    (analyzeImageForItem as jest.Mock).mockResolvedValue({ name: 'Cordless drill' });
     const user = userEvent.setup();
 
     render(<ItemFormScreen />);
     await user.press(screen.getByText('Add context'));
 
     const { onSubmit } = mockAIExtraInfoModal.mock.calls[mockAIExtraInfoModal.mock.calls.length - 1][0];
-    act(() => {
+    await act(async () => {
       onSubmit('some context');
     });
 
-    expect(Alert.alert).toHaveBeenCalledWith(
-      'Subscription required',
-      expect.any(String),
-      expect.any(Array)
-    );
-    expect(analyzeImageForItem).not.toHaveBeenCalled();
+    expect(analyzeImageForItem).toHaveBeenCalledWith(MOCK_IMAGE_URI, 'some context');
   });
 });
 
