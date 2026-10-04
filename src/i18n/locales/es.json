@@ -74,7 +74,12 @@
     "actionsPackName": "100 acciones IA",
     "actionsPackDescription": "Un paquete único de 100 acciones IA, para análisis y búsqueda con IA.",
     "buyActionsPack": "Comprar 100 acciones IA",
-    "actionsPackPurchasedMessage": "Compra completada."
+    "actionsPackPurchasedMessage": "Compra completada.",
+    "currentBalance": "Tienes {{count}} acciones de IA"
+  },
+  "balanceIndicator": {
+    "label": "{{count}} acciones",
+    "accessibilityLabel": "{{count}} acciones de IA restantes. Toca para comprar más."
   },
   "rootLayout": {
     "errorBoundaryMessage": "Algo salió mal. Revisa logcat o Sentry."

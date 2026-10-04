@@ -32,6 +32,7 @@ describe('subscriptionService.getSubscription', () => {
         expiresAt: '2026-09-01T00:00:00.000Z',
         platform: 'android',
         updatedAt: '2026-08-01T00:00:00.000Z',
+        balance: 17,
       }),
     });
 
@@ -43,8 +44,20 @@ describe('subscriptionService.getSubscription', () => {
       expiresAt: '2026-09-01T00:00:00.000Z',
       platform: 'android',
       updatedAt: '2026-08-01T00:00:00.000Z',
+      aiActionBalance: 17,
     });
     expect(mockDoc).toHaveBeenCalledWith({}, 'users', 'uid-1');
+  });
+
+  it('maps a balance of 0 to aiActionBalance 0, not null', async () => {
+    mockGetDoc.mockResolvedValue({
+      exists: () => true,
+      data: () => ({ status: 'active', balance: 0 }),
+    });
+
+    const result = await subscriptionService.getSubscription('uid-exhausted');
+
+    expect(result.aiActionBalance).toBe(0);
   });
 
   it('returns FREE_SUBSCRIPTION when the doc does not exist', async () => {
@@ -69,6 +82,7 @@ describe('subscriptionService.getSubscription', () => {
       expiresAt: null,
       platform: null,
       updatedAt: null,
+      aiActionBalance: null,
     });
   });
 });

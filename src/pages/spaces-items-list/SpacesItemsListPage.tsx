@@ -16,6 +16,7 @@ import { useAlert } from '../../shared/contexts/AlertContext';
 import { mapAIErrorReason } from '../../shared/lib/ai-error-mapping';
 import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef, SpaceActionsMenu, type SpaceActionsMenuRef, SpacesItemsList } from './components';
 import { UserSidebar } from '../../widgets/user-sidebar';
+import { BalanceIndicator } from '../../widgets/balance-indicator';
 import { styles } from './SpacesItemsListPage.styles';
 
 const SpacesItemsListPage = observer(function SpacesItemsListPage() {
@@ -176,8 +177,9 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Top Bar - user sidebar trigger */}
+      {/* Top Bar - balance indicator + user sidebar trigger */}
       <View style={styles.topBar}>
+        <BalanceIndicator />
         <UserSidebar />
       </View>
 

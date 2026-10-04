@@ -74,7 +74,12 @@
     "actionsPackName": "100 AI Actions",
     "actionsPackDescription": "A one-time pack of 100 AI actions, for analysis and AI search.",
     "buyActionsPack": "Buy 100 AI actions",
-    "actionsPackPurchasedMessage": "Purchase completed."
+    "actionsPackPurchasedMessage": "Purchase completed.",
+    "currentBalance": "You have {{count}} AI actions"
+  },
+  "balanceIndicator": {
+    "label": "{{count}} actions",
+    "accessibilityLabel": "{{count}} AI actions left. Tap to buy more."
   },
   "rootLayout": {
     "errorBoundaryMessage": "Something went wrong. Check logcat or Sentry."

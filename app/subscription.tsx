@@ -10,6 +10,8 @@ import {
   ACTIONS_PACK_PACKAGE_ID,
   restorePurchases,
   isUserCancelledError,
+  useSubscription,
+  displayAiActionBalance,
 } from '../src/features/subscription';
 import { log } from '../src/shared/lib/error-logging';
 import { functions } from '../src/shared/lib/firebase';
@@ -19,6 +21,7 @@ const reconcileSubscriptionFn = httpsCallable<void, { status: string }>(function
 
 export default function SubscriptionScreen() {
   const { t } = useTranslation();
+  const { subscription } = useSubscription();
   const [actionsPkg, setActionsPkg] = useState<PurchasesPackage | null>(null);
   const [loadingOffering, setLoadingOffering] = useState(true);
   const [purchasingActionsPack, setPurchasingActionsPack] = useState(false);
@@ -75,6 +78,9 @@ export default function SubscriptionScreen() {
       <View style={styles.content}>
         <Text style={styles.title}>{t('subscription.screenTitle')}</Text>
         <Text style={styles.subtitle}>{t('subscription.subtitle')}</Text>
+        <Text style={styles.balanceLine}>
+          {t('subscription.currentBalance', { count: displayAiActionBalance(subscription.aiActionBalance) })}
+        </Text>
 
         {loadingOffering ? (
           <ActivityIndicator size="large" color={colors.primary} style={styles.loader} />
@@ -135,6 +141,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: 8,
     marginBottom: 32,
+  },
+  balanceLine: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.aiAccent,
+    textAlign: 'center',
+    marginBottom: 24,
   },
   loader: {
     marginTop: 24,

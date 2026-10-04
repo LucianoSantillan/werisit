@@ -12,6 +12,7 @@ function toSubscription(data: Record<string, unknown> | undefined): Subscription
     expiresAt: (data.expiresAt as string) ?? null,
     platform: (data.platform as Subscription['platform']) ?? null,
     updatedAt: (data.updatedAt as string) ?? null,
+    aiActionBalance: typeof data.balance === 'number' ? data.balance : null,
   };
 }
 

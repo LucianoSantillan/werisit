@@ -20,6 +20,10 @@ export interface Subscription {
   expiresAt: string | null; // ISO string
   platform: 'android' | 'ios' | null;
   updatedAt: string | null; // ISO string
+  // null = no `balance` field on the doc yet (user never triggered an AI
+  // action, so the server's lazy one-time grant hasn't run) — distinct
+  // from a real 0 (granted, then spent).
+  aiActionBalance: number | null;
 }
 
 export const FREE_SUBSCRIPTION: Subscription = {
@@ -28,6 +32,7 @@ export const FREE_SUBSCRIPTION: Subscription = {
   expiresAt: null,
   platform: null,
   updatedAt: null,
+  aiActionBalance: null,
 };
 
 export function isEntitled(subscription: Subscription): boolean {

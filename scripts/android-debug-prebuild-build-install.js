@@ -18,3 +18,4 @@ const opts = { cwd: mobileRoot, stdio: 'inherit' };
 
 execSync('node scripts/android-debug-prebuild.js', opts);
 execSync('node scripts/android-debug-build.js', opts);
+execSync('node scripts/android-debug-install.js', opts);
