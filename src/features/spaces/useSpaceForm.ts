@@ -7,15 +7,12 @@ import { useImagePicker } from '../../shared/hooks/useImagePicker';
 import { deleteImageFile } from '../../shared/lib/image-operations';
 import { logFormError } from '../../shared/lib/error-logging';
 import { logger } from '../../shared/lib/file-logger';
-import type { WriteIntent } from '../../shared/lib/tier-limits';
 
 export interface UseSpaceFormProps {
   currentSpaceId: string | null;
-  /** Returns whether the write is allowed; false means the caller already showed the paywall-CTA alert. */
-  canWrite: (intent: WriteIntent) => boolean;
 }
 
-export function useSpaceForm({ currentSpaceId, canWrite }: UseSpaceFormProps) {
+export function useSpaceForm({ currentSpaceId }: UseSpaceFormProps) {
   const [modalVisible, setModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [name, setName] = useState('');
@@ -65,8 +62,6 @@ export function useSpaceForm({ currentSpaceId, canWrite }: UseSpaceFormProps) {
   };
 
   const handleSave = async () => {
-    if (!canWrite('create')) return;
-
     try {
       logger.info('[useSpaceForm.handleSave] Starting save', {
         name,
@@ -132,7 +127,6 @@ export function useSpaceForm({ currentSpaceId, canWrite }: UseSpaceFormProps) {
 
   const handleUpdate = async () => {
     if (!editingSpace) return;
-    if (!canWrite('edit')) return;
 
     try {
       // Validate space before updating

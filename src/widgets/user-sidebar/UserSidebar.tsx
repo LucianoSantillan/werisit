@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity, Modal, Pressable, Alert } from 'react-nat
 import { observer } from '@legendapp/state/react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../features/auth';
-import { useTierLimits } from '../../features/subscription';
 import { getCurrentLanguage, setAppLanguage, type AppLanguage } from '../../i18n';
 import { styles } from './UserSidebar.styles';
 
@@ -22,15 +21,10 @@ export const UserSidebar = observer(function UserSidebar() {
   const { user, signOut } = useAuth();
   const [visible, setVisible] = useState(false);
   const [language, setLanguage] = useState<AppLanguage>(getCurrentLanguage());
-  const usage = useTierLimits();
 
   if (!user) {
     return null;
   }
-
-  const handleUsageHelp = () => {
-    Alert.alert(t('sidebar.usageHelpTitle'), t('sidebar.usageHelpMessage'));
-  };
 
   const initials = getInitials(user.displayName, user.email);
 
@@ -75,29 +69,6 @@ export const UserSidebar = observer(function UserSidebar() {
                 <Text style={styles.displayName}>{user.displayName}</Text>
               )}
               <Text style={styles.email}>{user.email}</Text>
-
-              <View style={styles.usageSection}>
-                <View style={styles.usageHeader}>
-                  <Text style={styles.usageTitle}>{t('sidebar.usageTitle')}</Text>
-                  <TouchableOpacity
-                    style={styles.usageHelpButton}
-                    onPress={handleUsageHelp}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('sidebar.usageHelpTitle')}
-                  >
-                    <Text style={styles.usageHelpButtonText}>?</Text>
-                  </TouchableOpacity>
-                </View>
-                <Text style={styles.usageLine}>
-                  {t('sidebar.usageItems', {
-                    used: usage.items.count,
-                    limit: usage.items.limit === Infinity ? '∞' : usage.items.limit,
-                  })}
-                </Text>
-                <Text style={styles.usageLine}>
-                  {t('sidebar.usageSpaces', { used: usage.spaces.count, limit: usage.spaces.limit })}
-                </Text>
-              </View>
 
               <Text style={styles.languageLabel}>{t('sidebar.language')}</Text>
               <View style={styles.languageOptions}>

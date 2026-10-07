@@ -239,23 +239,10 @@
     "language": "Language",
     "languageEnglish": "English",
     "languageSpanish": "Español",
-    "languageSystem": "System default",
-    "usageTitle": "Usage",
-    "usageItems": "Items: {{used}} / {{limit}}",
-    "usageSpaces": "Spaces: {{used}} / {{limit}}",
-    "usageHelpTitle": "About your usage",
-    "usageHelpMessage": "Shows how many items and spaces you've created against your plan's limit. Items are unlimited on every plan. Free plans include 15 spaces; Premium includes 50 spaces."
+    "languageSystem": "System default"
   },
   "devBackendBanner": {
     "production": "⚠️ PRODUCTION Firestore — test data will pollute real data",
     "emulatorUnreachable": "⚠️ Emulator unreachable at {{host}} — writes are NOT saving"
-  },
-  "tierLimits": {
-    "title": "Limit reached",
-    "upgrade": "Upgrade",
-    "itemsCreateBlocked": "You've reached your plan's limit of {{limit}} items. Upgrade to add more.",
-    "spacesCreateBlocked": "You've reached your plan's limit of {{limit}} spaces. Upgrade to add more.",
-    "itemsEditBlocked": "You have more items than your plan's limit of {{limit}}. Your data stays readable, but editing is blocked until you're back under the limit or upgrade. Deleting an item restores your ability to save.",
-    "spacesEditBlocked": "You have more spaces than your plan's limit of {{limit}}. Your data stays readable, but editing is blocked until you're back under the limit or upgrade. Deleting a space restores your ability to save."
   }
 }

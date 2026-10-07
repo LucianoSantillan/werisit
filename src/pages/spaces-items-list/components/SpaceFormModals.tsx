@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useCallback } from 'react';
+import { forwardRef, useImperativeHandle } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -10,13 +10,9 @@ import {
   ScrollView,
   Image,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSpaceForm } from '../../../features/spaces/useSpaceForm';
 import { spacesStoreHelpers, type StoredSpace } from '../../../entities/space/spacesStore';
-import { useSubscription, readTierUsage } from '../../../features/subscription';
-import { showTierLimitAlert } from '../../../shared/lib/tier-limit-alert';
-import type { WriteIntent } from '../../../shared/lib/tier-limits';
 import { styles } from '../SpacesItemsListPage.styles';
 import { colors } from '../../../shared/theme/colors';
 
@@ -33,28 +29,8 @@ export interface SpaceFormModalsProps {
 export const SpaceFormModals = forwardRef<SpaceFormModalsRef, SpaceFormModalsProps>(
   function SpaceFormModals({ currentSpaceId }, ref) {
     const { t } = useTranslation();
-    const router = useRouter();
-    const { isEntitled } = useSubscription();
 
-    const canWrite = useCallback(
-      (intent: WriteIntent): boolean => {
-        const usage = readTierUsage(isEntitled);
-        const allowed = intent === 'create' ? usage.spaces.canCreate : usage.spaces.canEdit;
-        if (!allowed) {
-          showTierLimitAlert({
-            resource: 'spaces',
-            intent,
-            limit: usage.spaces.limit,
-            t,
-            onUpgrade: () => router.push('/subscription'),
-          });
-        }
-        return allowed;
-      },
-      [isEntitled, t, router]
-    );
-
-    const spaceForm = useSpaceForm({ currentSpaceId, canWrite });
+    const spaceForm = useSpaceForm({ currentSpaceId });
 
     useImperativeHandle(ref, () => ({
       openCreateModal: spaceForm.openCreateModal,

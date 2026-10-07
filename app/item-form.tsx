@@ -13,8 +13,7 @@ import { AIExtraInfoModal } from '../src/widgets/item-form-modal/AIExtraInfoModa
 import { log, logAIError } from '../src/shared/lib/error-logging';
 import { mapAIErrorReason } from '../src/shared/lib/ai-error-mapping';
 import { useAlert } from '../src/shared/contexts/AlertContext';
-import { useSubscription, readTierUsage } from '../src/features/subscription';
-import { showTierLimitAlert } from '../src/shared/lib/tier-limit-alert';
+import { useSubscription } from '../src/features/subscription';
 import { colors } from '../src/shared/theme/colors';
 
 export default function ItemFormScreen() {
@@ -198,19 +197,6 @@ export default function ItemFormScreen() {
   };
 
   const saveItem = async () => {
-    const usage = readTierUsage(isEntitled);
-    const onUpgrade = () => router.push('/subscription');
-
-    if (!isEditMode && !usage.items.canCreate) {
-      showTierLimitAlert({ resource: 'items', intent: 'create', limit: usage.items.limit, t, onUpgrade });
-      return false;
-    }
-
-    if (isEditMode && !usage.items.canEdit) {
-      showTierLimitAlert({ resource: 'items', intent: 'edit', limit: usage.items.limit, t, onUpgrade });
-      return false;
-    }
-
     // Validate item before saving
     const images = imageUrl ? [imageUrl] : undefined;
     const parsedDate = parseDateString(deletableDate);

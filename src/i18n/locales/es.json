@@ -239,23 +239,10 @@
     "language": "Idioma",
     "languageEnglish": "English",
     "languageSpanish": "Español",
-    "languageSystem": "Predeterminado del sistema",
-    "usageTitle": "Uso",
-    "usageItems": "Ítems: {{used}} / {{limit}}",
-    "usageSpaces": "Espacios: {{used}} / {{limit}}",
-    "usageHelpTitle": "Sobre tu uso",
-    "usageHelpMessage": "Muestra cuántos ítems y espacios has creado en relación con el límite de tu plan. Los ítems no tienen límite en ningún plan. El plan gratuito incluye 15 espacios; Premium incluye 50 espacios."
+    "languageSystem": "Predeterminado del sistema"
   },
   "devBackendBanner": {
     "production": "⚠️ Firestore de PRODUCCIÓN — los datos de prueba contaminarán los datos reales",
     "emulatorUnreachable": "⚠️ Emulador no disponible en {{host}} — los cambios no se están guardando"
-  },
-  "tierLimits": {
-    "title": "Límite alcanzado",
-    "upgrade": "Mejorar plan",
-    "itemsCreateBlocked": "Has alcanzado el límite de tu plan de {{limit}} ítems. Mejora tu plan para agregar más.",
-    "spacesCreateBlocked": "Has alcanzado el límite de tu plan de {{limit}} espacios. Mejora tu plan para agregar más.",
-    "itemsEditBlocked": "Tienes más ítems que el límite de tu plan de {{limit}}. Tus datos siguen disponibles para consulta, pero no puedes editarlos hasta estar por debajo del límite o mejorar tu plan. Eliminar un ítem restablece tu capacidad de guardar.",
-    "spacesEditBlocked": "Tienes más espacios que el límite de tu plan de {{limit}}. Tus datos siguen disponibles para consulta, pero no puedes editarlos hasta estar por debajo del límite o mejorar tu plan. Eliminar un espacio restablece tu capacidad de guardar."
   }
 }

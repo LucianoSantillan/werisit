@@ -13,5 +13,3 @@ export {
   isAlreadyActiveError,
   isUserCancelledError,
 } from './purchases';
-export { readTierUsage, useTierLimits } from './useTierLimits';
-export type { TierUsageSnapshot } from './useTierLimits';
