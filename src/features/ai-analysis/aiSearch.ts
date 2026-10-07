@@ -2,6 +2,7 @@ import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../shared/lib/firebase';
 import { logAIError } from '../../shared/lib/error-logging';
 import { logger } from '../../shared/lib/file-logger';
+import { getCurrentLanguage, type AppLanguage } from '../../i18n';
 
 interface SearchableItem {
   id: string;
@@ -15,7 +16,7 @@ export interface AISearchResult {
 }
 
 const searchItemsAIFn = httpsCallable<
-  { query: string; items: SearchableItem[] },
+  { query: string; items: SearchableItem[]; language: AppLanguage },
   AISearchResult
 >(functions, 'searchItemsAI');
 
@@ -34,7 +35,7 @@ export async function searchItemsWithAI(
       itemCount: items.length,
     });
 
-    const { data: result } = await searchItemsAIFn({ query, items });
+    const { data: result } = await searchItemsAIFn({ query, items, language: getCurrentLanguage() });
 
     logger.info('[searchItemsWithAI] AI search complete', {
       returnedIds: result.ids.length,

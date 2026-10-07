@@ -3,6 +3,7 @@ import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../shared/lib/firebase';
 import { logAIError, logImageError } from '../../shared/lib/error-logging';
 import { logger } from '../../shared/lib/file-logger';
+import { getCurrentLanguage, type AppLanguage } from '../../i18n';
 
 export interface AIImageAnalysisResult {
   name: string;
@@ -50,7 +51,7 @@ async function imageUriToBase64(uri: string): Promise<string> {
 }
 
 const analyzeItemImageFn = httpsCallable<
-  { imageBase64: string; extraInfo: string },
+  { imageBase64: string; extraInfo: string; language: AppLanguage },
   AIImageAnalysisResult
 >(functions, 'analyzeItemImage');
 
@@ -76,6 +77,7 @@ export async function analyzeImageForItem(imageUri: string, extraInfo: string): 
     const { data: result } = await analyzeItemImageFn({
       imageBase64: base64Image,
       extraInfo: extraInfo ?? '',
+      language: getCurrentLanguage(),
     });
 
     logger.info('[analyzeImageForItem] Analysis complete, returning final result', {

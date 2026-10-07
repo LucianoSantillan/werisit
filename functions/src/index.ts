@@ -130,8 +130,46 @@ export async function consumeAiAction(uid: string): Promise<void> {
   );
 }
 
-function buildPrompt(extraInfo: string): string {
-  return `Analiza esta imagen y proporciona:\n1. Un nombre corto y descriptivo (máximo 50 caracteres)\n2. Entre 3 y 5 etiquetas (tags) relevantes en español para facilitar búsquedas futuras\n3. La cantidad de objetos visibles en la imagen\n\nInformación adicional del usuario sobre el objeto (grabada por voz, puede contener errores gramaticales):\n${extraInfo}\n\nResponde ÚNICAMENTE en formato JSON: {"name": "...", "tags": ["tag1", "tag2", "tag3"], "quantity": 1}\n\nIMPORTANTE:\n- La respuesta debe ser en español (español argentino)\n- El usuario es argentino, así que usa vocabulario argentino cuando sea apropiado\n- La información adicional proviene de grabación de audio, por lo que puede contener errores gramaticales o de transcripción. CORRÍGELOS automáticamente\n- Las palabras que el usuario menciona en la información adicional son las PRIMERAS que le vienen a la mente sobre el objeto. Prioriza incluirlas en el nombre o etiquetas cuando sean relevantes\n- Si las palabras del usuario describen el objeto directamente, úsalas en el nombre\n- Si las palabras del usuario son características adicionales, úsalas como etiquetas\n- Sin embargo, si la información adicional solo sirve como contexto para ayudar a reconocer el objeto (ej: "está en la cocina", "lo compré ayer"), NO incluyas esas palabras en tags/nombre\n- Las etiquetas deben ser palabras clave simples y útiles para búsquedas\n- Las etiquetas NO deben repetir palabras que ya están en el nombre\n- Las etiquetas deben ampliar las posibilidades de búsqueda con términos relacionados, categorías, colores, materiales, usos, etc.\n- Para la cantidad (quantity): cuenta cuántos objetos del mismo tipo hay en la imagen\n- Si el usuario menciona una cantidad en la información adicional (ej: "tres palillos", "3 baterías", "cinco cables"), usa ese número\n- Si no puedes determinar la cantidad con certeza, usa 1 como valor predeterminado\n- La cantidad debe ser un número entero positivo`;
+// The client controls the `language` payload, so it is treated as untrusted:
+// only the exact whitelisted values pass, everything else falls back to 'es'.
+// The result is interpolated into prompts, so it must never be free text.
+export type AiLanguage = 'en' | 'es';
+
+const AI_LANGUAGE_NAMES: Record<AiLanguage, string> = {
+  en: 'English',
+  es: 'Spanish',
+};
+
+export function resolveAiLanguage(input: unknown): AiLanguage {
+  return input === 'en' || input === 'es' ? input : 'es';
+}
+
+export function buildPrompt(extraInfo: string, language: AiLanguage): string {
+  const languageName = AI_LANGUAGE_NAMES[language];
+  return `Analyze this image and provide:
+1. A short, descriptive name (maximum 50 characters)
+2. Between 3 and 5 relevant tags to make future searches easier
+3. The number of objects visible in the image
+
+Additional information from the user about the object (recorded by voice, may contain grammatical errors):
+${extraInfo}
+
+Respond ONLY in JSON format: {"name": "...", "tags": ["tag1", "tag2", "tag3"], "quantity": 1}
+
+IMPORTANT:
+- The item name and the tags must be written in ${languageName}
+- The additional information comes from an audio recording, so it may contain grammatical or transcription errors. Correct them automatically
+- The words the user mentions in the additional information are the FIRST ones that come to mind about the object. Prioritize including them in the name or tags when relevant
+- If the user's words describe the object directly, use them in the name
+- If the user's words are additional characteristics, use them as tags
+- However, if the additional information only serves as context to help recognize the object (e.g. "it's in the kitchen", "I bought it yesterday"), do NOT include those words in the tags or name
+- Tags must be simple keywords that are useful for searching
+- Tags must NOT repeat words that are already in the name
+- Tags should broaden the search possibilities with related terms, categories, colors, materials, uses, etc.
+- For the quantity: count how many objects of the same type are in the image
+- If the user mentions a quantity in the additional information (e.g. "three chopsticks", "3 batteries", "five cables"), use that number
+- If you cannot determine the quantity with certainty, use 1 as the default value
+- The quantity must be a positive integer`;
 }
 
 export const analyzeItemImage = onCall(
@@ -141,10 +179,12 @@ export const analyzeItemImage = onCall(
       throw new HttpsError('unauthenticated', 'Sign in required.');
     }
 
-    const { imageBase64, extraInfo } = request.data as {
+    const { imageBase64, extraInfo, language: rawLanguage } = request.data as {
       imageBase64?: string;
       extraInfo?: string;
+      language?: unknown;
     };
+    const language = resolveAiLanguage(rawLanguage);
 
     if (!imageBase64 || typeof imageBase64 !== 'string') {
       throw new HttpsError('invalid-argument', 'imageBase64 is required.');
@@ -169,7 +209,7 @@ export const analyzeItemImage = onCall(
         {
           role: 'user',
           content: [
-            { type: 'text', text: buildPrompt(extraInfo ?? '') },
+            { type: 'text', text: buildPrompt(extraInfo ?? '', language) },
             {
               type: 'image_url',
               image_url: { url: `data:image/jpeg;base64,${imageBase64}` },
@@ -223,16 +263,21 @@ export const analyzeItemImage = onCall(
   }
 );
 
-export function buildSearchPrompt(query: string, projectedItems: string): string {
-  return `Sos un buscador semántico de objetos/items. El usuario busca: "${query}"
+export function buildSearchPrompt(
+  query: string,
+  projectedItems: string,
+  language: AiLanguage = 'es'
+): string {
+  const languageName = AI_LANGUAGE_NAMES[language];
+  return `You are a semantic search engine for objects/items. The user is searching for: "${query}"
 
-Acá tenés la lista de items disponibles (cada uno con id, name y tags):
+Here is the list of available items (each with id, name and tags):
 ${projectedItems}
 
-Devolvé ÚNICAMENTE un JSON array con los IDs de los 5 items que más coincidan con la búsqueda del usuario. Considerá significado semántico, sinónimos, conceptos relacionados, y variaciones del idioma (español argentino).
-Si hay menos de 5 items relevantes, devolvé solo los que sean relevantes.
+Return ONLY a JSON array with the IDs of the 5 items that best match the user's search. Consider semantic meaning, synonyms, related concepts, and language variations (${languageName}).
+If fewer than 5 items are relevant, return only the relevant ones.
 
-Respondé SOLO con el JSON array, sin explicaciones. Ejemplo: ["id1", "id2", "id3"]`;
+Respond ONLY with the JSON array, no explanations. Example: ["id1","id2","id3"]`;
 }
 
 export const searchItemsAI = onCall(
@@ -242,7 +287,12 @@ export const searchItemsAI = onCall(
       throw new HttpsError('unauthenticated', 'Sign in required.');
     }
 
-    const { query, items } = request.data as { query?: string; items?: SearchableItem[] };
+    const { query, items, language: rawLanguage } = request.data as {
+      query?: string;
+      items?: SearchableItem[];
+      language?: unknown;
+    };
+    const language = resolveAiLanguage(rawLanguage);
 
     if (!query || typeof query !== 'string') {
       throw new HttpsError('invalid-argument', 'query is required.');
@@ -270,7 +320,7 @@ export const searchItemsAI = onCall(
     await requireAiBalance(request.auth.uid);
 
     const projectedItems = projectItemsForSearch(items);
-    const prompt = buildSearchPrompt(query, projectedItems);
+    const prompt = buildSearchPrompt(query, projectedItems, language);
     const requestPayload = {
       model: 'gpt-4o-mini',
       messages: [{ role: 'user', content: prompt }],
