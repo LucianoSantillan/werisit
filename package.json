@@ -7,6 +7,7 @@
     "android:debug:device": "node scripts/android-debug-device.js",
     "android:debug:emulator": "node scripts/android-debug-emulator.js",
     "android:debug:physical": "node scripts/android-debug-physical.js",
+    "android:dev:js": "node scripts/android-dev-js.js",
     "check-for-typescript-errors": "npx tsc --noEmit",
     "android:debug:prebuild": "node scripts/android-debug-prebuild.js",
     "android:debug:build": "node scripts/android-debug-build.js",
