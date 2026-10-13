@@ -5,3 +5,4 @@ export { FullScreenImageHandler, type FullScreenImageHandlerRef } from './FullSc
 export { SpaceActionsMenu, type SpaceActionsMenuRef } from './SpaceActionsMenu';
 export { SpacesItemsList } from './SpacesItemsList';
 export { AddMenu } from './AddMenu';
+export { ListLayoutToggle } from './ListLayoutToggle';

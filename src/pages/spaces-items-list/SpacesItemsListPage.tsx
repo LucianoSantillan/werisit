@@ -17,6 +17,7 @@ import { useRecentItems } from '../../features/spaces-items-list/useRecentItems'
 import { useAlert } from '../../shared/contexts/AlertContext';
 import { mapAIErrorReason } from '../../shared/lib/ai-error-mapping';
 import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef, SpaceActionsMenu, type SpaceActionsMenuRef, SpacesItemsList, AddMenu } from './components';
+import { listLayout$, setListLayout } from '../../shared/lib/list-layout';
 import { UserSidebar } from '../../widgets/user-sidebar';
 import { BalanceIndicator } from '../../widgets/balance-indicator';
 import { styles } from './SpacesItemsListPage.styles';
@@ -44,6 +45,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [aiMatchedIds, setAiMatchedIds] = useState<string[] | null>(null);
   const [isAISearching, setIsAISearching] = useState(false);
   const [addMenuVisible, setAddMenuVisible] = useState(false);
+  const listLayout = listLayout$.get();
 
   // Determine if we should show search (shown for 'all' and 'retired' filters)
   const showSearch = filterType === 'all' || filterType === 'retired';
@@ -222,6 +224,8 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     setOrderType(order);
   }}
         onScopeChange={setFilterScope}
+        layout={listLayout}
+        onLayoutChange={setListLayout}
       />
 
       {/* Selection Mode Header */}
@@ -253,6 +257,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
 
       <SpacesItemsList
         data={filteredAndOrderedData}
+        layout={listLayout}
         searchQuery={searchQuery}
         filterType={filterType}
         filterScope={filterScope}

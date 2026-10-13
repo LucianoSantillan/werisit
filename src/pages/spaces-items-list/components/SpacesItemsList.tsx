@@ -11,12 +11,15 @@ import { SpaceActionsMenuRef } from './SpaceActionsMenu';
 import { ItemActionsMenuRef } from '../../../widgets/item-actions-menu';
 import { getItemSpaceBreadcrumb, getSpaceParentPath } from '../../../entities/space/breadcrumbHelpers';
 import type { FilterScope } from '../../../features/spaces-items-list/useItemFiltersAndOrdering';
+import { buildListRows, getRowKey, type CardEntry, type ListEntry, type ListRow } from '../../../features/spaces-items-list/buildListRows';
+import { getLayoutColumns, type ListLayout } from '../../../shared/lib/list-layout';
 import { RecentItemRow } from './RecentItemRow';
 import { colors } from '../../../shared/theme/colors';
 import { styles } from '../SpacesItemsListPage.styles';
 
 interface SpacesItemsListProps {
-  data: Array<{ type: 'space' | 'item'; data: any }>;
+  data: CardEntry[];
+  layout?: ListLayout;
   searchQuery: string;
   filterType: string;
   filterScope: FilterScope;
@@ -31,10 +34,6 @@ interface SpacesItemsListProps {
   /** Most recently added items, shown below the list. Omit to hide the section. */
   recentItems?: StoredItem[];
 }
-
-type ListRow =
-  | { type: 'header'; key: string; label: string }
-  | { type: 'space' | 'item'; data: any };
 
 const sectionStyles = StyleSheet.create({
   sectionHeader: {
@@ -51,6 +50,7 @@ const sectionStyles = StyleSheet.create({
 
 export function SpacesItemsList({
   data,
+  layout = 'compact',
   searchQuery,
   filterType,
   filterScope,
@@ -69,7 +69,9 @@ export function SpacesItemsList({
   const spaces = spacesStore$.spaces.get();
   const isSearchMode = searchQuery.trim().length > 0 || (filterType !== 'all' && filterScope === 'everywhere');
 
-  const renderCombinedItem = ({ item }: { item: { type: 'space' | 'item'; data: any } }) => {
+  const columns = getLayoutColumns(layout);
+
+  const renderEntry = (item: CardEntry) => {
     if (item.type === 'space') {
       const parentPath = getSpaceParentPath(item.data.id, spaces);
 
@@ -81,6 +83,7 @@ export function SpacesItemsList({
           onLongPress={(space) => spaceActionsMenuRef.current?.showActions(space)}
           onImagePress={(imageUrl) => fullScreenImageRef.current?.showImage(imageUrl)}
           parentPath={parentPath}
+          layout={layout}
         />
       );
     }
@@ -118,7 +121,34 @@ export function SpacesItemsList({
         selectionMode={selectionMode}
         isSelected={selectedItemIds.has(item.data.id)}
         onToggleSelection={() => onToggleItemSelection(item.data.id)}
+        layout={layout}
       />
+    );
+  };
+
+  const renderRow = ({ item: row }: { item: ListRow }) => {
+    const first = row[0];
+    if (first.type === 'header') {
+      return <Text style={sectionStyles.sectionHeader} accessibilityRole="header">{first.label}</Text>;
+    }
+
+    if (columns === 1) {
+      return renderEntry(first);
+    }
+
+    return (
+      <View style={rowStyles.gridRow}>
+        {Array.from({ length: columns }, (_, index) => {
+          const entry = row[index];
+          return entry && entry.type !== 'header' ? (
+            <View key={`${entry.type}-${entry.data.id}`} style={rowStyles.gridCell}>
+              {renderEntry(entry)}
+            </View>
+          ) : (
+            <View key={`empty-${index}`} style={rowStyles.gridCell} />
+          );
+        })}
+      </View>
     );
   };
 
@@ -126,31 +156,26 @@ export function SpacesItemsList({
   const itemCount = data.length - spaceCount;
 
   // Insert a counted header before the first space and the first item
-  const rows: ListRow[] = [];
+  const entries: ListEntry[] = [];
   data.forEach((row, index) => {
     if (row.type === 'space' && index === 0) {
-      rows.push({
+      entries.push({
         type: 'header',
         key: 'spaces',
         label: t(isSearchMode ? 'spacesItemsList.sectionSpaces' : 'spacesItemsList.sectionSpacesInside', { count: spaceCount }),
       });
     } else if (row.type === 'item' && (index === 0 || data[index - 1].type === 'space')) {
-      rows.push({ type: 'header', key: 'items', label: t('spacesItemsList.sectionItems', { count: itemCount }) });
+      entries.push({ type: 'header', key: 'items', label: t('spacesItemsList.sectionItems', { count: itemCount }) });
     }
-    rows.push(row);
+    entries.push(row);
   });
+  const rows = buildListRows(entries, columns);
 
   return (
     <FlatList
       data={rows}
-      keyExtractor={(row) => (row.type === 'header' ? `header-${row.key}` : `${row.type}-${row.data.id}`)}
-      renderItem={({ item: row }) =>
-        row.type === 'header' ? (
-          <Text style={sectionStyles.sectionHeader} accessibilityRole="header">{row.label}</Text>
-        ) : (
-          renderCombinedItem({ item: row })
-        )
-      }
+      keyExtractor={getRowKey}
+      renderItem={renderRow}
       contentContainerStyle={styles.listContainer}
       ListFooterComponent={
         recentItems.length > 0 ? (
@@ -187,3 +212,13 @@ export function SpacesItemsList({
     />
   );
 }
+
+const rowStyles = StyleSheet.create({
+  gridRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  gridCell: {
+    flex: 1,
+  },
+});

@@ -201,6 +201,12 @@
     "sectionItems": "Objects ({{count}})",
     "recentlyAdded": "Recently added"
   },
+  "listLayout": {
+    "label": "List layout",
+    "compact": "Compact list",
+    "large": "Large images",
+    "grid": "Grid"
+  },
   "filterBar": {
     "filterLabel": "Filter:",
     "all": "All",

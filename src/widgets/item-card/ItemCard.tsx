@@ -1,10 +1,12 @@
-import { SpaceIcon } from '../../shared/components/EntityIcons';
+import { SpaceIcon, ItemIcon } from '../../shared/components/EntityIcons';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { StoredItem } from '../../entities/item/itemsStore';
-import { logger } from '../../shared/lib/file-logger';
+import type { ListLayout } from '../../shared/lib/list-layout';
+import { ItemCardGrid } from './ItemCardGrid';
+import { logItemImageError } from './logItemImageError';
 import { LocationHierarchyModal } from '../location-hierarchy-modal/LocationHierarchyModal';
 import { getLocationHierarchy } from '../../entities/space/location-helpers';
 import { HighlightedText } from '../../shared/components/HighlightedText';
@@ -24,9 +26,10 @@ interface ItemCardProps {
   selectionMode?: boolean;
   isSelected?: boolean;
   onToggleSelection?: () => void;
+  layout?: ListLayout;
 }
 
-export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImagePress, onOpenActions, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb, selectionMode = false, isSelected = false, onToggleSelection }: ItemCardProps) {
+export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImagePress, onOpenActions, onQuantityIncrement, onQuantityDecrement, spaceBreadcrumb, selectionMode = false, isSelected = false, onToggleSelection, layout = 'compact' }: ItemCardProps) {
   const { t } = useTranslation();
   const [locationModalVisible, setLocationModalVisible] = useState(false);
   // Format deletableDate to dd/mm/yy
@@ -50,6 +53,36 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
 
   // Get location hierarchy for modal
   const locationPath = getLocationHierarchy(item);
+
+  const isLarge = layout === 'large';
+
+  if (layout === 'grid') {
+    return (
+      <>
+        <ItemCardGrid
+          item={item}
+          searchQuery={searchQuery}
+          onPress={onPress}
+          onLongPress={onLongPress}
+          onImagePress={onImagePress}
+          onOpenActions={onOpenActions}
+          onQuantityIncrement={onQuantityIncrement}
+          onQuantityDecrement={onQuantityDecrement}
+          onShowLocation={() => setLocationModalVisible(true)}
+          spaceBreadcrumb={spaceBreadcrumb}
+          selectionMode={selectionMode}
+          isSelected={isSelected}
+          onToggleSelection={onToggleSelection}
+        />
+        <LocationHierarchyModal
+          visible={locationModalVisible}
+          onClose={() => setLocationModalVisible(false)}
+          locationPath={locationPath}
+          itemName={item.name}
+        />
+      </>
+    );
+  }
 
   return (
     <View style={[
@@ -83,29 +116,19 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
               </View>
             </TouchableOpacity>
           )}
-          {item.images && item.images.length > 0 && (
+          {item.images && item.images.length > 0 ? (
             <TouchableOpacity onPress={() => onImagePress(item.images![0].localUri)}>
               <Image
                 source={{ uri: item.images[0].localUri }}
-                style={styles.circleImage}
-                onError={(error) => {
-                  const errorMessage = error.nativeEvent.error?.toString() || '';
-                  const isFileNotFound = errorMessage.includes('ENOENT') || errorMessage.includes('No such file or directory');
-
-                  logger.error('[ItemCard] Image failed to load', {
-                    itemId: item.id,
-                    itemName: item.name,
-                    imageUri: item.images![0].localUri,
-                    error: errorMessage,
-                    isFileNotFound,
-                  });
-
-                  // If image has a downloadUrl, it exists in Firebase Storage
-                  // and will be downloaded by the image sync service — don't remove it.
-                }}
+                style={isLarge ? styles.largeImage : styles.circleImage}
+                onError={(error) => logItemImageError(item, error)}
               />
             </TouchableOpacity>
-          )}
+          ) : isLarge ? (
+            <View style={[styles.largeImage, styles.largePlaceholder]}>
+              <ItemIcon style={styles.largePlaceholderIcon} />
+            </View>
+          ) : null}
           <View style={styles.cardContentRight}>
             <View style={styles.itemHeader}>
               <HighlightedText
@@ -310,6 +333,22 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     marginRight: 12,
     resizeMode: 'cover',
+  },
+  largeImage: {
+    width: 112,
+    height: 112,
+    borderRadius: 10,
+    marginRight: 14,
+    resizeMode: 'cover',
+  },
+  largePlaceholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primaryLight,
+  },
+  largePlaceholderIcon: {
+    fontSize: 40,
+    color: colors.primary,
   },
   cardContentRight: {
     flex: 1,

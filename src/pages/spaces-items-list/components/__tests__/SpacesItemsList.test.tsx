@@ -383,4 +383,36 @@ describe('SpacesItemsList', () => {
 
     getSpaceParentPathSpy.mockRestore();
   });
+
+  it('should render entries in the grid layout without losing any card', () => {
+    const data = [
+      { type: 'space' as const, data: spaces['top-level-space-1'] },
+      { type: 'item' as const, data: { id: 'i1', name: 'Hammer' } },
+      { type: 'item' as const, data: { id: 'i2', name: 'Saw' } },
+      { type: 'item' as const, data: { id: 'i3', name: 'Drill' } },
+    ];
+
+    render(
+      <SpacesItemsList
+        data={data}
+        layout="grid"
+        searchQuery=""
+        filterType="all"
+        filterScope="current"
+        navigationRef={mockNavigationRef}
+        fullScreenImageRef={mockFullScreenImageRef}
+        spaceActionsMenuRef={mockSpaceActionsMenuRef}
+        itemActionsMenuRef={mockItemActionsMenuRef}
+        selectionMode={false}
+        selectedItemIds={new Set()}
+        onToggleItemSelection={mockOnToggleItemSelection}
+        onStartSelection={mockOnStartSelection}
+      />
+    );
+
+    expect(screen.getByText('Space: Kitchen')).toBeTruthy();
+    expect(screen.getByText('Item: Hammer')).toBeTruthy();
+    expect(screen.getByText('Item: Saw')).toBeTruthy();
+    expect(screen.getByText('Item: Drill')).toBeTruthy();
+  });
 });

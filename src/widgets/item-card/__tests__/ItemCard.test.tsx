@@ -282,4 +282,70 @@ describe('ItemCard', () => {
       : image.props.style;
     expect(flatStyle.resizeMode).toBe('cover');
   });
+
+  describe('layouts', () => {
+    const itemWithSpace: StoredItem = { ...baseItem, spaceId: 'space-1' };
+
+    it('should render the grid layout with an icon-only location button', async () => {
+      const user = userEvent.setup();
+      render(
+        <ItemCard
+          item={itemWithSpace}
+          layout="grid"
+          onPress={mockOnPress}
+          onLongPress={mockOnLongPress}
+          onImagePress={mockOnImagePress}
+          onOpenActions={mockOnOpenActions}
+        />
+      );
+
+      expect(screen.getByText('Test Item')).toBeTruthy();
+      expect(screen.queryByText('Where?')).toBeNull();
+
+      await user.press(screen.getByLabelText('Where?'));
+
+      expect(mockLocationHierarchyModal).toHaveBeenLastCalledWith(
+        expect.objectContaining({ visible: true })
+      );
+    });
+
+    it('should open the item actions menu from the grid layout', async () => {
+      const user = userEvent.setup();
+      render(
+        <ItemCard
+          item={baseItem}
+          layout="grid"
+          onPress={mockOnPress}
+          onLongPress={mockOnLongPress}
+          onImagePress={mockOnImagePress}
+          onOpenActions={mockOnOpenActions}
+        />
+      );
+
+      await user.press(screen.getByText('⋮'));
+
+      expect(mockOnOpenActions).toHaveBeenCalledWith(baseItem);
+      expect(mockOnPress).not.toHaveBeenCalled();
+    });
+
+    it('should render a larger image in the large layout', () => {
+      const itemWithImage: StoredItem = {
+        ...baseItem,
+        images: [{ id: 'img-1', localUri: 'file:///img.jpg' }] as StoredItem['images'],
+      };
+      render(
+        <ItemCard
+          item={itemWithImage}
+          layout="large"
+          onPress={mockOnPress}
+          onLongPress={mockOnLongPress}
+          onImagePress={mockOnImagePress}
+          onOpenActions={mockOnOpenActions}
+        />
+      );
+
+      const image = screen.UNSAFE_getByType(Image);
+      expect(image.props.style).toEqual(expect.objectContaining({ width: 112, height: 112 }));
+    });
+  });
 });

@@ -201,6 +201,12 @@
     "sectionItems": "Objetos ({{count}})",
     "recentlyAdded": "Agregado hace poco"
   },
+  "listLayout": {
+    "label": "Diseño de la lista",
+    "compact": "Lista compacta",
+    "large": "Imágenes grandes",
+    "grid": "Cuadrícula"
+  },
   "filterBar": {
     "filterLabel": "Filtro:",
     "all": "Todos",

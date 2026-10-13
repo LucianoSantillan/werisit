@@ -1,6 +1,8 @@
 import { View, TouchableOpacity, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FilterType, OrderType, FilterScope } from '../../../features/spaces-items-list/useItemFiltersAndOrdering';
+import { ListLayoutToggle } from './ListLayoutToggle';
+import type { ListLayout } from '../../../shared/lib/list-layout';
 import { styles } from './FilterBar.styles';
 
 export interface FilterBarProps {
@@ -10,6 +12,8 @@ export interface FilterBarProps {
   onFilterChange: (filter: FilterType) => void;
   onOrderChange: (order: OrderType) => void;
   onScopeChange: (scope: FilterScope) => void;
+  layout: ListLayout;
+  onLayoutChange: (layout: ListLayout) => void;
 }
 
 export function FilterBar({
@@ -19,30 +23,35 @@ export function FilterBar({
   onFilterChange,
   onOrderChange,
   onScopeChange,
+  layout,
+  onLayoutChange,
 }: FilterBarProps) {
   const { t } = useTranslation();
 
   return (
     <View style={styles.container}>
-      <View style={styles.filterSection}>
-        <Text style={styles.sectionLabel}>{t('filterBar.filterLabel')}</Text>
-        <TouchableOpacity
-          style={[styles.filterButton, filterType === 'all' && styles.filterButtonActive]}
-          onPress={() => onFilterChange('all')}
-        >
-          <Text style={[styles.filterButtonText, filterType === 'all' && styles.filterButtonTextActive]}>
-            {t('filterBar.all')}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.filterButton, filterType === 'retired' && styles.filterButtonActive]}
-          onPress={() => onFilterChange('retired')}
-        >
-          <Text style={[styles.filterButtonText, filterType === 'retired' && styles.filterButtonTextActive]}>
-            {t('filterBar.retired')}
-          </Text>
-        </TouchableOpacity>
-        {/* Expired filter hidden temporarily — not working correctly */}
+      <View style={styles.filterRow}>
+        <View style={styles.filterSection}>
+          <Text style={styles.sectionLabel}>{t('filterBar.filterLabel')}</Text>
+          <TouchableOpacity
+            style={[styles.filterButton, filterType === 'all' && styles.filterButtonActive]}
+            onPress={() => onFilterChange('all')}
+          >
+            <Text style={[styles.filterButtonText, filterType === 'all' && styles.filterButtonTextActive]}>
+              {t('filterBar.all')}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.filterButton, filterType === 'retired' && styles.filterButtonActive]}
+            onPress={() => onFilterChange('retired')}
+          >
+            <Text style={[styles.filterButtonText, filterType === 'retired' && styles.filterButtonTextActive]}>
+              {t('filterBar.retired')}
+            </Text>
+          </TouchableOpacity>
+          {/* Expired filter hidden temporarily — not working correctly */}
+        </View>
+        <ListLayoutToggle layout={layout} onChange={onLayoutChange} />
       </View>
 
       {/* Scope section - only shown when filter is retired or expired */}

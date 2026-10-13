@@ -178,11 +178,25 @@ function ensureDependencies() {
     execSync('npm install', { cwd: ROOT, stdio: 'inherit' });
   }
   if (!fs.existsSync(path.join(ROOT, '.env'))) {
+    const mainEnv = path.join(mainCheckoutRoot(), '.env');
     fail(
-      '.env is missing in this checkout. Copy it from the main checkout yourself:\n' +
-        `   copy "<main-checkout>\\.env" "${path.join(ROOT, '.env')}"`
+      '.env is missing in this checkout. Copy it from the main checkout yourself ' +
+        '(the paths below are real and ready to run, no placeholders to fill in):\n' +
+        `   copy "${mainEnv}" "${path.join(ROOT, '.env')}"`
     );
   }
+}
+
+// The main checkout is always the first entry of `git worktree list`.
+function mainCheckoutRoot() {
+  try {
+    const out = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: ROOT, encoding: 'utf8' });
+    const first = out.split(/\r?\n/).find((line) => line.startsWith('worktree '));
+    if (first) return path.normalize(first.slice('worktree '.length));
+  } catch {
+    // fall through to ROOT
+  }
+  return ROOT;
 }
 
 // PIDs listening on `port` (Windows: netstat; elsewhere: lsof).

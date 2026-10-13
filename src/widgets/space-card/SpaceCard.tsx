@@ -9,6 +9,7 @@ import { SpaceIcon, ItemIcon } from '../../shared/components/EntityIcons';
 import { useItemCount } from '../quantity-hooks';
 import i18n from '../../i18n';
 import { colors } from '../../shared/theme/colors';
+import type { ListLayout } from '../../shared/lib/list-layout';
 
 interface SpaceCardProps {
   space: StoredSpace;
@@ -17,9 +18,10 @@ interface SpaceCardProps {
   onLongPress: (space: StoredSpace) => void;
   onImagePress: (imageUri: string) => void;
   parentPath?: string;
+  layout?: ListLayout;
 }
 
-export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onImagePress, parentPath }: SpaceCardProps) {
+export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', onPress, onLongPress, onImagePress, parentPath, layout = 'compact' }: SpaceCardProps) {
   const { t } = useTranslation();
   const itemCount = useItemCount(space.id);
 
@@ -32,6 +34,64 @@ export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', 
       imageUri: space.image?.localUri,
     });
   }, [space.id, space.image]);
+
+  if (layout === 'grid') {
+    return (
+      <View style={[styles.spaceCard, styles.gridCard]}>
+        <TouchableOpacity
+          onPress={() => onPress(space)}
+          onLongPress={() => onLongPress(space)}
+          activeOpacity={0.7}
+        >
+          <View>
+            {space.image ? (
+              <TouchableOpacity onPress={() => onImagePress(space.image!.localUri)} activeOpacity={0.8}>
+                <Image
+                  source={{ uri: space.image.localUri }}
+                  style={styles.gridImage}
+                  onError={(error) => {
+                    logger.error('[SpaceCard] Image failed to load', {
+                      spaceId: space.id,
+                      visibleId: space.visibleId,
+                      imageUri: space.image?.localUri,
+                      error: error.nativeEvent.error?.toString() || '',
+                    });
+                  }}
+                />
+              </TouchableOpacity>
+            ) : (
+              <View style={[styles.gridImage, styles.placeholder]}>
+                <Text style={styles.gridPlaceholderText}>{space.name.charAt(0).toUpperCase()}</Text>
+              </View>
+            )}
+            <View style={styles.gridIdBadge}>
+              <Text style={styles.tabId}>{t('spaceCard.idLabel', { id: space.visibleId })}</Text>
+            </View>
+          </View>
+          <View style={styles.gridBody}>
+            <HighlightedText
+              text={space.name}
+              searchQuery={searchQuery}
+              numberOfLines={2}
+              style={styles.gridName}
+            />
+            {parentPath && (
+              <View style={styles.gridMetaRow}>
+                <SpaceIcon parent style={styles.parentPathIcon} />
+                <Text style={styles.parentPathText} numberOfLines={1}>{t('spaceCard.parentPathLabel', { path: parentPath })}</Text>
+              </View>
+            )}
+            <View style={styles.gridMetaRow}>
+              <ItemIcon style={styles.gridCountIcon} />
+              <Text style={styles.gridCountText}>{t('spaceCard.itemCountLabel', { count: itemCount })}</Text>
+            </View>
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  const isLarge = layout === 'large';
 
   return (
     <View style={styles.spaceCard}>
@@ -52,7 +112,7 @@ export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', 
             <TouchableOpacity onPress={() => onImagePress(space.image!.localUri)} activeOpacity={0.8}>
               <Image
                 source={{ uri: space.image.localUri }}
-                style={styles.squareImage}
+                style={[styles.squareImage, isLarge && styles.squareImageLarge]}
                 onError={(error) => {
                   const errorMessage = error.nativeEvent.error?.toString() || '';
 
@@ -76,7 +136,7 @@ export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', 
               />
             </TouchableOpacity>
           ) : (
-            <View style={[styles.squareImage, styles.placeholder]}>
+            <View style={[styles.squareImage, isLarge && styles.squareImageLarge, styles.placeholder]}>
               <Text style={styles.placeholderText}>{space.name.charAt(0).toUpperCase()}</Text>
             </View>
           )}
@@ -167,6 +227,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.primary,
   },
+  squareImageLarge: {
+    width: 112,
+    height: 112,
+    borderRadius: 10,
+  },
   placeholder: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -204,6 +269,50 @@ const styles = StyleSheet.create({
   },
   spaceDate: {
     fontSize: 12,
+    color: colors.textMuted,
+  },
+  gridCard: {
+    flex: 1,
+  },
+  gridImage: {
+    width: '100%',
+    aspectRatio: 1,
+    resizeMode: 'cover',
+  },
+  gridPlaceholderText: {
+    fontSize: 44,
+    fontWeight: '800',
+    color: colors.primary,
+  },
+  gridIdBadge: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    backgroundColor: colors.primary,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderBottomRightRadius: 10,
+  },
+  gridBody: {
+    padding: 10,
+  },
+  gridName: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  gridMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  gridCountIcon: {
+    fontSize: 14,
+    marginRight: 4,
+  },
+  gridCountText: {
+    fontSize: 12,
+    fontWeight: '600',
     color: colors.textMuted,
   },
 });

@@ -9,7 +9,14 @@ export const styles = StyleSheet.create({
     flexDirection: 'column',
     gap: 8,
   },
+  filterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
   filterSection: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     flexWrap: 'wrap',
