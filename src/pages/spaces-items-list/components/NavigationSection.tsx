@@ -81,7 +81,15 @@ const NavigationSectionComponent = forwardRef<NavigationSectionRef, NavigationSe
   // Expose navigation methods to parent via ref
   useImperativeHandle(ref, () => ({
     navigateToSpace: (space) => {
-      breadcrumbsRef.current?.navigateToSpace(space);
+      if (breadcrumbsRef.current) {
+        breadcrumbsRef.current.navigateToSpace(space);
+        return;
+      }
+      // Breadcrumbs are unmounted while searching, so there is no ref to delegate to.
+      // Clear the search and set the space; Breadcrumbs remounts and rebuilds the path
+      // from currentSpaceId.
+      setSearchQuery('');
+      setCurrentSpaceId(space.id);
     },
   }));
 
