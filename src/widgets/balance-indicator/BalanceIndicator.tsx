@@ -1,4 +1,5 @@
 import { Text, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useSubscription, displayAiActionBalance } from '../../features/subscription';
@@ -33,6 +34,7 @@ export function BalanceIndicator({ onPress }: BalanceIndicatorProps) {
       accessibilityRole="button"
       accessibilityLabel={t('balanceIndicator.accessibilityLabel', { count })}
     >
+      <MaterialCommunityIcons name="creation" size={16} color={colors.aiAccent} />
       <Text style={styles.label}>{t('balanceIndicator.label', { count })}</Text>
     </TouchableOpacity>
   );

@@ -62,7 +62,7 @@ describe('ItemCard', () => {
     );
 
     // Assert
-    expect(screen.getByText('Where is it?')).toBeTruthy();
+    expect(screen.getByText('Where?')).toBeTruthy();
   });
 
   it('should not render location button when item has no spaceId', () => {
@@ -80,7 +80,7 @@ describe('ItemCard', () => {
     );
 
     // Assert
-    expect(screen.queryByText('Where is it?')).toBeNull();
+    expect(screen.queryByText('Where?')).toBeNull();
   });
 
   it('should open LocationHierarchyModal when location button is pressed', async () => {
@@ -107,7 +107,7 @@ describe('ItemCard', () => {
     );
 
     // Act - press the location button
-    const locationButton = screen.getByText('Where is it?');
+    const locationButton = screen.getByText('Where?');
     await user.press(locationButton);
 
     // Assert - modal should now be open
@@ -135,7 +135,7 @@ describe('ItemCard', () => {
     );
 
     // Act - open the modal first
-    const locationButton = screen.getByText('Where is it?');
+    const locationButton = screen.getByText('Where?');
     await user.press(locationButton);
 
     // Assert - modal should be open

@@ -1,4 +1,6 @@
-import { Text, View, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Text, View, StyleSheet, TouchableOpacity } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { getActiveFirestoreBackend } from '../lib/firebase';
@@ -7,9 +9,8 @@ import { colors } from '../theme/colors';
 
 /**
  * `__DEV__`-only banner that reflects which Firestore/Storage backend this
- * build is actually connected to. Non-dismissible by design: its only job is
- * preventing "I forgot the flag", and a dismiss button would get pressed
- * reflexively within seconds.
+ * build is actually connected to. It can be dismissed for the current app
+ * session only (it comes back on the next reload), since it covers the top bar.
  *
  * Three states (see spec's "Production-connection banner" requirement):
  * - connected to production `(default)` -> visible, production warning
@@ -32,10 +33,12 @@ export function DevBackendBanner() {
   const insets = useSafeAreaInsets();
   const backend = getActiveFirestoreBackend();
   const reachable = useEmulatorReachability(backend);
+  const [dismissed, setDismissed] = useState(false);
 
   // Hidden while connected to the emulator and either the probe hasn't
   // settled yet (reachable === null) or it succeeded (reachable === true).
   if (backend.kind === 'emulator' && reachable !== false) return null;
+  if (dismissed) return null;
 
   const message =
     backend.kind === 'cloud'
@@ -43,8 +46,17 @@ export function DevBackendBanner() {
       : t('devBackendBanner.emulatorUnreachable', { host: backend.host });
 
   return (
-    <View pointerEvents="none" style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={[styles.container, { paddingTop: insets.top }]}>
       <Text style={styles.text}>{message}</Text>
+      <TouchableOpacity
+        style={styles.dismiss}
+        onPress={() => setDismissed(true)}
+        accessibilityRole="button"
+        accessibilityLabel={t('devBackendBanner.dismiss')}
+        hitSlop={8}
+      >
+        <MaterialCommunityIcons name="close" size={18} color="#fff" />
+      </TouchableOpacity>
     </View>
   );
 }
@@ -63,7 +75,13 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     textAlign: 'center',
-    paddingHorizontal: 12,
+    paddingLeft: 12,
+    paddingRight: 40,
     paddingVertical: 6,
+  },
+  dismiss: {
+    position: 'absolute',
+    right: 12,
+    bottom: 6,
   },
 });

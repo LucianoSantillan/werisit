@@ -291,6 +291,43 @@ describe('SpacesItemsList', () => {
     expect(screen.queryByText(/ParentPath:/)).toBeNull(); // Should NOT have parentPath
   });
 
+  it('splits spaces and items into counted sections and lists recently added items below', () => {
+    const getSpaceParentPathSpy = jest.spyOn(breadcrumbHelpers, 'getSpaceParentPath');
+    getSpaceParentPathSpy.mockReturnValue(undefined);
+
+    const item = (id: string, name: string) => ({ id, name, createdAt: '2025-01-15T00:00:00.000Z' });
+    const data = [
+      { type: 'space' as const, data: spaces['top-level-space-1'] },
+      { type: 'space' as const, data: spaces['parent-space'] },
+      { type: 'item' as const, data: item('item-a', 'Hammer') },
+    ];
+
+    render(
+      <SpacesItemsList
+        data={data}
+        searchQuery=""
+        filterType="all"
+        filterScope="current"
+        navigationRef={mockNavigationRef}
+        fullScreenImageRef={mockFullScreenImageRef}
+        spaceActionsMenuRef={mockSpaceActionsMenuRef}
+        itemActionsMenuRef={mockItemActionsMenuRef}
+        selectionMode={false}
+        selectedItemIds={new Set()}
+        onToggleItemSelection={mockOnToggleItemSelection}
+        onStartSelection={mockOnStartSelection}
+        recentItems={[{ ...item('item-b', 'Screwdriver'), quantity: 1 }]}
+      />
+    );
+
+    expect(screen.getByText('Spaces inside (2)')).toBeTruthy();
+    expect(screen.getByText('Items (1)')).toBeTruthy();
+    expect(screen.getByText('Recently added')).toBeTruthy();
+    expect(screen.getByText('Screwdriver')).toBeTruthy();
+
+    getSpaceParentPathSpy.mockRestore();
+  });
+
   it('renders every space and item card fully when the household is over its tier limit', () => {
     // Tier limits only ever gate create/edit (item-form.tsx, useSpaceForm.ts); this list
     // has no tier awareness at all, so it must never dim, hide, or truncate rows for

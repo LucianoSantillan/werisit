@@ -16,7 +16,7 @@
     "signInFailedMessage": "No se pudo iniciar sesión con Google. Inténtalo de nuevo."
   },
   "itemForm": {
-    "screenTitle": "Ítem",
+    "screenTitle": "Objeto",
     "nameLabel": "Nombre",
     "namePlaceholder": "Ingresa el nombre",
     "descriptionLabel": "Descripción",
@@ -37,9 +37,9 @@
     "tagPlaceholder": "Agregar etiqueta",
     "deletableDateLabel": "Fecha de eliminación (opcional)",
     "deletableDatePlaceholder": "DD/MM/AA (ej.: 31/10/25)",
-    "deletableDateHint": "Ingresa la fecha en la que este ítem puede eliminarse o ya no es necesario",
+    "deletableDateHint": "Ingresa la fecha en la que este objeto puede eliminarse o ya no es necesario",
     "retiredLabel": "Retirado/Usado",
-    "retiredDescription": "Marcar el ítem como retirado o usado",
+    "retiredDescription": "Marcar el objeto como retirado o usado",
     "update": "Actualizar",
     "noImageTitle": "Sin imagen",
     "noImageMessage": "Agrega una imagen primero para usar el asistente de IA.",
@@ -55,10 +55,10 @@
     "tagTooLongTitle": "Etiqueta demasiado larga",
     "tagTooLongMessage": "La etiqueta debe tener menos de 30 caracteres",
     "validationErrorTitle": "Error de validación",
-    "itemAddedMessage": "¡Ítem agregado! ¿Actualizar el estado del espacio?",
+    "itemAddedMessage": "¡Objeto agregado! ¿Actualizar el estado del espacio?",
     "updateStatusAction": "Actualizar estado",
-    "saveErrorUpdate": "Error al actualizar el ítem: {{error}}",
-    "saveErrorCreate": "Error al crear el ítem: {{error}}"
+    "saveErrorUpdate": "Error al actualizar el objeto: {{error}}",
+    "saveErrorCreate": "Error al crear el objeto: {{error}}"
   },
   "subscription": {
     "screenTitle": "Acciones de IA",
@@ -87,23 +87,23 @@
   "spaceCard": {
     "parentPathLabel": "En: {{path}}",
     "idLabel": "ID {{id}}",
-    "itemCountLabel_one": "{{count}} ítem",
-    "itemCountLabel_other": "{{count}} ítems"
+    "itemCountLabel_one": "{{count}} objeto",
+    "itemCountLabel_other": "{{count}} objetos"
   },
   "itemCard": {
-    "whereIsIt": "¿Dónde está?",
+    "whereIsIt": "¿Dónde?",
     "createdLabel": "Creado: {{date}}",
     "deletableLabel": "Eliminable: {{date}}"
   },
   "itemActionsMenu": {
-    "deleteTitle": "Eliminar ítem",
+    "deleteTitle": "Eliminar objeto",
     "deleteConfirmMessage": "¿Estás seguro de que deseas eliminar \"{{name}}\"?",
     "markAsActive": "Marcar como activo",
     "markAsRetired": "Marcar como retirado"
   },
   "aiExtraInfoModal": {
     "title": "Análisis de imagen con IA",
-    "description": "Agrega contexto adicional sobre el ítem para ayudar a la IA a generar mejores sugerencias. Puedes incluir cantidad, marca, modelo, material, condición o cualquier otro detalle que no se vea en la imagen.",
+    "description": "Agrega contexto adicional sobre el objeto para ayudar a la IA a generar mejores sugerencias. Puedes incluir cantidad, marca, modelo, material, condición o cualquier otro detalle que no se vea en la imagen.",
     "inputLabel": "Información adicional (opcional)",
     "inputPlaceholder": "Ejemplo: 3 pilas, Marca: Duracell, Condición: Nueva",
     "analyze": "Analizar"
@@ -119,7 +119,7 @@
   },
   "moveItemModal": {
     "alreadyThereTitle": "Ya está aquí",
-    "alreadyThereMessage": "Este ítem ya está en esta ubicación.",
+    "alreadyThereMessage": "Este objeto ya está en esta ubicación.",
     "home": "Inicio",
     "current": "(actual)"
   },
@@ -133,10 +133,10 @@
     "child": "(secundario)"
   },
   "bulkMoveItemsModal": {
-    "movedSuccessMessage_one": "Se movió {{count}} ítem correctamente.",
-    "movedSuccessMessage_other": "Se movieron {{count}} ítems correctamente.",
-    "title_one": "Mover {{count}} ítem a espacio",
-    "title_other": "Mover {{count}} ítems a espacio"
+    "movedSuccessMessage_one": "Se movió {{count}} objeto correctamente.",
+    "movedSuccessMessage_other": "Se movieron {{count}} objetos correctamente.",
+    "title_one": "Mover {{count}} objeto a espacio",
+    "title_other": "Mover {{count}} objetos a espacio"
   },
   "spaceActionsMenu": {
     "edit": "Editar",
@@ -145,8 +145,8 @@
     "deleteCascadeHeader": "\n\nEsto también eliminará:",
     "nestedSpacesLine_one": "\n• {{count}} espacio anidado",
     "nestedSpacesLine_other": "\n• {{count}} espacios anidados",
-    "itemsLine_one": "\n• {{count}} ítem",
-    "itemsLine_other": "\n• {{count}} ítems"
+    "itemsLine_one": "\n• {{count}} objeto",
+    "itemsLine_other": "\n• {{count}} objetos"
   },
   "spaceFormModals": {
     "createTitle": "Crear nuevo espacio",
@@ -164,35 +164,42 @@
   },
   "searchBar": {
     "placeholder": "Buscar...",
-    "aiLabel": "IA"
+    "aiLabel": "IA",
+    "aiSearchAccessibilityLabel": "Buscar con IA",
+    "clearAccessibilityLabel": "Borrar búsqueda"
   },
   "addMenu": {
-    "createItem": "Crear ítem",
+    "createItem": "Crear objeto",
     "createItemDescription": "Algo de lo que quieres llevar el control",
     "createSpace": "Crear espacio",
-    "createSpaceDescription": "Un lugar para organizar tus ítems, como una habitación o una caja"
+    "createSpaceDescription": "Un lugar para organizar tus objetos, como una habitación o una caja"
   },
   "spacesItemsList": {
     "selectedCount": "{{count}} seleccionados",
     "moveToSpace": "Mover a espacio",
-    "deleteItemsTitle": "Eliminar ítems",
-    "deleteItemsMessage_one": "¿Estás seguro de que deseas eliminar {{count}} ítem?",
-    "deleteItemsMessage_other": "¿Estás seguro de que deseas eliminar {{count}} ítems?",
+    "deleteItemsTitle": "Eliminar objetos",
+    "deleteItemsMessage_one": "¿Estás seguro de que deseas eliminar {{count}} objeto?",
+    "deleteItemsMessage_other": "¿Estás seguro de que deseas eliminar {{count}} objetos?",
     "aiSearchTitle": "Búsqueda con IA",
-    "aiSearchResultMessage": "Se encontraron {{count}} ítem(s).\nTokens usados: {{tokens}}",
+    "aiSearchResultMessage": "Se encontraron {{count}} objeto(s).\nTokens usados: {{tokens}}",
     "viewPromptAction": "Ver instrucción",
     "promptSentTitle": "Instrucción enviada a OpenAI",
     "aiSearchErrorTitle": "Error de búsqueda con IA",
     "aiSearchErrorMessage": "No se pudo realizar la búsqueda con IA.",
     "aiSearchQueryTooLong": "La búsqueda es demasiado larga. Acórtala (máximo 200 caracteres).",
-    "aiSearchTooManyItems": "Demasiados ítems para buscar. Filtra el catálogo (máximo 2000 ítems).",
-    "aiSearchItemsTooLarge": "El listado de ítems es demasiado grande. Reduce el catálogo o usa filtros (máximo 150 KB).",
+    "aiSearchTooManyItems": "Demasiados objetos para buscar. Filtra el catálogo (máximo 2000 objetos).",
+    "aiSearchItemsTooLarge": "El listado de objetos es demasiado grande. Reduce el catálogo o usa filtros (máximo 150 KB).",
     "emptyTitleSearch": "No se encontraron resultados",
     "emptyTitleFiltered": "Ningún elemento coincide con este filtro",
     "emptyTitleDefault": "Aún no hay espacios ni elementos",
     "emptySubtitleSearch": "Intenta con otra búsqueda",
     "emptySubtitleFiltered": "Intenta con otro filtro",
-    "emptySubtitleDefault": "Toca + para agregar tu primer espacio o elemento"
+    "emptySubtitleDefault": "Toca + para agregar tu primer espacio o elemento",
+    "homeName": "Mi casa",
+    "sectionSpacesInside": "Espacios dentro ({{count}})",
+    "sectionSpaces": "Espacios ({{count}})",
+    "sectionItems": "Objetos ({{count}})",
+    "recentlyAdded": "Agregado hace poco"
   },
   "filterBar": {
     "filterLabel": "Filtro:",
@@ -252,6 +259,7 @@
   },
   "devBackendBanner": {
     "production": "⚠️ Firestore de PRODUCCIÓN — los datos de prueba contaminarán los datos reales",
-    "emulatorUnreachable": "⚠️ Emulador no disponible en {{host}} — los cambios no se están guardando"
+    "emulatorUnreachable": "⚠️ Emulador no disponible en {{host}} — los cambios no se están guardando",
+    "dismiss": "Cerrar aviso"
   }
 }

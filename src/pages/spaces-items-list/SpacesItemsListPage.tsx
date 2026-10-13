@@ -13,6 +13,7 @@ import { ItemActionsMenu, type ItemActionsMenuRef } from '../../widgets/item-act
 import { MoveItemModal, MoveSpaceModal, BulkMoveItemsModal } from '../../widgets/move-modal';
 import { useItemFiltersAndOrdering } from '../../features/spaces-items-list/useItemFiltersAndOrdering';
 import type { FilterType, OrderType, FilterScope } from '../../features/spaces-items-list/useItemFiltersAndOrdering';
+import { useRecentItems } from '../../features/spaces-items-list/useRecentItems';
 import { useAlert } from '../../shared/contexts/AlertContext';
 import { mapAIErrorReason } from '../../shared/lib/ai-error-mapping';
 import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef, SpaceActionsMenu, type SpaceActionsMenuRef, SpacesItemsList, AddMenu } from './components';
@@ -176,6 +177,10 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
     aiMatchedIds,
   });
 
+  // "Recently added" only makes sense on the plain root view
+  const recentItems = useRecentItems(
+    currentSpaceId === null && !searchQuery.trim() && !aiMatchedIds && filterType === 'all' && !selectionMode
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -259,6 +264,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         selectedItemIds={selectedItemIds}
         onToggleItemSelection={toggleItemSelection}
         onStartSelection={startSelection}
+        recentItems={recentItems}
       />
 
       {/* Floating Add Button - opens menu to choose between item and space */}

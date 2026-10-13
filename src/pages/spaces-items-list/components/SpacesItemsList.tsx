@@ -1,4 +1,4 @@
-import { FlatList, View, Text } from 'react-native';
+import { FlatList, View, Text, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StoredItem, itemsStoreHelpers } from '../../../entities/item/itemsStore';
@@ -11,6 +11,8 @@ import { SpaceActionsMenuRef } from './SpaceActionsMenu';
 import { ItemActionsMenuRef } from '../../../widgets/item-actions-menu';
 import { getItemSpaceBreadcrumb, getSpaceParentPath } from '../../../entities/space/breadcrumbHelpers';
 import type { FilterScope } from '../../../features/spaces-items-list/useItemFiltersAndOrdering';
+import { RecentItemRow } from './RecentItemRow';
+import { colors } from '../../../shared/theme/colors';
 import { styles } from '../SpacesItemsListPage.styles';
 
 interface SpacesItemsListProps {
@@ -26,7 +28,26 @@ interface SpacesItemsListProps {
   selectedItemIds: Set<string>;
   onToggleItemSelection: (itemId: string) => void;
   onStartSelection: (itemId: string) => void;
+  /** Most recently added items, shown below the list. Omit to hide the section. */
+  recentItems?: StoredItem[];
 }
+
+type ListRow =
+  | { type: 'header'; key: string; label: string }
+  | { type: 'space' | 'item'; data: any };
+
+const sectionStyles = StyleSheet.create({
+  sectionHeader: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.primary,
+    marginTop: 8,
+    marginBottom: 12,
+  },
+  recentSection: {
+    marginTop: 12,
+  },
+});
 
 export function SpacesItemsList({
   data,
@@ -41,6 +62,7 @@ export function SpacesItemsList({
   selectedItemIds,
   onToggleItemSelection,
   onStartSelection,
+  recentItems = [],
 }: SpacesItemsListProps) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -100,12 +122,50 @@ export function SpacesItemsList({
     );
   };
 
+  const spaceCount = data.filter((row) => row.type === 'space').length;
+  const itemCount = data.length - spaceCount;
+
+  // Insert a counted header before the first space and the first item
+  const rows: ListRow[] = [];
+  data.forEach((row, index) => {
+    if (row.type === 'space' && index === 0) {
+      rows.push({
+        type: 'header',
+        key: 'spaces',
+        label: t(isSearchMode ? 'spacesItemsList.sectionSpaces' : 'spacesItemsList.sectionSpacesInside', { count: spaceCount }),
+      });
+    } else if (row.type === 'item' && (index === 0 || data[index - 1].type === 'space')) {
+      rows.push({ type: 'header', key: 'items', label: t('spacesItemsList.sectionItems', { count: itemCount }) });
+    }
+    rows.push(row);
+  });
+
   return (
     <FlatList
-      data={data}
-      keyExtractor={(item) => `${item.type}-${item.data.id}`}
-      renderItem={renderCombinedItem}
+      data={rows}
+      keyExtractor={(row) => (row.type === 'header' ? `header-${row.key}` : `${row.type}-${row.data.id}`)}
+      renderItem={({ item: row }) =>
+        row.type === 'header' ? (
+          <Text style={sectionStyles.sectionHeader} accessibilityRole="header">{row.label}</Text>
+        ) : (
+          renderCombinedItem({ item: row })
+        )
+      }
       contentContainerStyle={styles.listContainer}
+      ListFooterComponent={
+        recentItems.length > 0 ? (
+          <View style={sectionStyles.recentSection}>
+            <Text style={sectionStyles.sectionHeader} accessibilityRole="header">{t('spacesItemsList.recentlyAdded')}</Text>
+            {recentItems.map((item) => (
+              <RecentItemRow
+                key={item.id}
+                item={item}
+                onPress={(pressed) => router.push({ pathname: '/item-form', params: { itemId: pressed.id, mode: 'edit' } })}
+              />
+            ))}
+          </View>
+        ) : null
+      }
       ListEmptyComponent={
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyText}>

@@ -91,7 +91,7 @@
     "itemCountLabel_other": "{{count}} items"
   },
   "itemCard": {
-    "whereIsIt": "Where is it?",
+    "whereIsIt": "Where?",
     "createdLabel": "Created: {{date}}",
     "deletableLabel": "Deletable: {{date}}"
   },
@@ -164,7 +164,9 @@
   },
   "searchBar": {
     "placeholder": "Search...",
-    "aiLabel": "AI"
+    "aiLabel": "AI",
+    "aiSearchAccessibilityLabel": "Search with AI",
+    "clearAccessibilityLabel": "Clear search"
   },
   "addMenu": {
     "createItem": "Create item",
@@ -192,7 +194,12 @@
     "emptyTitleDefault": "No spaces or items yet",
     "emptySubtitleSearch": "Try a different search",
     "emptySubtitleFiltered": "Try a different filter",
-    "emptySubtitleDefault": "Tap + to add your first space or item"
+    "emptySubtitleDefault": "Tap + to add your first space or item",
+    "homeName": "My home",
+    "sectionSpacesInside": "Spaces inside ({{count}})",
+    "sectionSpaces": "Spaces ({{count}})",
+    "sectionItems": "Items ({{count}})",
+    "recentlyAdded": "Recently added"
   },
   "filterBar": {
     "filterLabel": "Filter:",
@@ -252,6 +259,7 @@
   },
   "devBackendBanner": {
     "production": "⚠️ PRODUCTION Firestore — test data will pollute real data",
-    "emulatorUnreachable": "⚠️ Emulator unreachable at {{host}} — writes are NOT saving"
+    "emulatorUnreachable": "⚠️ Emulator unreachable at {{host}} — writes are NOT saving",
+    "dismiss": "Dismiss warning"
   }
 }

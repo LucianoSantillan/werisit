@@ -2,6 +2,7 @@ import { ItemIcon } from '../../../shared/components/EntityIcons';
 import { forwardRef, useImperativeHandle } from 'react';
 import { View, TouchableOpacity, Text, ScrollView, StyleSheet } from 'react-native';
 import { observer } from '@legendapp/state/react';
+import { useTranslation } from 'react-i18next';
 import { useBreadcrumbNavigation, type BreadcrumbNavigationRef } from '../../../features/spaces/useBreadcrumbNavigation';
 import { useTotalQuantity } from '../../../widgets/quantity-hooks';
 import { colors } from '../../../shared/theme/colors';
@@ -27,6 +28,7 @@ const BreadcrumbsComponent = forwardRef<BreadcrumbsRef, BreadcrumbsProps>(
     currentSpaceId,
   });
 
+  const { t } = useTranslation();
   const totalQuantity = useTotalQuantity(currentSpaceId);
 
   // Expose methods to parent via ref
@@ -51,7 +53,7 @@ const BreadcrumbsComponent = forwardRef<BreadcrumbsRef, BreadcrumbsProps>(
                   styles.breadcrumbText,
                   index === breadcrumbs.length - 1 && styles.breadcrumbTextActive
                 ]}>
-                  {crumb.name}
+                  {crumb.id === null ? t('spacesItemsList.homeName') : crumb.name}
                 </Text>
               </TouchableOpacity>
               {index < breadcrumbs.length - 1 && (
@@ -75,9 +77,7 @@ const styles = StyleSheet.create({
   breadcrumbContainer: {
     padding: 16,
     paddingBottom: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
   },
   breadcrumbRow: {
     flexDirection: 'row',

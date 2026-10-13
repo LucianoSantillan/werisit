@@ -176,7 +176,7 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
                     }}
                     activeOpacity={0.7}
                   >
-                    <MaterialCommunityIcons name="map-marker-outline" size={16} color={colors.primary} />
+                    <MaterialCommunityIcons name="map-marker-outline" size={18} color={colors.primary} />
                     <Text style={styles.locationButtonText}>{t('itemCard.whereIsIt')}</Text>
                   </TouchableOpacity>
                 )}
@@ -219,19 +219,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
-    marginTop: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
+    marginTop: 8,
   },
   locationButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     marginLeft: 'auto',
-    paddingVertical: 6,
-    paddingHorizontal: 12,
-    borderRadius: 16,
+    height: 40,
+    paddingLeft: 10,
+    paddingRight: 14,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: colors.primary,
     backgroundColor: colors.primaryLight,
@@ -242,13 +240,13 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   itemContent: {
-    padding: 16,
+    padding: 14,
   },
   itemHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 4,
   },
   itemName: {
     fontSize: 18,

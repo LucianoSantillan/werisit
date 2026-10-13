@@ -3,11 +3,9 @@ import { colors } from '../../../shared/theme/colors';
 
 export const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.background,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
     flexDirection: 'column',
     gap: 8,
   },
