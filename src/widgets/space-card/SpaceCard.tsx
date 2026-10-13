@@ -5,6 +5,7 @@ import { StoredSpace } from '../../entities/space/spacesStore';
 import { logger } from '../../shared/lib/file-logger';
 import { useEffect } from 'react';
 import { HighlightedText } from '../../shared/components/HighlightedText';
+import { SpaceIcon, ItemIcon } from '../../shared/components/EntityIcons';
 import { useItemCount } from '../quantity-hooks';
 import i18n from '../../i18n';
 import { colors } from '../../shared/theme/colors';
@@ -40,12 +41,18 @@ export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', 
         onLongPress={() => onLongPress(space)}
         activeOpacity={0.7}
       >
+        <View style={styles.tab}>
+          <Text style={styles.tabId}>{t('spaceCard.idLabel', { id: space.visibleId })}</Text>
+          <View style={styles.tabDivider} />
+          <ItemIcon style={styles.tabCountIcon} />
+          <Text style={styles.tabCount}>{t('spaceCard.itemCountLabel', { count: itemCount })}</Text>
+        </View>
         <View style={styles.cardRow}>
-          {space.image && (
-            <TouchableOpacity onPress={() => onImagePress(space.image!.localUri)}>
+          {space.image ? (
+            <TouchableOpacity onPress={() => onImagePress(space.image!.localUri)} activeOpacity={0.8}>
               <Image
                 source={{ uri: space.image.localUri }}
-                style={styles.circleImage}
+                style={styles.squareImage}
                 onError={(error) => {
                   const errorMessage = error.nativeEvent.error?.toString() || '';
 
@@ -68,27 +75,20 @@ export const SpaceCard = observer(function SpaceCard({ space, searchQuery = '', 
                 }}
               />
             </TouchableOpacity>
+          ) : (
+            <View style={[styles.squareImage, styles.placeholder]}>
+              <Text style={styles.placeholderText}>{space.name.charAt(0).toUpperCase()}</Text>
+            </View>
           )}
           <View style={styles.cardContentRight}>
-            <View style={styles.spaceHeader}>
-              <View style={styles.spaceHeaderLeft}>
-                <Text style={styles.spaceIcon}>📁</Text>
-                <View style={styles.spaceIdBadge}>
-                  <Text style={styles.spaceIdText}>{space.visibleId}</Text>
-                </View>
-              </View>
-              <HighlightedText
-                text={space.name}
-                searchQuery={searchQuery}
-                style={styles.spaceName}
-              />
-              <View style={styles.itemCountBadge}>
-                <Text style={styles.itemCountText}>{itemCount}</Text>
-              </View>
-            </View>
+            <HighlightedText
+              text={space.name}
+              searchQuery={searchQuery}
+              style={styles.spaceName}
+            />
             {parentPath && (
               <View style={styles.parentPathContainer}>
-                <Text style={styles.parentPathIcon}>📂</Text>
+                <SpaceIcon parent style={styles.parentPathIcon} />
                 <Text style={styles.parentPathText}>{t('spaceCard.parentPathLabel', { path: parentPath })}</Text>
               </View>
             )}
@@ -106,6 +106,7 @@ const styles = StyleSheet.create({
   spaceCard: {
     backgroundColor: colors.surface,
     borderRadius: 12,
+    borderTopLeftRadius: 0,
     marginBottom: 12,
     elevation: 2,
     shadowColor: '#000',
@@ -122,37 +123,68 @@ const styles = StyleSheet.create({
   spaceContent: {
     padding: 16,
   },
-  spaceHeader: {
+  tab: {
+    alignSelf: 'flex-start',
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  spaceHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  spaceIcon: {
-    fontSize: 24,
-    marginRight: 8,
-  },
-  spaceIdBadge: {
+    gap: 8,
     backgroundColor: colors.primary,
-    borderRadius: 12,
-    paddingHorizontal: 10,
+    paddingHorizontal: 12,
     paddingVertical: 4,
-    marginRight: 12,
+    borderBottomRightRadius: 10,
+    marginTop: -16,
+    marginLeft: -16,
+    marginBottom: 12,
   },
-  spaceIdText: {
-    color: '#fff',
+  tabId: {
+    color: colors.accent,
     fontSize: 14,
+    fontWeight: '800',
+  },
+  tabDivider: {
+    width: 1,
+    height: 12,
+    backgroundColor: 'rgba(255,255,255,0.4)',
+  },
+  tabCountIcon: {
+    fontSize: 14,
+    color: '#fff',
+  },
+  tabCount: {
+    color: '#fff',
+    fontSize: 13,
     fontWeight: '700',
   },
+  cardRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  squareImage: {
+    width: 72,
+    height: 72,
+    borderRadius: 6,
+    marginRight: 14,
+    borderWidth: 1,
+    borderColor: colors.primary,
+  },
+  placeholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primaryLight,
+  },
+  placeholderText: {
+    fontSize: 28,
+    fontWeight: '800',
+    color: colors.primary,
+  },
+  cardContentRight: {
+    flex: 1,
+  },
   spaceName: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '600',
     color: colors.textPrimary,
-    flex: 1,
+    marginBottom: 8,
   },
   parentPathContainer: {
     flexDirection: 'row',
@@ -163,6 +195,7 @@ const styles = StyleSheet.create({
   parentPathIcon: {
     fontSize: 12,
     marginRight: 4,
+    color: colors.textMuted,
   },
   parentPathText: {
     fontSize: 12,
@@ -172,34 +205,5 @@ const styles = StyleSheet.create({
   spaceDate: {
     fontSize: 12,
     color: colors.textMuted,
-  },
-  cardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  circleImage: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    marginRight: 12,
-  },
-  cardContentRight: {
-    flex: 1,
-  },
-  itemCountBadge: {
-    backgroundColor: colors.primaryLight,
-    borderRadius: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    marginLeft: 8,
-    minWidth: 24,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  itemCountText: {
-    color: colors.primary,
-    fontSize: 12,
-    fontWeight: '700',
   },
 });

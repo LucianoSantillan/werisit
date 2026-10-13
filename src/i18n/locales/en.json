@@ -85,10 +85,13 @@
     "errorBoundaryMessage": "Something went wrong. Check logcat or Sentry."
   },
   "spaceCard": {
-    "parentPathLabel": "In: {{path}}"
+    "parentPathLabel": "In: {{path}}",
+    "idLabel": "ID {{id}}",
+    "itemCountLabel_one": "{{count}} item",
+    "itemCountLabel_other": "{{count}} items"
   },
   "itemCard": {
-    "viewLocation": "View Location",
+    "whereIsIt": "Where is it?",
     "createdLabel": "Created: {{date}}",
     "deletableLabel": "Deletable: {{date}}"
   },

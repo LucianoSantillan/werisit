@@ -1,3 +1,5 @@
+import { SpaceIcon } from '../../shared/components/EntityIcons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { View, TouchableOpacity, Text, Image, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -44,6 +46,7 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
   const formattedDeletableDate = formatDeletableDate(item.deletableDate);
 
   const quantity = item.quantity ?? 0;
+  const hasQuantityControls = !!onQuantityIncrement && !!onQuantityDecrement;
 
   // Get location hierarchy for modal
   const locationPath = getLocationHierarchy(item);
@@ -58,20 +61,6 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
         <View style={styles.retiredBadge}>
           <Text style={styles.retiredBadgeText}>📤</Text>
         </View>
-      )}
-
-      {item.spaceId && (
-        <TouchableOpacity
-          style={styles.locationButton}
-          onPress={(e) => {
-            e.stopPropagation();
-            setLocationModalVisible(true);
-          }}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.locationButtonIcon}>📍</Text>
-          <Text style={styles.locationButtonText}>{t('itemCard.viewLocation')}</Text>
-        </TouchableOpacity>
       )}
 
       <TouchableOpacity
@@ -138,7 +127,7 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
             </View>
             {spaceBreadcrumb && (
               <View style={styles.breadcrumbContainer}>
-                <Text style={styles.breadcrumbIcon}>📁</Text>
+                <SpaceIcon style={styles.breadcrumbIcon} />
                 <Text style={styles.breadcrumbText}>{spaceBreadcrumb}</Text>
               </View>
             )}
@@ -153,27 +142,44 @@ export function ItemCard({ item, searchQuery = '', onPress, onLongPress, onImage
                 {t('itemCard.deletableLabel', { date: formattedDeletableDate })}
               </Text>
             )}
-            {onQuantityIncrement && onQuantityDecrement && (
-              <View style={styles.quantityControls}>
-                <TouchableOpacity
-                  style={styles.quantityControlButton}
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    onQuantityDecrement(item);
-                  }}
-                >
-                  <Text style={styles.quantityControlButtonText}>-</Text>
-                </TouchableOpacity>
-                <Text style={styles.quantityValue}>{quantity}</Text>
-                <TouchableOpacity
-                  style={styles.quantityControlButton}
-                  onPress={(e) => {
-                    e.stopPropagation();
-                    onQuantityIncrement(item);
-                  }}
-                >
-                  <Text style={styles.quantityControlButtonText}>+</Text>
-                </TouchableOpacity>
+            {(hasQuantityControls || item.spaceId) && (
+              <View style={styles.cardFooter}>
+                {hasQuantityControls && (
+                  <View style={styles.quantityControls}>
+                    <TouchableOpacity
+                      style={styles.quantityControlButton}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        onQuantityDecrement(item);
+                      }}
+                    >
+                      <Text style={styles.quantityControlButtonText}>-</Text>
+                    </TouchableOpacity>
+                    <Text style={styles.quantityValue}>{quantity}</Text>
+                    <TouchableOpacity
+                      style={styles.quantityControlButton}
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        onQuantityIncrement(item);
+                      }}
+                    >
+                      <Text style={styles.quantityControlButtonText}>+</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+                {item.spaceId && (
+                  <TouchableOpacity
+                    style={styles.locationButton}
+                    onPress={(e) => {
+                      e.stopPropagation();
+                      setLocationModalVisible(true);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <MaterialCommunityIcons name="map-marker-outline" size={16} color={colors.primary} />
+                    <Text style={styles.locationButtonText}>{t('itemCard.whereIsIt')}</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             )}
           </View>
@@ -207,21 +213,32 @@ const styles = StyleSheet.create({
     shadowRadius: 1.41,
     overflow: 'hidden',
   },
+  cardFooter: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
   locationButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary,
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-  locationButtonIcon: {
-    fontSize: 16,
+    gap: 4,
+    marginLeft: 'auto',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor: colors.primaryLight,
   },
   locationButtonText: {
-    color: '#fff',
-    fontSize: 14,
+    color: colors.primary,
+    fontSize: 13,
     fontWeight: '600',
   },
   itemContent: {
@@ -303,10 +320,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    marginTop: 12,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   quantityControlButton: {
     width: 32,

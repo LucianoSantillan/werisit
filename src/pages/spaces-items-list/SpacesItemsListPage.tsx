@@ -1,3 +1,4 @@
+import { SpaceIcon } from '../../shared/components/EntityIcons';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { View, TouchableOpacity, Text, Alert } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -232,7 +233,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
             style={styles.bulkActionButton}
             onPress={handleBulkMove}
           >
-            <Text style={styles.bulkActionIcon}>📁</Text>
+            <SpaceIcon style={styles.bulkActionIcon} />
             <Text style={styles.bulkActionText}>{t('spacesItemsList.moveToSpace')}</Text>
           </TouchableOpacity>
           <TouchableOpacity

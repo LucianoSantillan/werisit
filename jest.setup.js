@@ -106,6 +106,19 @@ jest.mock('@react-native-google-signin/google-signin', () => ({
   },
 }));
 
+// Mock @expo/vector-icons: the real package pulls in expo-font/expo-modules-core,
+// which need the native runtime. Icons render as a Text carrying the glyph name.
+jest.mock('@expo/vector-icons', () => {
+  const React = require('react');
+  const { Text } = require('react-native');
+  const makeIcon = () => ({ name, size, color, ...rest }) =>
+    React.createElement(Text, { ...rest }, name);
+  return {
+    MaterialCommunityIcons: makeIcon(),
+    Ionicons: makeIcon(),
+  };
+});
+
 // Mock expo-localization
 jest.mock('expo-localization', () => ({
   getLocales: jest.fn(() => [{ languageCode: 'en', languageTag: 'en-US', regionCode: 'US' }]),

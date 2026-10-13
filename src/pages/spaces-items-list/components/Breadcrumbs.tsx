@@ -1,3 +1,4 @@
+import { ItemIcon } from '../../../shared/components/EntityIcons';
 import { forwardRef, useImperativeHandle } from 'react';
 import { View, TouchableOpacity, Text, ScrollView, StyleSheet } from 'react-native';
 import { observer } from '@legendapp/state/react';
@@ -60,7 +61,7 @@ const BreadcrumbsComponent = forwardRef<BreadcrumbsRef, BreadcrumbsProps>(
           ))}
         </ScrollView>
         <View style={styles.itemCountBadge}>
-          <Text style={styles.itemCountIcon}>📦</Text>
+          <ItemIcon style={[styles.itemCountIcon, { color: "#fff" }]} />
           <Text style={styles.itemCountText}>{totalQuantity}</Text>
         </View>
       </View>

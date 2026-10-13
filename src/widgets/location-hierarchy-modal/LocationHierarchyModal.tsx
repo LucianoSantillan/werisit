@@ -1,3 +1,4 @@
+import { SpaceIcon } from '../../shared/components/EntityIcons';
 import React from 'react';
 import {
   Modal,
@@ -89,7 +90,7 @@ export function LocationHierarchyModal({
                     />
                   ) : (
                     <View style={[styles.placeholderContainer, { width: imageWidth }]}>
-                      <Text style={styles.placeholderIcon}>📦</Text>
+                      <SpaceIcon style={styles.placeholderIcon} />
                       <Text style={styles.placeholderText}>{t('locationHierarchyModal.noImage')}</Text>
                     </View>
                   )}

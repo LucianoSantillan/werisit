@@ -60,7 +60,7 @@ describe('SpaceCard', () => {
 
     // Assert
     expect(screen.getByText('Kitchen')).toBeTruthy();
-    expect(screen.getByText('42')).toBeTruthy();
+    expect(screen.getByText('ID 42')).toBeTruthy();
     expect(screen.queryByText(/In:/)).toBeNull();
   });
 
@@ -94,7 +94,7 @@ describe('SpaceCard', () => {
     );
 
     // Assert
-    expect(screen.getByText('📂')).toBeTruthy();
+    expect(screen.getByTestId('space-parent-icon')).toBeTruthy();
     expect(screen.getByText('In: House → Garage')).toBeTruthy();
   });
 
@@ -113,7 +113,7 @@ describe('SpaceCard', () => {
     // Assert
     expect(screen.getByText('Kitchen')).toBeTruthy();
     expect(screen.queryByText(/In:/)).toBeNull();
-    expect(screen.queryByText('📂')).toBeNull();
+    expect(screen.queryByTestId('space-parent-icon')).toBeNull();
   });
 
   it('should call onPress callback with space when card is pressed', () => {

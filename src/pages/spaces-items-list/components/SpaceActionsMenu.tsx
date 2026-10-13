@@ -1,3 +1,4 @@
+import { SpaceIcon } from '../../../shared/components/EntityIcons';
 import { forwardRef, useImperativeHandle, useState } from 'react';
 import { Modal, TouchableOpacity, View, Text, StyleSheet, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -130,7 +131,7 @@ export const SpaceActionsMenu = forwardRef<SpaceActionsMenuRef, SpaceActionsMenu
               onPress={() => handleAction('move')}
               activeOpacity={0.7}
             >
-              <Text style={styles.itemActionIcon}>📁</Text>
+              <SpaceIcon style={styles.itemActionIcon} />
               <Text style={styles.itemActionText}>{t('spacesItemsList.moveToSpace')}</Text>
             </TouchableOpacity>
 

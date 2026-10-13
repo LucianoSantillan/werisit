@@ -1,3 +1,4 @@
+import { ItemIcon, SpaceIcon } from '../../../shared/components/EntityIcons';
 import { Modal, TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +21,7 @@ export function AddMenu({ visible, onClose, onCreateSpace, onCreateItem }: AddMe
         <View style={[styles.sheet, { paddingBottom: 16 + insets.bottom }]}>
           <TouchableOpacity style={styles.option} onPress={onCreateItem} activeOpacity={0.7}>
             <View style={[styles.iconCircle, styles.iconCircleItem]}>
-              <Text style={styles.icon}>📦</Text>
+              <ItemIcon style={styles.icon} />
             </View>
             <View style={styles.optionTexts}>
               <Text style={styles.optionTitle}>{t('addMenu.createItem')}</Text>
@@ -32,7 +33,7 @@ export function AddMenu({ visible, onClose, onCreateSpace, onCreateItem }: AddMe
 
           <TouchableOpacity style={styles.option} onPress={onCreateSpace} activeOpacity={0.7}>
             <View style={[styles.iconCircle, styles.iconCircleSpace]}>
-              <Text style={styles.icon}>📁</Text>
+              <SpaceIcon style={styles.icon} />
             </View>
             <View style={styles.optionTexts}>
               <Text style={styles.optionTitle}>{t('addMenu.createSpace')}</Text>

@@ -1,3 +1,4 @@
+import { SpaceIcon } from '../../shared/components/EntityIcons';
 import { JSX, useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -99,7 +100,7 @@ export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps
               </TouchableOpacity>
             )}
             {!hasChildren && <View style={styles.expandButtonPlaceholder} />}
-            <Text style={styles.spaceTreeIcon}>📁</Text>
+            <SpaceIcon style={styles.spaceTreeIcon} />
             <View style={styles.spaceNameContainer}>
               <Text style={styles.spaceTreeName}>
                 {space.name}
