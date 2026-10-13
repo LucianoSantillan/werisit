@@ -321,7 +321,7 @@ describe('SpacesItemsList', () => {
     );
 
     expect(screen.getByText('Spaces inside (2)')).toBeTruthy();
-    expect(screen.getByText('Items (1)')).toBeTruthy();
+    expect(screen.getByText('Objects (1)')).toBeTruthy();
     expect(screen.getByText('Recently added')).toBeTruthy();
     expect(screen.getByText('Screwdriver')).toBeTruthy();
 

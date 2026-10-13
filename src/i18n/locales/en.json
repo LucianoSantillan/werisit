@@ -16,7 +16,7 @@
     "signInFailedMessage": "Could not sign in with Google. Please try again."
   },
   "itemForm": {
-    "screenTitle": "Item",
+    "screenTitle": "Object",
     "nameLabel": "Name",
     "namePlaceholder": "Enter name",
     "descriptionLabel": "Description",
@@ -37,9 +37,9 @@
     "tagPlaceholder": "Add tag",
     "deletableDateLabel": "Deletable Date (Optional)",
     "deletableDatePlaceholder": "DD/MM/YY (e.g., 31/10/25)",
-    "deletableDateHint": "Enter the date when this item can be deleted or is no longer needed",
+    "deletableDateHint": "Enter the date when this object can be deleted or is no longer needed",
     "retiredLabel": "Retired/Taken",
-    "retiredDescription": "Mark item as retired or taken",
+    "retiredDescription": "Mark object as retired or taken",
     "update": "Update",
     "noImageTitle": "No Image",
     "noImageMessage": "Please add an image first to use AI helper.",
@@ -55,10 +55,10 @@
     "tagTooLongTitle": "Tag Too Long",
     "tagTooLongMessage": "Tag must be less than 30 characters",
     "validationErrorTitle": "Validation Error",
-    "itemAddedMessage": "Item added! Update space status?",
+    "itemAddedMessage": "Object added! Update space status?",
     "updateStatusAction": "Update Status",
-    "saveErrorUpdate": "Failed to update item: {{error}}",
-    "saveErrorCreate": "Failed to create item: {{error}}"
+    "saveErrorUpdate": "Failed to update object: {{error}}",
+    "saveErrorCreate": "Failed to create object: {{error}}"
   },
   "subscription": {
     "screenTitle": "AI Actions",
@@ -87,8 +87,8 @@
   "spaceCard": {
     "parentPathLabel": "In: {{path}}",
     "idLabel": "ID {{id}}",
-    "itemCountLabel_one": "{{count}} item",
-    "itemCountLabel_other": "{{count}} items"
+    "itemCountLabel_one": "{{count}} object",
+    "itemCountLabel_other": "{{count}} objects"
   },
   "itemCard": {
     "whereIsIt": "Where?",
@@ -96,14 +96,14 @@
     "deletableLabel": "Deletable: {{date}}"
   },
   "itemActionsMenu": {
-    "deleteTitle": "Delete Item",
+    "deleteTitle": "Delete Object",
     "deleteConfirmMessage": "Are you sure you want to delete \"{{name}}\"?",
     "markAsActive": "Mark as Active",
     "markAsRetired": "Mark as Retired"
   },
   "aiExtraInfoModal": {
     "title": "AI Image Analysis",
-    "description": "Provide additional context about the item to help the AI generate better suggestions. You can include quantity, brand, model, material, condition, or any other details not visible in the image.",
+    "description": "Provide additional context about the object to help the AI generate better suggestions. You can include quantity, brand, model, material, condition, or any other details not visible in the image.",
     "inputLabel": "Extra Information (Optional)",
     "inputPlaceholder": "Example: 3 batteries, Brand: Duracell, Condition: New",
     "analyze": "Analyze"
@@ -119,7 +119,7 @@
   },
   "moveItemModal": {
     "alreadyThereTitle": "Already There",
-    "alreadyThereMessage": "This item is already in this location.",
+    "alreadyThereMessage": "This object is already in this location.",
     "home": "Home",
     "current": "(current)"
   },
@@ -133,10 +133,10 @@
     "child": "(child)"
   },
   "bulkMoveItemsModal": {
-    "movedSuccessMessage_one": "Moved {{count}} item successfully.",
-    "movedSuccessMessage_other": "Moved {{count}} items successfully.",
-    "title_one": "Move {{count}} Item to Space",
-    "title_other": "Move {{count}} Items to Space"
+    "movedSuccessMessage_one": "Moved {{count}} object successfully.",
+    "movedSuccessMessage_other": "Moved {{count}} objects successfully.",
+    "title_one": "Move {{count}} Object to Space",
+    "title_other": "Move {{count}} Objects to Space"
   },
   "spaceActionsMenu": {
     "edit": "Edit",
@@ -145,8 +145,8 @@
     "deleteCascadeHeader": "\n\nThis will also delete:",
     "nestedSpacesLine_one": "\n• {{count}} nested space",
     "nestedSpacesLine_other": "\n• {{count}} nested spaces",
-    "itemsLine_one": "\n• {{count}} item",
-    "itemsLine_other": "\n• {{count}} items"
+    "itemsLine_one": "\n• {{count}} object",
+    "itemsLine_other": "\n• {{count}} objects"
   },
   "spaceFormModals": {
     "createTitle": "Create New Space",
@@ -169,36 +169,36 @@
     "clearAccessibilityLabel": "Clear search"
   },
   "addMenu": {
-    "createItem": "Create item",
+    "createItem": "Create object",
     "createItemDescription": "Something you want to keep track of",
     "createSpace": "Create space",
-    "createSpaceDescription": "A place to organize your items, like a room or a box"
+    "createSpaceDescription": "A place to organize your objects, like a room or a box"
   },
   "spacesItemsList": {
     "selectedCount": "{{count}} selected",
     "moveToSpace": "Move to Space",
-    "deleteItemsTitle": "Delete Items",
-    "deleteItemsMessage_one": "Are you sure you want to delete {{count}} item?",
-    "deleteItemsMessage_other": "Are you sure you want to delete {{count}} items?",
+    "deleteItemsTitle": "Delete Objects",
+    "deleteItemsMessage_one": "Are you sure you want to delete {{count}} object?",
+    "deleteItemsMessage_other": "Are you sure you want to delete {{count}} objects?",
     "aiSearchTitle": "AI Search",
-    "aiSearchResultMessage": "Found {{count}} item(s).\nTokens used: {{tokens}}",
+    "aiSearchResultMessage": "Found {{count}} object(s).\nTokens used: {{tokens}}",
     "viewPromptAction": "View Prompt",
     "promptSentTitle": "Prompt Sent to OpenAI",
     "aiSearchErrorTitle": "AI Search Error",
     "aiSearchErrorMessage": "Failed to perform AI search.",
     "aiSearchQueryTooLong": "Search query is too long. Please shorten it (max 200 characters).",
-    "aiSearchTooManyItems": "Too many items to search. Please filter the catalogue (max 2000 items).",
-    "aiSearchItemsTooLarge": "Items payload is too large. Please reduce the catalogue or use filters (max 150 KB).",
+    "aiSearchTooManyItems": "Too many objects to search. Please filter the catalogue (max 2000 objects).",
+    "aiSearchItemsTooLarge": "Objects payload is too large. Please reduce the catalogue or use filters (max 150 KB).",
     "emptyTitleSearch": "Nothing found",
-    "emptyTitleFiltered": "No items match this filter",
-    "emptyTitleDefault": "No spaces or items yet",
+    "emptyTitleFiltered": "No objects match this filter",
+    "emptyTitleDefault": "No spaces or objects yet",
     "emptySubtitleSearch": "Try a different search",
     "emptySubtitleFiltered": "Try a different filter",
-    "emptySubtitleDefault": "Tap + to add your first space or item",
+    "emptySubtitleDefault": "Tap + to add your first space or object",
     "homeName": "My home",
     "sectionSpacesInside": "Spaces inside ({{count}})",
     "sectionSpaces": "Spaces ({{count}})",
-    "sectionItems": "Items ({{count}})",
+    "sectionItems": "Objects ({{count}})",
     "recentlyAdded": "Recently added"
   },
   "filterBar": {
