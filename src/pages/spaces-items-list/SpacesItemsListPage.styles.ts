@@ -90,22 +90,6 @@ export const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
   },
-  floatingButtonSpace: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.warning,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 6,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-  },
   buttonText: {
     fontSize: 32,
     color: '#fff',

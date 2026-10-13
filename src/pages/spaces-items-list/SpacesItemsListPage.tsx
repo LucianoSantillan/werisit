@@ -14,7 +14,7 @@ import { useItemFiltersAndOrdering } from '../../features/spaces-items-list/useI
 import type { FilterType, OrderType, FilterScope } from '../../features/spaces-items-list/useItemFiltersAndOrdering';
 import { useAlert } from '../../shared/contexts/AlertContext';
 import { mapAIErrorReason } from '../../shared/lib/ai-error-mapping';
-import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef, SpaceActionsMenu, type SpaceActionsMenuRef, SpacesItemsList } from './components';
+import { SpaceFormModals, type SpaceFormModalsRef, FilterBar, NavigationSection, type NavigationSectionRef, FullScreenImageHandler, type FullScreenImageHandlerRef, SpaceActionsMenu, type SpaceActionsMenuRef, SpacesItemsList, AddMenu } from './components';
 import { UserSidebar } from '../../widgets/user-sidebar';
 import { BalanceIndicator } from '../../widgets/balance-indicator';
 import { styles } from './SpacesItemsListPage.styles';
@@ -41,6 +41,7 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
   const [bulkMoveItemIds, setBulkMoveItemIds] = useState<string[]>([]);
   const [aiMatchedIds, setAiMatchedIds] = useState<string[] | null>(null);
   const [isAISearching, setIsAISearching] = useState(false);
+  const [addMenuVisible, setAddMenuVisible] = useState(false);
 
   // Determine if we should show search (shown for 'all' and 'retired' filters)
   const showSearch = filterType === 'all' || filterType === 'retired';
@@ -259,31 +260,33 @@ const SpacesItemsListPage = observer(function SpacesItemsListPage() {
         onStartSelection={startSelection}
       />
 
-      {/* Floating Action Buttons */}
+      {/* Floating Add Button - opens menu to choose between item and space */}
       <View style={[styles.floatingButtonContainer, { bottom: 20 + insets.bottom }]}>
         <TouchableOpacity
-          style={styles.floatingButtonSpace}
-          onPress={() => {
-    spaceFormRef.current?.openCreateModal();
-  }}
-          activeOpacity={0.8}
-        >
-          <Text style={styles.buttonText}>📁</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
           style={styles.floatingButton}
-          onPress={() => {
-    router.push({
-      pathname: '/item-form',
-      params: { spaceId: currentSpaceId || '', mode: 'create' },
-    });
-  }}
+          onPress={() => setAddMenuVisible(true)}
           activeOpacity={0.8}
         >
           <Text style={styles.buttonText}>+</Text>
         </TouchableOpacity>
       </View>
+
+      {/* Add Menu */}
+      <AddMenu
+        visible={addMenuVisible}
+        onClose={() => setAddMenuVisible(false)}
+        onCreateSpace={() => {
+          setAddMenuVisible(false);
+          spaceFormRef.current?.openCreateModal();
+        }}
+        onCreateItem={() => {
+          setAddMenuVisible(false);
+          router.push({
+            pathname: '/item-form',
+            params: { spaceId: currentSpaceId || '', mode: 'create' },
+          });
+        }}
+      />
 
       {/* Space Form Modals */}
       <SpaceFormModals

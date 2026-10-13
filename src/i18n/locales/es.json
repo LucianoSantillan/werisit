@@ -163,6 +163,12 @@
     "placeholder": "Buscar...",
     "aiLabel": "IA"
   },
+  "addMenu": {
+    "createItem": "Crear ítem",
+    "createItemDescription": "Algo de lo que quieres llevar el control",
+    "createSpace": "Crear espacio",
+    "createSpaceDescription": "Un lugar para organizar tus ítems, como una habitación o una caja"
+  },
   "spacesItemsList": {
     "selectedCount": "{{count}} seleccionados",
     "moveToSpace": "Mover a espacio",

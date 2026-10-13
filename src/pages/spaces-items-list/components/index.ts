@@ -4,3 +4,4 @@ export { NavigationSection, type NavigationSectionRef } from './NavigationSectio
 export { FullScreenImageHandler, type FullScreenImageHandlerRef } from './FullScreenImageHandler';
 export { SpaceActionsMenu, type SpaceActionsMenuRef } from './SpaceActionsMenu';
 export { SpacesItemsList } from './SpacesItemsList';
+export { AddMenu } from './AddMenu';
