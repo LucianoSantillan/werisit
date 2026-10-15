@@ -6,7 +6,7 @@ import type { StoredSpace } from './spacesStore';
  * @param spaces - Record of all spaces
  * @returns Array of spaces from root to the target space
  */
-function buildSpacePath(
+export function buildSpacePath(
   spaceId: string,
   spaces: Record<string, StoredSpace>
 ): StoredSpace[] {
@@ -73,4 +73,27 @@ export function getSpaceParentPath(
 
   // Format as "Parent1 → Parent2"
   return path.map(s => s.name).join(' → ');
+}
+
+/**
+ * Builds a names-only path for a destination, e.g. "Kitchen › Pantry › Drawer 2".
+ * @param spaceId - Destination space ID, or null for Home
+ * @param spaces - Record of all spaces
+ * @param homeLabel - Already-translated label used for Home (also when the space no longer exists)
+ */
+export function getSpacePathLabel(
+  spaceId: string | null,
+  spaces: Record<string, StoredSpace>,
+  homeLabel: string
+): string {
+  if (!spaceId) {
+    return homeLabel;
+  }
+
+  const path = buildSpacePath(spaceId, spaces);
+  if (path.length === 0) {
+    return homeLabel;
+  }
+
+  return path.map(s => s.name).join(' › ');
 }

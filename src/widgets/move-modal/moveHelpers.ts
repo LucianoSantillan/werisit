@@ -63,3 +63,16 @@ export function getSharedSpaceId(
 
   return shared;
 }
+
+/**
+ * Restores each item to the space it had before the move. The updater is
+ * injected so this module stays free of store imports.
+ */
+export function undoItemMoves(
+  moved: PlannedItemMove[],
+  updateItem: (id: string, updates: { spaceId: string | undefined }) => void,
+): void {
+  moved.forEach(({ id, previousSpaceId }) => {
+    updateItem(id, { spaceId: previousSpaceId || undefined });
+  });
+}

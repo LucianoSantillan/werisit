@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useState, ReactNode, useRef } from 'react';
 import { FloatingAlert } from '../components/FloatingAlert';
 
-interface AlertConfig {
+export interface AlertConfig {
   message: string;
   actionText: string;
   onAction: () => void;
+  /** Auto-dismiss time in ms (FloatingAlert default when omitted). */
+  duration?: number;
 }
 
 interface QueuedAlertConfig {
@@ -26,10 +28,19 @@ const AlertContext = createContext<AlertContextType | undefined>(undefined);
 export function AlertProvider({ children }: { children: ReactNode }) {
   const [alertConfig, setAlertConfig] = useState<AlertConfig | null>(null);
   const [visible, setVisible] = useState(false);
+  // Bumped on every showAlert so a new alert remounts FloatingAlert (fresh timer, old action dropped)
+  const [alertKey, setAlertKey] = useState(0);
+  const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const queuedAlertRef = useRef<QueuedAlertConfig | null>(null);
 
   const showAlert = (config: AlertConfig) => {
+    // A pending hide of the previous alert must not clear this one
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+      hideTimeoutRef.current = null;
+    }
     setAlertConfig(config);
+    setAlertKey(key => key + 1);
     setVisible(true);
   };
 
@@ -48,7 +59,8 @@ export function AlertProvider({ children }: { children: ReactNode }) {
   const hideAlert = () => {
     setVisible(false);
     // Clear config after animation completes
-    setTimeout(() => {
+    hideTimeoutRef.current = setTimeout(() => {
+      hideTimeoutRef.current = null;
       setAlertConfig(null);
     }, 300);
   };
@@ -58,11 +70,13 @@ export function AlertProvider({ children }: { children: ReactNode }) {
       {children}
       {alertConfig && (
         <FloatingAlert
+          key={alertKey}
           message={alertConfig.message}
           actionText={alertConfig.actionText}
           onAction={alertConfig.onAction}
           onDismiss={hideAlert}
           visible={visible}
+          duration={alertConfig.duration}
         />
       )}
     </AlertContext.Provider>

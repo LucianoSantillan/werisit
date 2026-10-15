@@ -1,4 +1,22 @@
-import { getSharedSpaceId, planItemMoves, type MovableItem } from '../moveHelpers';
+import { getSharedSpaceId, planItemMoves, undoItemMoves, type MovableItem } from '../moveHelpers';
+
+describe('undoItemMoves', () => {
+  it('restores each item to its own previous space', () => {
+    const updateItem = jest.fn();
+
+    undoItemMoves(
+      [
+        { id: 'a', previousSpaceId: 'garage' },
+        { id: 'b', previousSpaceId: null },
+      ],
+      updateItem,
+    );
+
+    expect(updateItem).toHaveBeenCalledTimes(2);
+    expect(updateItem).toHaveBeenCalledWith('a', { spaceId: 'garage' });
+    expect(updateItem).toHaveBeenCalledWith('b', { spaceId: undefined });
+  });
+});
 
 const items: Record<string, MovableItem> = {
   a: { spaceId: 'kitchen' },

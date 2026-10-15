@@ -5,6 +5,7 @@
     "delete": "Delete",
     "confirm": "Confirm",
     "ok": "OK",
+    "close": "Close",
     "error": "Error",
     "loading": "Loading..."
   },
@@ -132,11 +133,16 @@
     "thisSpace": "(this space)",
     "child": "(child)"
   },
+  "moveUndo": {
+    "undo": "Undo",
+    "itemMoved": "{{name}} moved to {{destination}}",
+    "itemsMoved_one": "{{count}} object moved to {{destination}}",
+    "itemsMoved_other": "{{count}} objects moved to {{destination}}",
+    "spaceMoved": "{{name}} moved to {{destination}}"
+  },
   "bulkMoveItemsModal": {
     "alreadyThereMessage_one": "This object is already in this location.",
     "alreadyThereMessage_other": "These objects are already in this location.",
-    "movedSuccessMessage_one": "Moved {{count}} object successfully.",
-    "movedSuccessMessage_other": "Moved {{count}} objects successfully.",
     "title_one": "Move {{count}} Object to Space",
     "title_other": "Move {{count}} Objects to Space"
   },

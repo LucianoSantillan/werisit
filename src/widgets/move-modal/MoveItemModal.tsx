@@ -6,6 +6,7 @@ import { StoredSpace, spacesStore$ } from '../../entities/space/spacesStore';
 import { itemsStoreHelpers } from '../../entities/item/itemsStore';
 import { styles } from './MoveItemModal.styles';
 import { SpaceTreeRow } from './SpaceTreeRow';
+import { useMoveFeedback } from './useMoveFeedback';
 
 export interface MoveItemModalProps {
   item: StoredItem | null;
@@ -13,6 +14,7 @@ export interface MoveItemModalProps {
 
 export function MoveItemModal({ item }: MoveItemModalProps) {
   const { t } = useTranslation();
+  const { announceItemsMove } = useMoveFeedback();
   const [visible, setVisible] = useState(false);
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
 
@@ -53,6 +55,7 @@ export function MoveItemModal({ item }: MoveItemModalProps) {
     itemsStoreHelpers.updateItem(item.id, {
       spaceId: targetSpaceId || undefined,
     });
+    announceItemsMove([{ id: item.id, previousSpaceId: currentSpaceId }], targetSpaceId, item.name);
 
     handleClose();
   };

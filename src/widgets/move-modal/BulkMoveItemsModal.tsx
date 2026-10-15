@@ -6,6 +6,7 @@ import { itemsStoreHelpers } from '../../entities/item/itemsStore';
 import { styles } from './MoveItemModal.styles';
 import { getSharedSpaceId, planItemMoves } from './moveHelpers';
 import { SpaceTreeRow } from './SpaceTreeRow';
+import { useMoveFeedback } from './useMoveFeedback';
 
 export interface BulkMoveItemsModalProps {
   itemIds: string[];
@@ -14,6 +15,7 @@ export interface BulkMoveItemsModalProps {
 
 export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps) {
   const { t } = useTranslation();
+  const { announceItemsMove } = useMoveFeedback();
   const [visible, setVisible] = useState(false);
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
 
@@ -64,7 +66,7 @@ export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps
       });
     });
 
-    Alert.alert(t('subscription.successTitle'), t('bulkMoveItemsModal.movedSuccessMessage', { count: moved.length }));
+    announceItemsMove(moved, targetSpaceId, itemsStoreHelpers.getItem(moved[0].id)?.name);
     handleClose();
   };
 

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { spacesStoreHelpers, StoredSpace, spacesStore$ } from '../../entities/space/spacesStore';
 import { styles } from './MoveItemModal.styles';
 import { SpaceTreeRow } from './SpaceTreeRow';
+import { useMoveFeedback } from './useMoveFeedback';
 
 export interface MoveSpaceModalProps {
   space: StoredSpace | null;
@@ -11,6 +12,7 @@ export interface MoveSpaceModalProps {
 
 export function MoveSpaceModal({ space }: MoveSpaceModalProps) {
   const { t } = useTranslation();
+  const { announceSpaceMove } = useMoveFeedback();
   const [visible, setVisible] = useState(false);
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
 
@@ -79,6 +81,7 @@ export function MoveSpaceModal({ space }: MoveSpaceModalProps) {
     spacesStoreHelpers.updateSpace(space.id, {
       parentSpaceId: targetSpaceId || undefined,
     });
+    announceSpaceMove(space, currentParentId, targetSpaceId);
 
     handleClose();
   };
