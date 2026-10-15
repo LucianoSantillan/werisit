@@ -9,24 +9,34 @@ const mobileRoot = path.resolve(__dirname, '..', '..');
 // source-map upload) actually reach Gradle.
 require('dotenv').config({ path: path.join(mobileRoot, '.env') });
 
-/**
- * Run a Gradle task in apps/mobile/android (works on Unix and Windows).
- */
-async function runGradle(task, extraEnv = {}) {
-  await assertAndroidTreeFresh(mobileRoot);
-
-  const androidDir = path.join(mobileRoot, 'android');
+function getGradlePath() {
   const isWin = process.platform === 'win32';
-  const gradle = path.join(androidDir, isWin ? 'gradlew.bat' : 'gradlew');
-
-  const result = spawnSync(gradle, [task], {
-    cwd: androidDir,
-    env: { ...process.env, ...extraEnv },
-    stdio: 'inherit',
-    shell: isWin,
-  });
-
-  process.exit(result.status === null ? 1 : result.status);
+  return path.join(mobileRoot, 'android', isWin ? 'gradlew.bat' : 'gradlew');
 }
 
-module.exports = { runGradle, mobileRoot };
+/**
+ * Run Gradle with the given args in apps/mobile/android (works on Unix and Windows)
+ * and resolve with its exit status, so callers can run more steps afterwards.
+ * Pass { checkFresh: false } for tasks that do not build (e.g. promoting a release).
+ */
+async function spawnGradle(args, extraEnv = {}, { checkFresh = true } = {}) {
+  if (checkFresh) await assertAndroidTreeFresh(mobileRoot);
+
+  const result = spawnSync(getGradlePath(), Array.isArray(args) ? args : [args], {
+    cwd: path.join(mobileRoot, 'android'),
+    env: { ...process.env, ...extraEnv },
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+  });
+
+  return result.status === null ? 1 : result.status;
+}
+
+/**
+ * Run a Gradle task in apps/mobile/android and exit the process with its status.
+ */
+async function runGradle(task, extraEnv = {}) {
+  process.exit(await spawnGradle(task, extraEnv));
+}
+
+module.exports = { runGradle, spawnGradle, getGradlePath, mobileRoot };

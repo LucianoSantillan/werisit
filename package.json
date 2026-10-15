@@ -24,6 +24,8 @@
     "android:release:prebuild-build-install": "node scripts/android-release-prebuild-build-install.js",
     "android:release:prebuild-bundle": "node scripts/android-release-prebuild-bundle.js",
     "android:release:build-install": "node scripts/android-release-build.js && node scripts/android-release-install.js",
+    "release:play": "node scripts/release-play.js",
+    "release:promote": "node scripts/release-promote.js",
     "android:release:eas": "eas build --profile production --platform android",
     "test": "jest --ci",
     "test:e2e": "./run-tests.sh",
