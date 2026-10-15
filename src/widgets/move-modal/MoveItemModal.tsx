@@ -1,4 +1,3 @@
-import { SpaceIcon } from '../../shared/components/EntityIcons';
 import { JSX, useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +5,7 @@ import { StoredItem } from '../../entities/item/itemsStore';
 import { StoredSpace, spacesStore$ } from '../../entities/space/spacesStore';
 import { itemsStoreHelpers } from '../../entities/item/itemsStore';
 import { styles } from './MoveItemModal.styles';
+import { SpaceTreeRow } from './SpaceTreeRow';
 
 export interface MoveItemModalProps {
   item: StoredItem | null;
@@ -86,34 +86,18 @@ export function MoveItemModal({ item }: MoveItemModalProps) {
 
     return (
       <View key={space.id}>
-        <TouchableOpacity
-          style={[
-            styles.spaceTreeItem,
-            { paddingLeft: 16 + depth * 20 },
-            isCurrentSpace && styles.spaceTreeItemCurrent,
-          ]}
+        <SpaceTreeRow
+          name={space.name}
+          visibleId={space.visibleId}
+          imageUri={space.image?.localUri}
+          depth={depth}
+          hasChildren={hasChildren}
+          isExpanded={isExpanded}
+          dimmed={isCurrentSpace}
+          badges={isCurrentSpace ? [t('moveItemModal.current')] : []}
           onPress={() => handleMoveItem(space.id)}
-        >
-          <View style={styles.spaceTreeItemContent}>
-            {hasChildren && (
-              <TouchableOpacity
-                onPress={() => toggleSpaceExpansion(space.id)}
-                style={styles.expandButton}
-              >
-                <Text style={styles.expandIcon}>{isExpanded ? '▼' : '▶'}</Text>
-              </TouchableOpacity>
-            )}
-            {!hasChildren && <View style={styles.expandButtonPlaceholder} />}
-            <SpaceIcon style={styles.spaceTreeIcon} />
-            <View style={styles.spaceNameContainer}>
-              <Text style={[styles.spaceTreeName, isCurrentSpace && styles.spaceTreeNameCurrent]}>
-                {space.name}
-              </Text>
-              <Text style={styles.spaceTreeId}>({space.visibleId})</Text>
-            </View>
-            {isCurrentSpace && <Text style={styles.currentBadge}>{t('moveItemModal.current')}</Text>}
-          </View>
-        </TouchableOpacity>
+          onToggle={() => toggleSpaceExpansion(space.id)}
+        />
         {hasChildren && isExpanded && (
           <View>
             {childSpaces.map(childSpace => renderSpaceTreeItem(childSpace, depth + 1))}
@@ -140,22 +124,13 @@ export function MoveItemModal({ item }: MoveItemModalProps) {
           </View>
 
           <ScrollView style={styles.spaceTreeScrollView}>
-            <TouchableOpacity
-              style={[
-                styles.spaceTreeItem,
-                !item?.spaceId && styles.spaceTreeItemCurrent,
-              ]}
+            <SpaceTreeRow
+              isHome
+              name={t('moveItemModal.home')}
+              dimmed={!item?.spaceId}
+              badges={!item?.spaceId ? [t('moveItemModal.current')] : []}
               onPress={() => handleMoveItem(null)}
-            >
-              <View style={styles.spaceTreeItemContent}>
-                <View style={styles.expandButtonPlaceholder} />
-                <Text style={styles.spaceTreeIcon}>🏠</Text>
-                <Text style={[styles.spaceTreeName, !item?.spaceId && styles.spaceTreeNameCurrent]}>
-                  {t('moveItemModal.home')}
-                </Text>
-                {!item?.spaceId && <Text style={styles.currentBadge}>{t('moveItemModal.current')}</Text>}
-              </View>
-            </TouchableOpacity>
+            />
 
             {buildSpaceTree().map(space => renderSpaceTreeItem(space, 0))}
           </ScrollView>

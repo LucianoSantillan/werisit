@@ -121,7 +121,7 @@
     "alreadyThereTitle": "Already There",
     "alreadyThereMessage": "This object is already in this location.",
     "home": "Home",
-    "current": "(current)"
+    "current": "Current location"
   },
   "moveSpaceModal": {
     "alreadyThereMessage": "This space is already in this location.",
@@ -133,6 +133,8 @@
     "child": "(child)"
   },
   "bulkMoveItemsModal": {
+    "alreadyThereMessage_one": "This object is already in this location.",
+    "alreadyThereMessage_other": "These objects are already in this location.",
     "movedSuccessMessage_one": "Moved {{count}} object successfully.",
     "movedSuccessMessage_other": "Moved {{count}} objects successfully.",
     "title_one": "Move {{count}} Object to Space",

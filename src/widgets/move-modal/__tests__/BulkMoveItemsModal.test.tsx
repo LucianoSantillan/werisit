@@ -1,0 +1,97 @@
+import { Alert } from 'react-native';
+import { render, screen, fireEvent } from '@testing-library/react-native';
+import { BulkMoveItemsModal } from '../BulkMoveItemsModal';
+
+const mockItems: Record<string, { spaceId?: string }> = {};
+const mockSpaces: Record<string, unknown> = {};
+const mockUpdateItem = jest.fn();
+
+jest.mock('../../../entities/item/itemsStore', () => ({
+  itemsStoreHelpers: {
+    getItem: (id: string) => mockItems[id],
+    updateItem: (...args: unknown[]) => mockUpdateItem(...args),
+  },
+}));
+
+jest.mock('../../../entities/space/spacesStore', () => ({
+  spacesStore$: { spaces: { get: () => mockSpaces } },
+}));
+
+const space = (id: string, name: string) => ({
+  id,
+  name,
+  visibleId: id.toUpperCase(),
+  createdAt: '2025-01-15T00:00:00.000Z',
+});
+
+describe('BulkMoveItemsModal', () => {
+  let alertSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    Object.keys(mockItems).forEach(k => delete mockItems[k]);
+    Object.keys(mockSpaces).forEach(k => delete mockSpaces[k]);
+    mockSpaces.kitchen = space('kitchen', 'Kitchen');
+    mockSpaces.garage = space('garage', 'Garage');
+  });
+
+  afterEach(() => alertSpy.mockRestore());
+
+  it('warns and writes nothing when every item is already at the target', () => {
+    mockItems.a = { spaceId: 'kitchen' };
+    mockItems.b = { spaceId: 'kitchen' };
+    render(<BulkMoveItemsModal itemIds={['a', 'b']} />);
+
+    fireEvent.press(screen.getByText('Kitchen'));
+
+    expect(alertSpy).toHaveBeenCalledWith('Already There', 'These objects are already in this location.');
+    expect(mockUpdateItem).not.toHaveBeenCalled();
+    // Modal stays open
+    expect(screen.getByText('Garage')).toBeTruthy();
+  });
+
+  it('uses the singular message for one selected item', () => {
+    mockItems.a = { spaceId: 'kitchen' };
+    render(<BulkMoveItemsModal itemIds={['a']} />);
+
+    fireEvent.press(screen.getByText('Kitchen'));
+
+    expect(alertSpy).toHaveBeenCalledWith('Already There', 'This object is already in this location.');
+  });
+
+  it('only updates the items that change space', () => {
+    mockItems.a = { spaceId: 'kitchen' };
+    mockItems.b = { spaceId: 'garage' };
+    mockItems.c = {};
+    const onClose = jest.fn();
+    render(<BulkMoveItemsModal itemIds={['a', 'b', 'c']} onClose={onClose} />);
+
+    fireEvent.press(screen.getByText('Kitchen'));
+
+    expect(mockUpdateItem).toHaveBeenCalledTimes(2);
+    expect(mockUpdateItem).toHaveBeenCalledWith('b', { spaceId: 'kitchen' });
+    expect(mockUpdateItem).toHaveBeenCalledWith('c', { spaceId: 'kitchen' });
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('moves items to Home clearing the spaceId', () => {
+    mockItems.a = { spaceId: 'kitchen' };
+    render(<BulkMoveItemsModal itemIds={['a']} />);
+
+    fireEvent.press(screen.getByText('Home'));
+
+    expect(mockUpdateItem).toHaveBeenCalledWith('a', { spaceId: undefined });
+  });
+
+  it('marks a location as current only when all selected items share it', () => {
+    mockItems.a = { spaceId: 'kitchen' };
+    mockItems.b = { spaceId: 'kitchen' };
+    const { rerender } = render(<BulkMoveItemsModal itemIds={['a', 'b']} />);
+    expect(screen.getAllByText('Current location')).toHaveLength(1);
+
+    mockItems.b = { spaceId: 'garage' };
+    rerender(<BulkMoveItemsModal itemIds={['a', 'b', 'x']} />);
+    expect(screen.queryByText('Current location')).toBeNull();
+  });
+});

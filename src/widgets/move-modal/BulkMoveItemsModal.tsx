@@ -1,10 +1,11 @@
-import { SpaceIcon } from '../../shared/components/EntityIcons';
 import { JSX, useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, Modal, ScrollView, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { StoredSpace, spacesStore$ } from '../../entities/space/spacesStore';
 import { itemsStoreHelpers } from '../../entities/item/itemsStore';
 import { styles } from './MoveItemModal.styles';
+import { getSharedSpaceId, planItemMoves } from './moveHelpers';
+import { SpaceTreeRow } from './SpaceTreeRow';
 
 export interface BulkMoveItemsModalProps {
   itemIds: string[];
@@ -15,6 +16,9 @@ export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [expandedSpaces, setExpandedSpaces] = useState<Set<string>>(new Set());
+
+  // Only mark a location as current when every selected item is already there
+  const sharedSpaceId = getSharedSpaceId(itemIds, itemsStoreHelpers.getItem);
 
   // Show modal when itemIds are provided
   useEffect(() => {
@@ -44,14 +48,23 @@ export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps
   const handleBulkMove = (targetSpaceId: string | null) => {
     if (itemIds.length === 0) return;
 
-    // Move all selected items to the target space
-    itemIds.forEach(itemId => {
-      itemsStoreHelpers.updateItem(itemId, {
+    const { moved } = planItemMoves(itemIds, targetSpaceId, itemsStoreHelpers.getItem);
+
+    if (moved.length === 0) {
+      Alert.alert(
+        t('moveItemModal.alreadyThereTitle'),
+        t('bulkMoveItemsModal.alreadyThereMessage', { count: itemIds.length }),
+      );
+      return;
+    }
+
+    moved.forEach(({ id }) => {
+      itemsStoreHelpers.updateItem(id, {
         spaceId: targetSpaceId || undefined,
       });
     });
 
-    Alert.alert(t('subscription.successTitle'), t('bulkMoveItemsModal.movedSuccessMessage', { count: itemIds.length }));
+    Alert.alert(t('subscription.successTitle'), t('bulkMoveItemsModal.movedSuccessMessage', { count: moved.length }));
     handleClose();
   };
 
@@ -81,34 +94,22 @@ export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps
     const hasChildren = childSpaces.length > 0;
     const isExpanded = expandedSpaces.has(space.id);
 
+    const isCurrentSpace = sharedSpaceId === space.id;
+
     return (
       <View key={space.id}>
-        <TouchableOpacity
-          style={[
-            styles.spaceTreeItem,
-            { paddingLeft: 16 + depth * 20 },
-          ]}
+        <SpaceTreeRow
+          name={space.name}
+          visibleId={space.visibleId}
+          imageUri={space.image?.localUri}
+          depth={depth}
+          hasChildren={hasChildren}
+          isExpanded={isExpanded}
+          dimmed={isCurrentSpace}
+          badges={isCurrentSpace ? [t('moveItemModal.current')] : []}
           onPress={() => handleBulkMove(space.id)}
-        >
-          <View style={styles.spaceTreeItemContent}>
-            {hasChildren && (
-              <TouchableOpacity
-                onPress={() => toggleSpaceExpansion(space.id)}
-                style={styles.expandButton}
-              >
-                <Text style={styles.expandIcon}>{isExpanded ? '▼' : '▶'}</Text>
-              </TouchableOpacity>
-            )}
-            {!hasChildren && <View style={styles.expandButtonPlaceholder} />}
-            <SpaceIcon style={styles.spaceTreeIcon} />
-            <View style={styles.spaceNameContainer}>
-              <Text style={styles.spaceTreeName}>
-                {space.name}
-              </Text>
-              <Text style={styles.spaceTreeId}>({space.visibleId})</Text>
-            </View>
-          </View>
-        </TouchableOpacity>
+          onToggle={() => toggleSpaceExpansion(space.id)}
+        />
         {hasChildren && isExpanded && (
           <View>
             {childSpaces.map(childSpace => renderSpaceTreeItem(childSpace, depth + 1))}
@@ -135,18 +136,13 @@ export function BulkMoveItemsModal({ itemIds, onClose }: BulkMoveItemsModalProps
           </View>
 
           <ScrollView style={styles.spaceTreeScrollView}>
-            <TouchableOpacity
-              style={styles.spaceTreeItem}
+            <SpaceTreeRow
+              isHome
+              name={t('moveItemModal.home')}
+              dimmed={sharedSpaceId === null}
+              badges={sharedSpaceId === null ? [t('moveItemModal.current')] : []}
               onPress={() => handleBulkMove(null)}
-            >
-              <View style={styles.spaceTreeItemContent}>
-                <View style={styles.expandButtonPlaceholder} />
-                <Text style={styles.spaceTreeIcon}>🏠</Text>
-                <Text style={styles.spaceTreeName}>
-                  {t('moveItemModal.home')}
-                </Text>
-              </View>
-            </TouchableOpacity>
+            />
 
             {buildSpaceTree().map(space => renderSpaceTreeItem(space, 0))}
           </ScrollView>
