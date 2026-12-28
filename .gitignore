@@ -68,3 +68,4 @@ graphify-out/
 
 # codegraph index (local only, per-worktree)
 .codegraph/
+!docs/screenshots/*.png
